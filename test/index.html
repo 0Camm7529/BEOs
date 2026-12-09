@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang chủ - Chọn đề ôn tập</title>
+    <title>Chọn môn thi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,15 +15,11 @@
             --bg-navy: #0a1428;
             --bg-blue-mid: #102447;
             --card-surface: rgba(11, 20, 38, 0.78);
-            --card-hover: rgba(16, 30, 56, 0.9);
+            --card-hover: rgba(18, 34, 64, 0.92);
             --card-border: rgba(59, 130, 246, 0.16);
             --card-border-hover: rgba(96, 165, 250, 0.38);
-            --pill-bg: rgba(15, 28, 54, 0.7);
-            --btn-start: #1d4ed8;
-            --btn-end: #1e3a8a;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
-            --text-dim: #64748b;
             --accent-blue: #60a5fa;
         }
 
@@ -34,76 +30,43 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        html, body {
-            width: 100%;
-            overflow-x: hidden;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: var(--text-main);
-            background-color: var(--bg-black);
-        }
-
         body {
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
             background: 
-                radial-gradient(circle at 12% 10%, rgba(29, 78, 216, 0.25) 0%, transparent 45%),
-                radial-gradient(circle at 88% 85%, rgba(15, 42, 92, 0.45) 0%, transparent 55%),
+                radial-gradient(circle at 15% 15%, rgba(29, 78, 216, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 85% 85%, rgba(15, 42, 92, 0.45) 0%, transparent 55%),
                 linear-gradient(145deg, var(--bg-black) 0%, var(--bg-navy) 52%, var(--bg-blue-mid) 100%);
             background-attachment: fixed;
         }
 
-        /* Thanh điều hướng trên cùng (không logo) */
+        /* Thanh trên cùng */
         .topbar {
             width: 100%;
             padding: 14px 18px;
-            background: rgba(7, 13, 26, 0.82);
+            background: rgba(7, 13, 26, 0.85);
             border-bottom: 1px solid var(--card-border);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            position: sticky;
-            top: 0;
-            z-index: 20;
-        }
-
-        .topbar-inner {
-            max-width: 760px;
-            margin: 0 auto;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
         }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .user-text {
             font-size: 0.9rem;
             color: var(--text-muted);
         }
 
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(30, 58, 138, 0.4));
-            border: 1px solid rgba(96, 165, 250, 0.25);
-            color: var(--accent-blue);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-
-        .user-name {
+        .user-text strong {
             color: var(--text-main);
-            font-weight: 600;
         }
 
         .logout-btn {
-            padding: 8px 14px;
+            padding: 7px 14px;
             border-radius: 10px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--card-border);
@@ -112,287 +75,128 @@
             font-size: 0.825rem;
             font-weight: 600;
             cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
             transition: all 0.2s ease;
         }
 
         .logout-btn:hover {
             color: var(--text-main);
             border-color: var(--card-border-hover);
-            background: rgba(37, 99, 235, 0.14);
+            background: rgba(37, 99, 235, 0.15);
         }
 
-        /* Nội dung chính */
-        .main-container {
+        /* Khung chọn môn */
+        .container {
             flex: 1;
             width: 100%;
-            max-width: 760px;
+            max-width: 520px;
             margin: 0 auto;
-            padding: 24px 16px 40px;
+            padding: 28px 16px;
             display: flex;
             flex-direction: column;
+            justify-content: center;
             gap: 20px;
         }
 
-        .page-header {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
         .page-title {
-            font-size: 1.5rem;
+            text-align: center;
+            font-size: 1.45rem;
             font-weight: 700;
-            letter-spacing: -0.3px;
             background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .page-subtitle {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-        }
-
-        /* Thanh tìm kiếm & Lọc môn */
-        .controls-box {
-            display: flex;
-            flex-direction: column;
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
             gap: 12px;
         }
 
-        .search-wrapper {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 14px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            pointer-events: none;
-        }
-
-        .search-input {
-            width: 100%;
-            padding: 12px 14px 12px 40px;
-            border-radius: 12px;
-            background: var(--card-surface);
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.9rem;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .search-input::placeholder {
-            color: var(--text-dim);
-        }
-
-        .search-input:focus {
-            border-color: var(--accent-blue);
-        }
-
-        .filter-tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            scrollbar-width: none;
-        }
-
-        .filter-tabs::-webkit-scrollbar {
-            display: none;
-        }
-
-        .tab-btn {
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: var(--pill-bg);
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            font-family: inherit;
-            font-size: 0.825rem;
-            font-weight: 600;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .tab-btn:hover {
-            color: var(--text-main);
-            border-color: var(--card-border-hover);
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(135deg, var(--btn-start) 0%, var(--btn-end) 100%);
-            border-color: rgba(96, 165, 250, 0.35);
-            color: #ffffff;
-        }
-
-        /* Danh sách thẻ đề thi */
-        .exam-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-        }
-
-        .exam-card {
+        .subject-card {
             background: var(--card-surface);
             border: 1px solid var(--card-border);
             border-radius: 16px;
-            padding: 18px;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            padding: 20px 14px;
+            text-decoration: none;
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
         }
 
-        .exam-card:hover {
+        .subject-card:hover {
             background: var(--card-hover);
             border-color: var(--card-border-hover);
             transform: translateY(-2px);
         }
 
-        .exam-top {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+        .subject-card:active {
+            transform: scale(0.98);
         }
 
-        .exam-subject-badge {
-            align-self: flex-start;
-            padding: 4px 10px;
-            border-radius: 8px;
+        .subject-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
             background: rgba(37, 99, 235, 0.16);
-            border: 1px solid rgba(96, 165, 250, 0.25);
-            color: #93c5fd;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .exam-title {
-            font-size: 1.02rem;
-            font-weight: 700;
-            color: var(--text-main);
-            line-height: 1.4;
-        }
-
-        .exam-meta {
+            border: 1px solid rgba(96, 165, 250, 0.22);
+            color: var(--accent-blue);
             display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        .exam-meta span {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .start-btn {
-            width: 100%;
-            padding: 11px 16px;
-            border-radius: 11px;
-            border: 1px solid rgba(96, 165, 250, 0.25);
-            background: linear-gradient(135deg, var(--btn-start) 0%, var(--btn-end) 100%);
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 0.875rem;
-            font-weight: 600;
-            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            transition: filter 0.2s ease, transform 0.15s ease;
+            font-size: 1.15rem;
         }
 
-        .start-btn:hover {
-            filter: brightness(1.12);
-        }
-
-        .start-btn:active {
-            transform: scale(0.985);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 16px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            background: var(--card-surface);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            display: none;
-        }
-
-        @media (min-width: 600px) {
-            .exam-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .main-container {
-                padding: 32px 20px 48px;
-            }
+        .subject-name {
+            font-size: 0.95rem;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
-    <!-- Thanh trạng thái tài khoản -->
     <header class="topbar">
-        <div class="topbar-inner">
-            <div class="user-info">
-                <div class="user-avatar">
-                    <i class="fa-regular fa-user"></i>
-                </div>
-                <div>
-                    Xin chào, <span class="user-name" id="display-username">Đang tải...</span>
-                </div>
-            </div>
-            <button type="button" class="logout-btn" id="logout-btn">
-                <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
-            </button>
-        </div>
+        <div class="user-text">Xin chào, <strong id="user-name">...</strong></div>
+        <button type="button" class="logout-btn" id="logout-btn">Đăng xuất</button>
     </header>
 
-    <!-- Nội dung chọn đề -->
-    <main class="main-container">
-        <div class="page-header">
-            <h1 class="page-title">Danh sách đề ôn tập</h1>
-            <p class="page-subtitle">Chọn môn học hoặc tìm kiếm đề bạn muốn luyện tập</p>
-        </div>
+    <main class="container">
+        <h1 class="page-title">Chọn môn thi</h1>
 
-        <div class="controls-box">
-            <div class="search-wrapper">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input type="text" id="search-input" class="search-input" placeholder="Tìm tên đề thi...">
-            </div>
+        <div class="subject-grid">
+            <a href="toan.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-square-root-variable"></i></div>
+                <span class="subject-name">Toán Học</span>
+            </a>
 
-            <div class="filter-tabs" id="filter-tabs">
-                <button type="button" class="tab-btn active" data-subject="all">Tất cả</button>
-                <button type="button" class="tab-btn" data-subject="Toán">Toán</button>
-                <button type="button" class="tab-btn" data-subject="Vật Lí">Vật Lí</button>
-                <button type="button" class="tab-btn" data-subject="Hóa Học">Hóa Học</button>
-                <button type="button" class="tab-btn" data-subject="Sinh Học">Sinh Học</button>
-                <button type="button" class="tab-btn" data-subject="Tin Học">Tin Học</button>
-                <button type="button" class="tab-btn" data-subject="GDQP">GDQP</button>
-            </div>
-        </div>
+            <a href="vat-li.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-atom"></i></div>
+                <span class="subject-name">Vật Lí</span>
+            </a>
 
-        <div class="exam-grid" id="exam-grid"></div>
+            <a href="hoa-hoc.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-flask"></i></div>
+                <span class="subject-name">Hóa Học</span>
+            </a>
 
-        <div class="empty-state" id="empty-state">
-            Không tìm thấy đề ôn tập nào phù hợp.
+            <a href="sinh-hoc.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-dna"></i></div>
+                <span class="subject-name">Sinh Học</span>
+            </a>
+
+            <a href="tin-hoc.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-code"></i></div>
+                <span class="subject-name">Tin Học</span>
+            </a>
+
+            <a href="gdqp.html" class="subject-card">
+                <div class="subject-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <span class="subject-name">GDQP</span>
+            </a>
         </div>
     </main>
 
@@ -413,89 +217,19 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        // Kiểm tra trạng thái đăng nhập (chưa đăng nhập sẽ đẩy về index.html)
         onAuthStateChanged(auth, (user) => {
             if (user && user.email) {
-                document.getElementById('display-username').textContent = user.email.split('@')[0];
+                document.getElementById('user-name').textContent = user.email.split('@')[0];
             } else {
-                window.location.href = "index.html";
+                window.location.href = "../index.html";
             }
         });
 
         document.getElementById('logout-btn').addEventListener('click', async () => {
             await signOut(auth);
-            window.location.href = "index.html";
+            window.location.href = "../index.html";
         });
-
-        // ============================================================
-        // DANH SÁCH ĐỀ ÔN TẬP (Bạn thêm/sửa đề và đường dẫn link tại đây)
-        // ============================================================
-        const examsData = [
-            {
-                title: "Ôn tập Kiểm tra Học kì 1 – Tin học 12",
-                subject: "Tin Học",
-                questions: 40,
-                duration: "45 phút",
-                link: "de-tin-12-hk1.html"
-            },
-        ];
-
-        let currentSubject = 'all';
-        let searchQuery = '';
-
-        function renderExams() {
-            const grid = document.getElementById('exam-grid');
-            const emptyState = document.getElementById('empty-state');
-
-            const filtered = examsData.filter(item => {
-                const matchSubject = currentSubject === 'all' || item.subject === currentSubject;
-                const matchSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase());
-                return matchSubject && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.style.display = 'block';
-                return;
-            }
-
-            emptyState.style.display = 'none';
-            grid.innerHTML = filtered.map(exam => `
-                <article class="exam-card">
-                    <div class="exam-top">
-                        <span class="exam-subject-badge">${exam.subject}</span>
-                        <h2 class="exam-title">${exam.title}</h2>
-                        <div class="exam-meta">
-                            <span><i class="fa-regular fa-circle-question"></i> ${exam.questions} câu</span>
-                            <span><i class="fa-regular fa-clock"></i> ${exam.duration}</span>
-                        </div>
-                    </div>
-                    <a href="${exam.link}" class="start-btn">
-                        Làm bài <i class="fa-solid fa-arrow-right"></i>
-                    </a>
-                </article>
-            `).join('');
-        }
-
-        // Lọc theo tab môn học
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentSubject = btn.dataset.subject;
-                renderExams();
-            });
-        });
-
-        // Tìm kiếm theo từ khóa
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            searchQuery = e.target.value.trim();
-            renderExams();
-        });
-
-        renderExams();
     </script>
 
 </body>
-                  </html>
-                  
+</html>
