@@ -174,15 +174,20 @@
             font-size: 0.95rem;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.15s ease, filter 0.2s ease;
+            transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
         }
 
-        .submit-btn:hover {
+        .submit-btn:hover:not(:disabled) {
             filter: brightness(1.12);
         }
 
-        .submit-btn:active {
+        .submit-btn:active:not(:disabled) {
             transform: scale(0.985);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .status-msg {
@@ -258,7 +263,7 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
                         <input type="password" id="login-password" class="form-input" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('login-password', this)" aria-label="Hiện/ẩn mật khẩu">
+                        <button type="button" class="toggle-pass" data-target="login-password" aria-label="Hiện/ẩn mật khẩu">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -266,12 +271,12 @@
 
                 <div class="status-msg" id="login-msg"></div>
 
-                <button type="submit" class="submit-btn">Đăng nhập</button>
+                <button type="submit" class="submit-btn" id="login-btn">Đăng nhập</button>
             </form>
 
             <div class="switch-prompt">
                 <span>Bạn chưa có tài khoản?</span>
-                <button type="button" class="switch-btn" onclick="switchView('register')">Đăng Ký</button>
+                <button type="button" class="switch-btn" id="to-register">Đăng Ký</button>
             </div>
         </section>
 
@@ -294,8 +299,8 @@
                     <label class="form-label" for="reg-password">Mật khẩu</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
-                        <input type="password" id="reg-password" class="form-input" placeholder="Tạo mật khẩu" autocomplete="new-password" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('reg-password', this)" aria-label="Hiện/ẩn mật khẩu">
+                        <input type="password" id="reg-password" class="form-input" placeholder="Tạo mật khẩu (tối thiểu 6 ký tự)" autocomplete="new-password" required>
+                        <button type="button" class="toggle-pass" data-target="reg-password" aria-label="Hiện/ẩn mật khẩu">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -306,7 +311,7 @@
                     <div class="input-wrapper">
                         <i class="fa-solid fa-shield-halved input-icon"></i>
                         <input type="password" id="reg-confirm" class="form-input" placeholder="Xác nhận lại mật khẩu" autocomplete="new-password" required>
-                        <button type="button" class="toggle-pass" onclick="togglePassword('reg-confirm', this)" aria-label="Hiện/ẩn mật khẩu">
+                        <button type="button" class="toggle-pass" data-target="reg-confirm" aria-label="Hiện/ẩn mật khẩu">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -314,84 +319,174 @@
 
                 <div class="status-msg" id="reg-msg"></div>
 
-                <button type="submit" class="submit-btn">Đăng ký</button>
+                <button type="submit" class="submit-btn" id="reg-btn">Đăng ký</button>
             </form>
 
             <div class="switch-prompt">
                 <span>Bạn đã có tài khoản?</span>
-                <button type="button" class="switch-btn" onclick="switchView('login')">Đăng nhập</button>
+                <button type="button" class="switch-btn" id="to-login">Đăng nhập</button>
             </div>
         </section>
     </main>
 
-    <script>
-        function switchView(target) {
-            const loginView = document.getElementById('login-view');
-            const registerView = document.getElementById('register-view');
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+
+        // Đổi đường dẫn trang đích sau khi đăng nhập thành công tại đây
+        const REDIRECT_URL = "test/index.html";
+
+        const toVirtualEmail = (username) => `${username.toLowerCase()}@beos.local`;
+
+        const loginView = document.getElementById('login-view');
+        const registerView = document.getElementById('register-view');
+
+        function showView(viewName) {
+            loginView.classList.add('hidden');
+            registerView.classList.add('hidden');
             document.getElementById('login-msg').textContent = '';
             document.getElementById('reg-msg').textContent = '';
 
-            if (target === 'register') {
-                loginView.classList.add('hidden');
+            if (viewName === 'register') {
                 registerView.classList.remove('hidden');
                 document.title = 'Đăng ký';
             } else {
-                registerView.classList.add('hidden');
                 loginView.classList.remove('hidden');
                 document.title = 'Đăng nhập';
             }
         }
 
-        function togglePassword(inputId, btn) {
-            const input = document.getElementById(inputId);
-            const icon = btn.querySelector('i');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                input.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
-        }
+        document.getElementById('to-register').addEventListener('click', () => showView('register'));
+        document.getElementById('to-login').addEventListener('click', () => showView('login'));
 
-        // Xử lý kiểm tra dữ liệu cơ bản (bạn có thể nối API/Firebase/LocalStorage vào đây)
-        document.getElementById('login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const user = document.getElementById('login-username').value.trim();
-            const pass = document.getElementById('login-password').value;
-            const msg = document.getElementById('login-msg');
-
-            if (!user || !pass) {
-                msg.className = 'status-msg error';
-                msg.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
-                return;
-            }
-
-            msg.className = 'status-msg success';
-            msg.textContent = 'Đang xử lý đăng nhập...';
+        document.querySelectorAll('.toggle-pass').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const icon = btn.querySelector('i');
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.replace('fa-eye', 'fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.replace('fa-eye-slash', 'fa-eye');
+                }
+            });
         });
 
-        document.getElementById('register-form').addEventListener('submit', function(e) {
+        // Xử lý ĐĂNG KÝ
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const user = document.getElementById('reg-username').value.trim();
-            const pass = document.getElementById('reg-password').value;
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
             const confirm = document.getElementById('reg-confirm').value;
             const msg = document.getElementById('reg-msg');
+            const btn = document.getElementById('reg-btn');
 
-            if (!user || !pass || !confirm) {
+            if (!username || !password || !confirm) {
                 msg.className = 'status-msg error';
                 msg.textContent = 'Vui lòng điền đầy đủ thông tin.';
                 return;
             }
 
-            if (pass !== confirm) {
+            if (!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) {
+                msg.className = 'status-msg error';
+                msg.textContent = 'Tên đăng ký dài 3–24 ký tự, viết liền không dấu.';
+                return;
+            }
+
+            if (password.length < 6) {
+                msg.className = 'status-msg error';
+                msg.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.';
+                return;
+            }
+
+            if (password !== confirm) {
                 msg.className = 'status-msg error';
                 msg.textContent = 'Mật khẩu nhập lại không khớp.';
                 return;
             }
 
-            msg.className = 'status-msg success';
-            msg.textContent = 'Đăng ký thành công! Bạn có thể đăng nhập ngay.';
+            btn.disabled = true;
+            btn.textContent = 'Đang tạo tài khoản...';
+            msg.textContent = '';
+
+            try {
+                await createUserWithEmailAndPassword(auth, toVirtualEmail(username), password);
+                msg.className = 'status-msg success';
+                msg.textContent = 'Đăng ký thành công! Đang chuyển trang...';
+                setTimeout(() => {
+                    window.location.href = REDIRECT_URL;
+                }, 800);
+            } catch (err) {
+                msg.className = 'status-msg error';
+                if (err.code === 'auth/email-already-in-use') {
+                    msg.textContent = 'Tên đăng ký này đã có người sử dụng.';
+                } else {
+                    msg.textContent = 'Lỗi đăng ký: ' + err.message;
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Đăng ký';
+            }
+        });
+
+        // Xử lý ĐĂNG NHẬP
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const msg = document.getElementById('login-msg');
+            const btn = document.getElementById('login-btn');
+
+            if (!username || !password) {
+                msg.className = 'status-msg error';
+                msg.textContent = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Đang đăng nhập...';
+            msg.textContent = '';
+
+            try {
+                await signInWithEmailAndPassword(auth, toVirtualEmail(username), password);
+                msg.className = 'status-msg success';
+                msg.textContent = 'Đăng nhập thành công! Đang chuyển trang...';
+                setTimeout(() => {
+                    window.location.href = REDIRECT_URL;
+                }, 800);
+            } catch (err) {
+                msg.className = 'status-msg error';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                    msg.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
+                } else if (err.code === 'auth/too-many-requests') {
+                    msg.textContent = 'Thử sai quá nhiều lần. Vui lòng đợi ít phút.';
+                } else {
+                    msg.textContent = 'Lỗi đăng nhập: ' + err.message;
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Đăng nhập';
+            }
         });
     </script>
 
