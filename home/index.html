@@ -123,27 +123,24 @@
             background: rgba(29, 78, 216, 0.14);
             border: 1px solid rgba(96, 165, 250, 0.28);
             color: #dbeafe;
-            text-decoration: none;
             font-size: 0.78rem;
             font-weight: 700;
             white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
-        }
-
-        .account-btn:hover {
-            background: rgba(37, 99, 235, 0.24);
-            border-color: var(--border-hover);
-            color: #ffffff;
-        }
-
-        .account-btn:active {
-            transform: scale(0.97);
+            max-width: 180px;
+            cursor: default;
+            user-select: none;
         }
 
         .account-btn i {
             color: var(--accent-soft);
             font-size: 0.74rem;
+            flex-shrink: 0;
+        }
+
+        #nav-username {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         /* Container */
@@ -348,7 +345,7 @@
             font-size: 0.68rem;
         }
 
-/* Card Footer */
+        /* Card Footer */
         .card-foot {
             display: flex;
             align-items: center;
@@ -443,10 +440,10 @@
                 <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
             </div>
-            <a href="../index.html" class="account-btn" id="account-btn" title="Tài khoản">
+            <div class="account-btn" id="account-btn">
                 <i class="fa-solid fa-user"></i>
-                <span>Tài khoản</span>
-            </a>
+                <span id="nav-username">Đang tải...</span>
+            </div>
         </div>
     </header>
 
@@ -524,6 +521,42 @@
                 }
             } catch (e) {}
         })();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getAuth,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+        const auth = getAuth(app);
+
+        const EMAIL_DOMAIN = "@beosstudio.app";
+        const usernameEl = document.getElementById("nav-username");
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const name = user.displayName
+                    || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
+                usernameEl.textContent = name;
+            } else {
+                window.location.replace("../index.html");
+            }
+        });
     </script>
 </body>
 </html>
