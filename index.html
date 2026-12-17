@@ -218,7 +218,7 @@
 
         .input-wrap input {
             width: 100%;
-            padding: 12px 14px 12px 38px;
+            padding: 12px 42px 12px 38px;
             border-radius: 12px;
             background-color: var(--bg-inner);
             border: 1px solid var(--border);
@@ -236,6 +236,28 @@
         .input-wrap input:focus {
             border-color: var(--border-focus);
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .toggle-pw:hover {
+            color: var(--accent-soft);
+            background-color: rgba(37, 99, 235, 0.14);
         }
 
         .btn-primary {
@@ -374,6 +396,9 @@
                 <div class="input-wrap">
                     <i class="fa-solid fa-lock left-icon"></i>
                     <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                    <button type="button" class="toggle-pw" data-target="password" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
                 </div>
             </div>
 
@@ -382,6 +407,9 @@
                 <div class="input-wrap">
                     <i class="fa-solid fa-shield-halved left-icon"></i>
                     <input type="password" id="confirm-password" placeholder="Xác nhận mật khẩu" autocomplete="new-password">
+                    <button type="button" class="toggle-pw" data-target="confirm-password" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
                 </div>
             </div>
 
@@ -413,6 +441,8 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import {
             getAuth,
+            setPersistence,
+            browserSessionPersistence,
             onAuthStateChanged,
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
@@ -435,6 +465,9 @@
         getAnalytics(app);
         const auth = getAuth(app);
         const googleProvider = new GoogleAuthProvider();
+
+        // Đóng tab sẽ tự mất phiên đăng nhập
+        const persistenceReady = setPersistence(auth, browserSessionPersistence);
 
         const EMAIL_DOMAIN = "@beosstudio.app";
         const REDIRECT_URL = "home/index.html";
@@ -473,9 +506,33 @@
             googleBtn.disabled = busy;
         }
 
+        document.querySelectorAll(".toggle-pw").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const input = document.getElementById(btn.dataset.target);
+                const icon = btn.querySelector("i");
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                icon.className = isHidden ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+                btn.title = isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+                btn.setAttribute("aria-label", btn.title);
+            });
+        });
+
+        function resetPasswordVisibility() {
+            document.querySelectorAll(".toggle-pw").forEach((btn) => {
+                const input = document.getElementById(btn.dataset.target);
+                const icon = btn.querySelector("i");
+                input.type = "password";
+                icon.className = "fa-solid fa-eye";
+                btn.title = "Hiện mật khẩu";
+                btn.setAttribute("aria-label", "Hiện mật khẩu");
+            });
+        }
+
         function setMode(nextMode) {
             mode = nextMode;
             clearAlert();
+            resetPasswordVisibility();
             const isRegister = mode === "register";
             tabLogin.classList.toggle("active", !isRegister);
             tabLogin.setAttribute("aria-selected", String(!isRegister));
@@ -519,10 +576,12 @@
             }
         }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                window.location.replace(REDIRECT_URL);
-            }
+        persistenceReady.then(() => {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    window.location.replace(REDIRECT_URL);
+                }
+            });
         });
 
         form.addEventListener("submit", async (e) => {
@@ -549,6 +608,7 @@
             setBusy(true);
 
             try {
+                await persistenceReady;
                 if (mode === "register") {
                     if (password !== confirmInput.value) {
                         showAlert("Mật khẩu nhập lại không khớp.");
@@ -574,6 +634,7 @@
             clearAlert();
             setBusy(true);
             try {
+                await persistenceReady;
                 await signInWithPopup(auth, googleProvider);
                 showAlert("Đăng nhập Google thành công! Đang chuyển hướng...", "success");
                 window.location.replace(REDIRECT_URL);
