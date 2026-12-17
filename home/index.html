@@ -24,6 +24,8 @@
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(248, 113, 113, 0.35);
             --success: #34d399;
             --success-bg: rgba(16, 185, 129, 0.12);
             --success-border: rgba(52, 211, 153, 0.35);
@@ -114,6 +116,12 @@
             font-size: 0.78rem;
         }
 
+        .nav-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .account-btn {
             display: inline-flex;
             align-items: center;
@@ -141,6 +149,29 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #fecaca;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(239, 68, 68, 0.24);
+        }
+
+        .btn-logout:active {
+            transform: scale(0.95);
         }
 
         /* Container */
@@ -440,9 +471,14 @@
                 <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
             </div>
-            <div class="account-btn" id="account-btn">
-                <i class="fa-solid fa-user"></i>
-                <span id="nav-username">Đang tải...</span>
+            <div class="nav-actions">
+                <div class="account-btn" id="account-btn">
+                    <i class="fa-solid fa-user"></i>
+                    <span id="nav-username">Đang tải...</span>
+                </div>
+                <button type="button" class="btn-logout" id="logout-btn" title="Đăng xuất" aria-label="Đăng xuất">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -528,7 +564,10 @@
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
         import {
             getAuth,
-            onAuthStateChanged
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged,
+            signOut
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -546,15 +585,40 @@
         const auth = getAuth(app);
 
         const EMAIL_DOMAIN = "@beosstudio.app";
+        const LOGIN_URL = "../index.html";
         const usernameEl = document.getElementById("nav-username");
+        const logoutBtn = document.getElementById("logout-btn");
+        const subjectCards = document.querySelectorAll(".subject-card");
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                const name = user.displayName
-                    || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
-                usernameEl.textContent = name;
-            } else {
-                window.location.replace("../index.html");
+        setPersistence(auth, browserSessionPersistence).then(() => {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    const name = user.displayName
+                        || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
+                    usernameEl.textContent = name;
+                } else {
+                    window.location.replace(LOGIN_URL);
+                }
+            });
+        });
+
+        // Bấm vào môn/làm bài mà chưa đăng nhập thì chuyển về trang login
+        subjectCards.forEach((card) => {
+            card.addEventListener("click", (e) => {
+                if (!auth.currentUser) {
+                    e.preventDefault();
+                    window.location.replace(LOGIN_URL);
+                }
+            });
+        });
+
+        // Nút đăng xuất
+        logoutBtn.addEventListener("click", async () => {
+            try {
+                await signOut(auth);
+                window.location.replace(LOGIN_URL);
+            } catch (err) {
+                console.error("Lỗi đăng xuất:", err);
             }
         });
     </script>
