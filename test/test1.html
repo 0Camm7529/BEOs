@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập HK1 - Tin học 12</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #05080f;
+            --bg-navy: #0a1428;
+            --bg-blue-mid: #102447;
+            --card-surface: rgba(11, 20, 38, 0.82);
+            --card-hover: rgba(18, 34, 64, 0.92);
+            --card-border: rgba(59, 130, 246, 0.16);
+            --card-border-hover: rgba(96, 165, 250, 0.36);
+            --btn-start: #1d4ed8;
+            --btn-end: #1e3a8a;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent-blue: #60a5fa;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --success-border: rgba(52, 211, 153, 0.45);
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+            --danger-border: rgba(248, 113, 113, 0.45);
+            --warning: #fbbf24;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-black);
+        }
+
+        body {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(29, 78, 216, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(15, 42, 92, 0.45) 0%, transparent 55%),
+                linear-gradient(145deg, var(--bg-black) 0%, var(--bg-navy) 52%, var(--bg-blue-mid) 100%);
+            background-attachment: fixed;
+        }
+
+        /* Fixed Topbar (always pinned on mobile & desktop) */
+        .topbar {
+            width: 100%;
+            background: rgba(7, 13, 26, 0.94);
+            border-bottom: 1px solid var(--card-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .topbar-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background: rgba(15, 28, 54, 0.72);
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text-main);
+            border-color: var(--card-border-hover);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
+
+        .progress-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(15, 28, 54, 0.72);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .progress-pill span {
+            white-space: nowrap;
+        }
+
+        .progress-pill strong {
+            color: #93c5fd;
+            font-weight: 700;
+        }
+
+        .timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(29, 78, 216, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #bfdbfe;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 480px) {
+            .topbar-inner { padding: 8px 10px; gap: 6px; }
+            .back-link { padding: 6px 9px; font-size: 0.76rem; }
+            .progress-pill { padding: 6px 8px; gap: 6px; font-size: 0.7rem; }
+            .timer-pill { padding: 6px 8px; font-size: 0.76rem; }
+        }
+
+        /* Main container & responsive layout */
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 72px 12px 44px;
+            min-width: 0;
+        }
+
+        .exam-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .exam-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .exam-sidebar {
+            min-width: 0;
+            order: -1;
+        }
+
+        /* Exam header card */
+        .exam-header {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 14px;
+            backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .exam-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.35;
+        }
+
+        .exam-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+            border-radius: 99px;
+            transition: width 0.25s ease;
+        }
+
+        /* Result card */
+        .result-card {
+            display: none;
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.22), rgba(11, 20, 38, 0.92));
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-card.show {
+            display: flex;
+        }
+
+        .result-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .result-score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #93c5fd;
+            line-height: 1.1;
+        }
+
+        .result-breakdown {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .breakdown-pill {
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(5, 10, 20, 0.6);
+            border: 1px solid var(--card-border);
+            font-size: 0.78rem;
+            color: var(--text-main);
+        }
+
+        /* Palette Box */
+        .palette-box {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            backdrop-filter: blur(18px);
+        }
+
+        .palette-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #dbeafe;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .palette-label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            line-height: 1.35;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+            gap: 6px;
+        }
+
+        .p-btn {
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid var(--card-border);
+            background: rgba(5, 10, 20, 0.55);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .p-btn:hover {
+            border-color: var(--card-border-hover);
+            color: var(--text-main);
+        }
+
+        .p-btn.answered {
+            background: rgba(29, 78, 216, 0.32);
+            border-color: rgba(96, 165, 250, 0.55);
+            color: #dbeafe;
+        }
+
+        .p-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success);
+        }
+
+        .p-btn.wrong {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .p-btn.partial {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: var(--warning);
+        }
+
+        .palette-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(59, 130, 246, 0.12);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            border: 1px solid var(--card-border);
+            background: rgba(5, 10, 20, 0.55);
+        }
+
+        .legend-dot.ans { background: rgba(29, 78, 216, 0.45); border-color: rgba(96, 165, 250, 0.6); }
+        .legend-dot.ok { background: var(--success-bg); border-color: var(--success-border); }
+        .legend-dot.err { background: var(--danger-bg); border-color: var(--danger-border); }
+
+        /* Section divider */
+        .section-banner {
+            padding: 11px 14px;
+            border-radius: 13px;
+            background: rgba(16, 36, 71, 0.55);
+            border: 1px solid var(--card-border);
+            border-left: 4px solid #2563eb;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .section-banner h2 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #dbeafe;
+            line-height: 1.35;
+        }
+
+        .section-banner p {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Question Card */
+        .q-card {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 14px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-margin-top: 80px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .q-head {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .q-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(29, 78, 216, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #93c5fd;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .q-stem {
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.55;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-width: 0;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .q-code {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            margin-top: 8px;
+            padding: 10px 11px;
+            border-radius: 10px;
+            background: rgba(3, 7, 16, 0.88);
+            border: 1px solid rgba(96, 165, 250, 0.16);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.78rem;
+            color: #bfdbfe;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+
+        /* MCQ Options */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .opt-btn {
+            width: 100%;
+            min-width: 0;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 12px;
+            background: rgba(5, 10, 20, 0.55);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.87rem;
+            line-height: 1.45;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: all 0.15s ease;
+        }
+
+        .opt-btn > span:last-child {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .opt-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--card-border-hover);
+        }
+
+        .opt-letter {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .opt-btn.selected {
+            background: rgba(29, 78, 216, 0.22);
+            border-color: #3b82f6;
+        }
+
+        .opt-btn.selected .opt-letter {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .opt-btn.correct-ans {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+        }
+
+        .opt-btn.correct-ans .opt-letter {
+            background: var(--success);
+            color: #05080f;
+        }
+
+        .opt-btn.wrong-ans {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+
+        .opt-btn.wrong-ans .opt-letter {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        /* True/False Rows */
+        .tf-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .tf-row {
+            background: rgba(5, 10, 20, 0.55);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .tf-row.correct-row {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+        }
+
+        .tf-row.wrong-row {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+        }
+
+        .tf-text {
+            font-size: 0.86rem;
+            line-height: 1.48;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .tf-text strong {
+            color: #93c5fd;
+            margin-right: 4px;
+        }
+
+        .tf-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tf-btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tf-choice {
+            padding: 7px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background: rgba(15, 28, 54, 0.65);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tf-choice:hover {
+            border-color: var(--card-border-hover);
+            color: var(--text-main);
+        }
+
+        .tf-choice.selected-true,
+        .tf-choice.selected-false {
+            background: rgba(29, 78, 216, 0.35);
+            border-color: #60a5fa;
+            color: #dbeafe;
+        }
+
+        .tf-key-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        .tf-key-badge.show {
+            display: inline-block;
+        }
+
+        .tf-key-badge.ok { color: var(--success); }
+        .tf-key-badge.err { color: var(--danger); }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1 1 160px;
+            padding: 13px 16px;
+            border-radius: 13px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: filter 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            background: linear-gradient(135deg, var(--btn-start) 0%, var(--btn-end) 100%);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--card-border);
+            background: var(--card-surface);
+            color: var(--text-main);
+        }
+
+        .btn-primary:hover { filter: brightness(1.12); }
+        .btn-secondary:hover { border-color: var(--card-border-hover); }
+        .btn-primary:active, .btn-secondary:active { transform: scale(0.985); }
+
+        /* Tablet & small desktop */
+        @media (min-width: 640px) {
+            .topbar-inner { padding: 12px 16px; }
+            .main-container { padding: 80px 16px 48px; }
+            .q-card { padding: 16px; }
+            .q-head {
+                flex-direction: row;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .q-stem { flex: 1; width: auto; font-size: 0.92rem; }
+            .q-code { font-size: 0.82rem; }
+            .tf-row {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .tf-text { flex: 1; padding-right: 12px; }
+            .tf-actions { flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 4px; }
+        }
+
+        /* PC layout: palette sidebar fixed on the right */
+        @media (min-width: 1024px) {
+            .topbar-inner,
+            .main-container {
+                max-width: 1180px;
+            }
+
+            .exam-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 290px;
+                align-items: start;
+                gap: 20px;
+            }
+
+            .exam-sidebar {
+                order: 0;
+                position: sticky;
+                top: 76px;
+            }
+
+            .palette-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Menu
+            </a>
+            <div class="topbar-right">
+                <div class="progress-pill" id="topbar-progress" title="Số câu đã làm">
+                    <span>P.I: <strong id="top-mcq-count">0/24</strong></span>
+                    <span>P.II: <strong id="top-tf-count">0/4</strong></span>
+                </div>
+                <div class="timer-pill">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="timer">45:00</span>
+                </div>
+            </div>
+        </div>
+        <div class="progress-track" style="height:3px; border-radius:0;">
+            <div class="progress-fill" id="topbar-progress-fill" style="border-radius:0;"></div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="exam-layout">
+            <div class="exam-content">
+                <section class="exam-header">
+                    <h1 class="exam-title">Đề ôn tập HK1 – Tin học 12</h1>
+                    <div class="exam-meta-row">
+                        <span id="progress-text">Đã làm: Phần I: 0/24 • Phần II: 0/4</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </section>
+
+                <section class="result-card" id="result-card">
+                    <div class="result-label">KẾT QUẢ BÀI LÀM</div>
+                    <div class="result-score" id="result-score">0.00 / 10</div>
+                    <div class="result-breakdown">
+                        <span class="breakdown-pill" id="res-mcq">Phần I: 0/24 (0.00 đ)</span>
+                        <span class="breakdown-pill" id="res-tf">Phần II: 0/16 ý (0.00 đ)</span>
+                    </div>
+                    <div style="margin-top:10px; display:flex; justify-content:center;">
+                        <button type="button" class="btn-primary" id="new-exam-btn-top" style="flex:0 1 220px; padding:11px 18px;">
+                            <i class="fa-solid fa-rotate-right"></i> Làm bài mới
+                        </button>
+                    </div>
+                </section>
+
+                <div class="section-banner">
+                    <h2>PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn</h2>
+                    <p>24 câu • Mỗi câu trả lời đúng được 0,25 điểm (tối đa 6,0 điểm)</p>
+                </div>
+                <div id="mcq-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+                <div class="section-banner">
+                    <h2>PHẦN II. Câu trắc nghiệm đúng sai</h2>
+                    <p>4 câu (mỗi câu 4 ý a, b, c, d) • Đúng 1 ý: 0,1đ • 2 ý: 0,25đ • 3 ý: 0,5đ • 4 ý: 1,0đ (tối đa 4,0 điểm)</p>
+                </div>
+                <div id="tf-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+                <div class="action-bar">
+                    <button type="button" class="btn-primary" id="submit-btn">
+                        <i class="fa-solid fa-paper-plane"></i> Nộp bài &amp; Chấm điểm
+                    </button>
+                    <button type="button" class="btn-primary" id="new-exam-btn-bottom" style="display:none;">
+                        <i class="fa-solid fa-rotate-right"></i> Làm bài mới
+                    </button>
+                </div>
+            </div>
+
+            <aside class="exam-sidebar">
+                <section class="palette-box">
+                    <div class="palette-title">
+                        <i class="fa-solid fa-table-cells-large"></i> Bảng câu hỏi
+                    </div>
+                    <div class="palette-label">Phần I – 24 câu trắc nghiệm</div>
+                    <div class="palette-grid" id="palette-mcq"></div>
+                    <div class="palette-label" style="margin-top:4px;">Phần II – 4 câu đúng/sai</div>
+                    <div class="palette-grid" id="palette-tf"></div>
+                    <div class="palette-legend">
+                        <span class="legend-item"><span class="legend-dot"></span>Chưa làm</span>
+                        <span class="legend-item"><span class="legend-dot ans"></span>Đã chọn</span>
+                        <span class="legend-item"><span class="legend-dot ok"></span>Đúng</span>
+                        <span class="legend-item"><span class="legend-dot err"></span>Sai</span>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const BANK_MCQ = [{"id": 1, "q": "Phát biểu nào mô tả đúng nhất mục tiêu của trí tuệ nhân tạo (AI)?", "options": ["Giúp máy tính lưu trữ và truy xuất lượng lớn dữ liệu.", "Giúp máy tính thực hiện công việc thường đòi hỏi trí tuệ con người.", "Giúp máy tính tự động lặp lại một dãy thao tác theo lịch.", "Giúp máy tính trao đổi dữ liệu giữa các hệ thống khác nhau."], "answer": 1}, {"id": 2, "q": "Khi mở khóa điện thoại bằng khuôn mặt, công nghệ nào trực tiếp phân tích ảnh để tìm các đặc điểm nhận dạng?", "options": ["Xử lí ngôn ngữ tự nhiên.", "Tổng hợp tiếng nói.", "Lập kế hoạch hành động.", "Thị giác máy tính."], "answer": 3}, {"id": 3, "q": "Một hệ thống ở cổng công ty đã có sẵn danh sách nhân viên. Thao tác nào thể hiện rõ nhất khả năng nhận biết môi trường của hệ thống?", "options": ["Ghi thời điểm nhân viên vào cổng theo đồng hồ hệ thống.", "Tra tên phòng ban theo mã nhân viên trong danh sách.", "Xác định vị trí từng khuôn mặt trong khung hình có nhiều người.", "Tổng hợp số lượt ra vào của từng phòng ban vào cuối ngày."], "answer": 2}, {"id": 4, "q": "Tên gọi nào dùng để chỉ hệ thống khai thác tri thức của chuyên gia và các luật suy diễn để tư vấn trong một lĩnh vực cụ thể?", "options": ["Hệ quản trị cơ sở dữ liệu.", "Hệ thống truyền thông.", "Hệ chuyên gia.", "Hệ điều hành."], "answer": 2}, {"id": 5, "q": "Hệ thống tư vấn áp dụng luật “Nếu đã hoàn thành bài 1 và đạt từ 8 điểm thì gợi ý bài 2”. Hệ thống biết An đã hoàn thành bài 1, đạt 9 điểm và gợi ý bài 2. Khả năng nào thể hiện ở bước đưa ra kết luận?", "options": ["Suy luận từ sự kiện và luật đã có.", "Học quy luật mới từ kết quả của An.", "Nhận dạng thông tin từ môi trường.", "Tạo dữ liệu mẫu để huấn luyện."], "answer": 0}, {"id": 6, "q": "Nhóm học sinh xây dựng phần mềm phân loại ảnh. Thay đổi nào cho thấy nhóm đã thực hiện một bước học máy?", "options": ["Bổ sung ảnh vào thư mục và sắp xếp theo ngày chụp.", "Lưu nhãn do người dùng sửa để hiển thị khi mở lại ảnh cũ.", "Đổi tên các nhóm ảnh theo danh sách do giáo viên cung cấp.", "Dùng ảnh đã gắn nhãn để điều chỉnh mô hình phân loại ảnh mới."], "answer": 3}, {"id": 7, "q": "Trong phần mềm phân loại ảnh, bộ xử lí đồ họa (GPU) thường được dùng với mục đích nào?", "options": ["Cung cấp nhãn đúng cho từng ảnh trong tập mẫu.", "Tăng tốc các phép tính có thể thực hiện song song.", "Xác định mục tiêu cần đạt của bài toán phân loại.", "Thay thế tập ảnh dùng để huấn luyện mô hình."], "answer": 1}, {"id": 8, "q": "Một xe tự lái đã nhận ra phía trước có đoạn đường bị chặn. Bước nào tiếp theo thể hiện rõ nhất khả năng giải quyết vấn đề?", "options": ["Ghi lại ảnh đoạn đường tại thời điểm phát hiện.", "Đọc tọa độ hiện tại từ bộ thu tín hiệu định vị.", "Xác định vị trí rào chắn trong khung hình tiếp theo.", "So sánh các đường vòng và chọn lộ trình phù hợp với đích đến."], "answer": 3}, {"id": 9, "q": "Một nhóm thử mô hình phát hiện xe buýt. Trong 100 ảnh, 90 ảnh không có xe buýt. Mô hình báo “không có” cho cả 100 ảnh. Nhóm cần báo cáo thế nào về mục tiêu tìm xe buýt?", "options": ["Mô hình tìm đúng 90% số xe buýt vì có 90 dự đoán đúng.", "Mô hình tìm đúng 10% số xe buýt vì có 10 ảnh chứa xe.", "Mô hình bỏ sót cả 10 ảnh có xe dù đúng 90% trên toàn bộ ảnh.", "Mô hình nhận ra 90 xe buýt nhưng bỏ sót 10 xe trong tập thử."], "answer": 2}, {"id": 10, "q": "Một công cụ vừa dịch văn bản, vừa tóm tắt và tạo câu hỏi. Vì sao ba chức năng này chưa đủ để kết luận công cụ đạt trí tuệ nhân tạo tổng quát?", "options": ["Vì công cụ chưa được cài đặt trên một robot hình người.", "Vì công cụ có thể cần máy chủ để xử lí yêu cầu.", "Vì các tác vụ trên chưa chứng minh khả năng thích nghi rộng ở lĩnh vực mới.", "Vì cả ba chức năng đều có thể được sử dụng qua cùng một giao diện."], "answer": 2}, {"id": 11, "q": "Chatbot của cửa hàng nhận hai tin nhắn “Bao giờ hàng tới?” và “Khi nào mình nhận được đơn?”. Khả năng nào giúp chatbot nhận ra hai câu có cùng ý định?", "options": ["Xử lí ngôn ngữ tự nhiên.", "Nhận dạng tiếng nói.", "Dự báo thời gian giao hàng.", "Nhận dạng chữ trong ảnh."], "answer": 0}, {"id": 12, "q": "Trong các hệ thống sau, hệ thống nào được thiết kế để hỗ trợ bác sĩ thao tác phẫu thuật?", "options": ["da Vinci.", "ASIMO.", "Deep Blue.", "MYCIN."], "answer": 0}, {"id": 13, "q": "Một bệnh viện dùng phần mềm đánh dấu vùng nghi vấn trên phim X-quang. Vì sao phần mềm này và hệ thống ARDA phân tích ảnh võng mạc có thể được xếp cùng một nhóm ứng dụng AI?", "options": ["Cả hai suy ra bệnh từ câu trả lời của người bệnh.", "Cả hai điều khiển dụng cụ trong khi bác sĩ phẫu thuật.", "Cả hai tìm dấu hiệu cần chú ý trong ảnh y khoa.", "Cả hai lập lịch khám theo mức độ ưu tiên của hồ sơ."], "answer": 2}, {"id": 14, "q": "Lan luyện tiếng Anh. Ứng dụng đã chép đúng câu Lan đọc nhưng giáo viên nhận thấy Lan hay bỏ âm cuối. Lan nên chọn thêm chức năng nào để biết từ nào cần đọc lại và vì sao?", "options": ["So sánh câu đã chép với văn bản mẫu và tô từ sai chính tả.", "Đối chiếu âm từng từ với mẫu phát âm và phát lại đoạn lệch.", "Dịch câu đã chép sang tiếng Việt và giải thích nghĩa từng từ.", "Đếm số từ đọc trong một phút và so với tốc độ của người mẫu."], "answer": 1}, {"id": 15, "q": "Minh đạt 9/10 ở phần khái niệm AI, 4/10 ở phần suy luận và chỉ còn 15 phút ôn tập. Trợ lí có lịch sử từng câu sai. Cách khai thác nào phù hợp nhất để Minh kiểm tra xem mình đã khắc phục lỗi chưa?", "options": ["Làm lại các câu khái niệm đã đúng và so thời gian với lần trước.", "Đọc lời giải các câu suy luận đã sai rồi ghi lại đáp án từng câu.", "Làm đề tổng hợp 45 phút và dùng tổng điểm để đánh giá phần suy luận.", "Ôn lỗi suy luận hay gặp, tự làm câu tương tự chưa xem rồi đối chiếu."], "answer": 3}, {"id": 16, "q": "Siri nhận lệnh “Đặt báo thức lúc sáu giờ sáng mai”. Sau khi lời nói đã được chuyển thành văn bản, bước nào cho thấy trợ lí xác định được ý định của người dùng?", "options": ["Tách giọng người nói khỏi tiếng ồn trong phòng.", "Xác định việc cần làm và thời điểm phải báo thức.", "Chuyển câu xác nhận thành âm thanh để phát qua loa.", "Lưu tệp âm thanh theo thời gian nhận được yêu cầu."], "answer": 1}, {"id": 17, "q": "Một ứng dụng AI miễn phí lưu bản ghi giọng nói nhưng không nêu rõ ai được sử dụng lại bản ghi. Vấn đề nào cần được quan tâm trực tiếp nhất?", "options": ["Quyền riêng tư của người cung cấp giọng nói.", "Độ chính xác của văn bản được nhận dạng.", "Tốc độ phản hồi khi có nhiều người truy cập.", "Khả năng tương thích giữa các định dạng âm thanh."], "answer": 0}, {"id": 18, "q": "Kẻ gian dùng AI viết thư giả danh giáo viên, nhắc đúng tên lớp và hoạt động vừa tổ chức. Vì sao cách làm này có thể khiến học sinh dễ mắc lừa hơn?", "options": ["Tên lớp giúp hệ thống thư xác nhận địa chỉ người gửi.", "Chi tiết quen thuộc khiến yêu cầu trong thư có vẻ đáng tin.", "Nội dung đúng sự kiện chứng minh thư xuất phát từ trường.", "Văn phong giống giáo viên giúp phần mềm xác thực chữ kí số."], "answer": 1}, {"id": 19, "q": "Lớp muốn nhờ chatbot gợi ý cách ôn tập theo nhóm lỗi. Bảng gốc có họ tên, số điện thoại, điểm và câu sai của từng bạn. Chatbot chỉ cần số lượt sai theo nội dung. Lớp nên chuẩn bị dữ liệu thế nào?", "options": ["Đếm lượt sai theo nội dung rồi gửi bảng tổng hợp không có thông tin cá nhân.", "Xóa họ tên, giữ số điện thoại và gửi các dòng kết quả để phân nhóm.", "Đổi tên thành mã số rồi tải cả bảng cùng danh sách đối chiếu mã.", "Chụp bảng điểm, che cột số điện thoại rồi gửi ảnh còn tên từng bạn."], "answer": 0}, {"id": 20, "q": "AI gợi ý một mốc lịch sử khác với tài liệu giáo viên cung cấp. Lan cần dùng mốc này trong bài thuyết trình. Cách xử lí nào giúp các bạn kiểm tra lại được kết luận của Lan?", "options": ["Hỏi lại cùng một câu nhiều lần rồi chọn năm xuất hiện nhiều nhất.", "Nhờ chatbot viết lời giải thích dài hơn và chép nguyên đoạn đó.", "Hỏi thêm hai chatbot rồi lấy mốc được nhiều công cụ cùng chọn.", "Đối chiếu tư liệu gốc, xác định sự kiện tương ứng và ghi nguồn đã tra."], "answer": 3}, {"id": 21, "q": "Yếu tố nào tạo nên môi trường được gọi là không gian mạng?", "options": ["Các thiết bị có khả năng lưu trữ văn bản.", "Các mạng máy tính kết nối những thiết bị với nhau.", "Các phần mềm dùng để soạn thảo tài liệu.", "Các phòng học được trang bị máy chiếu."], "answer": 1}, {"id": 22, "q": "Hoạt động nào sau đây là giao tiếp trong không gian mạng?", "options": ["Đọc bản in nội dung cuộc trò chuyện của lớp.", "Soạn lời giới thiệu trên máy tính chưa kết nối mạng.", "Trao đổi trực tiếp với bạn tại một quán Internet.", "Hỏi chatbot trên website tuyển sinh và nhận phản hồi."], "answer": 3}, {"id": 23, "q": "Qua một diễn đàn, Hà kết bạn với học sinh nhiều tỉnh cùng thích lập trình. Các bạn lập nhóm làm sản phẩm chung. Chi tiết nào thể hiện rõ nhất lợi ích mở rộng kết nối xã hội?", "options": ["Hà tìm được cộng sự cùng sở thích ở nhiều địa phương.", "Hà có thể đọc lại các bài đăng vào thời gian rảnh.", "Hà giảm được số lần đi lại để dự họp nhóm.", "Hà có thể trao đổi bằng cả văn bản và hình ảnh."], "answer": 0}, {"id": 24, "q": "Khi hai bạn trao đổi riêng qua tin nhắn, nguyên tắc tôn trọng quyền riêng tư thể hiện trực tiếp nhất ở việc nào?", "options": ["Chọn thời điểm người nhận thuận tiện trả lời.", "Dùng từ ngữ quen thuộc với người nhận.", "Xin phép bạn trước khi chuyển nội dung riêng cho người khác.", "Đọc kĩ toàn bộ tin nhắn trước khi phản hồi."], "answer": 2}, {"id": 25, "q": "Nhóm cần thống nhất kịch bản bằng trao đổi trực tiếp qua mạng lúc 19 giờ. Một bạn vắng mặt cần đọc lại các quyết định và phần việc của mình. Nhóm nên làm gì?", "options": ["Gửi bản dự thảo qua thư điện tử rồi chờ từng bạn phản hồi trong tuần.", "Họp qua video, ghi lại các quyết định rồi gửi bản phân công vào nhóm.", "Họp qua video rồi gửi cho bạn vắng mặt đường dẫn vào cuộc họp đã kết thúc.", "Đăng lịch họp trong nhóm rồi gửi lại bản dự thảo ban đầu cho bạn vắng mặt."], "answer": 1}, {"id": 26, "q": "Trong ứng xử nhân văn trên mạng, việc đặt mình vào hoàn cảnh của người khác để hiểu khó khăn và cảm xúc của họ thể hiện rõ nhất yếu tố nào?", "options": ["Lịch sự.", "Hỗ trợ.", "Tôn trọng.", "Thấu hiểu."], "answer": 3}, {"id": 27, "q": "Mai nhắn “Được thôi.” để đồng ý giúp bạn. Người nhận lại nghĩ Mai miễn cưỡng dù tin đã được chuyển đầy đủ. Đặc điểm nào giải thích sát nhất sự hiểu nhầm này?", "options": ["Tin nhắn có thể được đọc ở thời điểm khác lúc gửi.", "Người nhận khó xác minh danh tính tài khoản lạ.", "Văn bản không truyền tải trực tiếp giọng nói và nét mặt của Mai.", "Ứng dụng có thể bị gián đoạn khi đường truyền thiếu ổn định."], "answer": 2}, {"id": 28, "q": "Một tài khoản trên diễn đàn tự giới thiệu là cựu học sinh của trường. Sau vài cuộc trò chuyện, An vẫn chưa chắc người đó đúng là người trong ảnh đại diện. Hạn chế nào được thể hiện rõ nhất?", "options": ["Khó xác thực thông tin về người đối diện để xây dựng lòng tin.", "Khó nhận biết cảm xúc khi trao đổi bằng văn bản ngắn.", "Khó duy trì cuộc trò chuyện khi phần mềm không tương thích.", "Khó kiểm soát phạm vi lan truyền của một bài viết công khai."], "answer": 0}, {"id": 29, "q": "Lớp định đăng ảnh tổng kết lên trang công khai. Một bạn trong ảnh không đồng ý vì tư thế chụp khiến bạn ngại. Các bạn khác đều đã đồng ý. Lớp nên xử lí thế nào?", "options": ["Đăng ảnh theo kết quả biểu quyết và bỏ phần ghi tên bạn đó.", "Giữ ảnh đã chọn, tắt bình luận rồi gửi đường dẫn cho bạn xem.", "Đăng ảnh lên nhóm kín trước để các bạn cùng thuyết phục bạn ấy.", "Tạm dừng đăng, chọn ảnh khác và hỏi ý kiến những người có mặt trong ảnh mới."], "answer": 3}, {"id": 30, "q": "Trong buổi họp video, Lan cần bật camera để trình bày. Khi xem trước, Lan thấy bảng thông tin riêng của gia đình phía sau và nghe tiếng gọi của người nhà. Lan nên làm gì?", "options": ["Bật camera, tắt micro và chỉ mở tiếng khi đến lượt trình bày.", "Giữ góc quay, đề nghị nhóm không ghi hình rồi chờ đến lượt nói.", "Đổi góc quay, kiểm tra lại hình và chỉ mở micro khi cần phát biểu.", "Đổi tên hiển thị, giảm âm lượng loa rồi bật camera theo yêu cầu."], "answer": 2}, {"id": 31, "q": "Trong quá trình tạo trang giới thiệu trường, HTML có vai trò chính nào?", "options": ["Quy định cách truyền tệp giữa máy chủ và trình duyệt.", "Đánh dấu nội dung và tổ chức cấu trúc của trang.", "Biên dịch mã nguồn thành chương trình chạy độc lập.", "Quản lí địa chỉ của các máy tính truy cập trang."], "answer": 1}, {"id": 32, "q": "An lưu mã nguồn dưới dạng văn bản thuần. Cặp phần mở rộng nào thường dùng cho tệp HTML?", "options": [".html và .xml", ".htm và .txt", ".hmtl và .htm", ".htm và .html"], "answer": 3}, {"id": 33, "q": "Trong mã <p>Xin chào</p>, thành phần nào là thẻ kết thúc của đoạn văn?", "options": ["</p>", "<p>", "<p/>", "<p>Xin chào</p>"], "answer": 0}, {"id": 34, "q": "Mai vẽ cây phần tử cho một trang có nhiều đoạn văn. Nhận xét nào giải thích đúng vì sao cây này không nhất thiết là cây nhị phân?", "options": ["Mỗi phần tử có thể có nhiều phần tử cha trực tiếp.", "Mỗi thẻ mở và thẻ đóng tạo thành hai nút cùng cấp.", "Một phần tử có thể có nhiều hơn hai phần tử con trực tiếp.", "Mỗi thuộc tính của thẻ mở tạo thêm một phần tử gốc."], "answer": 2}, {"id": 35, "q": "Trong một tài liệu HTML thông thường, phần tử nào là gốc của cây phần tử?", "options": ["<head>", "<body>", "<html>", "<title>"], "answer": 2}, {"id": 36, "q": "An muốn trình duyệt xử lí trang ở chế độ chuẩn. Dòng nào là khai báo đúng để đặt ở đầu tệp?", "options": ["<!DOCTYPE html>", "<! DOCTYPE html>", "<DOCTYPE html>", "<!DOCTYPE/html>"], "answer": 0}, {"id": 37, "q": "Trong một trang giới thiệu, An cần ghi ba đoạn văn độc lập. Cách tổ chức nào phù hợp với cấu trúc HTML?", "options": ["Tạo ba phần tử <body>, mỗi phần tử chứa một đoạn.", "Tạo ba phần tử <html> cùng nằm trong một tệp.", "Tạo ba phần tử <head> để đặt nội dung từng đoạn.", "Tạo ba phần tử <p> cùng nằm trong một <body>."], "answer": 3}, {"id": 38, "q": "Tệp đã được lưu bằng UTF-8. An muốn khai báo đúng bảng mã và đặt tên trên thẻ trình duyệt là “Học HTML”. Cần chèn dòng nào vào giữa <head> và </head>?", "options": ["<meta encoding=\"UTF-8\"><title>Học HTML</title>", "<meta charset=\"UTF-8\"><title>Học HTML</title>", "<meta charset=\"UTF-8\"><h1>Học HTML</h1>", "<meta charset=\"UTF-8\"><tilte>Học HTML</tilte>"], "answer": 1}, {"id": 39, "q": "Trong mã <div><p>Chào <em>Mai</em></p></div>, cặp nào lần lượt là phần tử cha trực tiếp và phần tử con trực tiếp?", "options": ["<p> và <em>", "<div> và <em>", "<em> và <p>", "<p> và <div>"], "answer": 0}, {"id": 40, "q": "An cần tạo một đoạn văn có nội dung “Welcome to my website!”. Chỉ gạch chân từ “website”, không gạch chân dấu chấm than. Chọn mã phù hợp.", "options": ["<p>Welcome to my <u>website!</u></p>", "<p>Welcome to <u>my website</u>!</p>", "<p>Welcome to my <u>website</u>!</p>", "<p>Welcome to my <i>website</i>!</p>"], "answer": 2}, {"id": 41, "q": "Thuộc tính HTML nào cho phép viết trực tiếp các khai báo CSS trong thẻ mở của một đoạn văn?", "options": ["class", "style", "color", "font"], "answer": 1}, {"id": 42, "q": "Khi trình bày biểu thức x², phần tử nào dùng để đặt số 2 ở vị trí chỉ số trên?", "options": ["<small>", "<sub>", "<mark>", "<sup>"], "answer": 3}, {"id": 43, "q": "Minh viết <p style=\"color=red\">Xin chào</p> nhưng chữ chưa chuyển sang màu đỏ. Cách sửa nào đúng cú pháp CSS trong thuộc tính style?", "options": ["<p style=\"font-color:red\">Xin chào</p>", "<p style=\"text-color:red\">Xin chào</p>", "<p style=\"color;red\">Xin chào</p>", "<p style=\"color:red\">Xin chào</p>"], "answer": 3}, {"id": 44, "q": "Trong tài liệu có tiêu đề chính “HTML” cấp 1 và hai mục “Cấu trúc”, “Định dạng” cấp 2. “Cỡ chữ” là mục con trực tiếp của “Định dạng”. Cách đánh dấu nào phản ánh đúng cấp mục?", "options": ["<h2>Cỡ chữ</h2>", "<h3>Cỡ chữ</h3>", "<h1>Cỡ chữ</h1>", "<p><b>Cỡ chữ</b></p>"], "answer": 1}, {"id": 45, "q": "Cần trình bày “TIN HỌC 12” trong một đoạn văn. Toàn dòng in đậm, riêng số 12 còn in nghiêng. Chọn cách lồng thẻ đáp ứng cả hai yêu cầu.", "options": ["<p><em>TIN HỌC <strong>12</strong></em></p>", "<p><strong>TIN HỌC</strong> <em>12</em></p>", "<p><strong>TIN HỌC <em>12</em></strong></p>", "<p><strong><em>TIN HỌC 12</em></strong></p>"], "answer": 2}, {"id": 46, "q": "Thuộc tính CSS nào cho phép chọn phông chữ Arial cho phần nội dung giới thiệu?", "options": ["font-family", "font-size", "font-style", "text-align"], "answer": 0}, {"id": 47, "q": "Xét đoạn mã sau. Nội dung “Lập trình HTML” được hiển thị như thế nào?\n<p style=\"font-size:22px; color:red\"><u><i>Lập trình HTML</i></u></p>", "options": ["Màu đỏ, cỡ 22px, in đậm và gạch chân.", "Màu đỏ, cỡ 22px, in nghiêng và gạch chân.", "Màu đỏ, cỡ 22px, in đậm và in nghiêng.", "Màu đỏ, cỡ 22px, in nghiêng và gạch ngang."], "answer": 1}, {"id": 48, "q": "Lan cần viết “Công thức: H₂O là nước.” trong một đoạn văn. Chỉ số 2 nằm thấp hơn dòng chữ, còn H và O ở vị trí bình thường. Chọn mã phù hợp.", "options": ["<p>Công thức: H<sub>2</sub>O là nước.</p>", "<p>Công thức: H<sup>2</sup>O là nước.</p>", "<p>Công thức: H<sub>2O</sub> là nước.</p>", "<p>Công thức: H<small>2</small>O là nước.</p>"], "answer": 0}, {"id": 49, "q": "Tiêu đề cấp 1 “Lịch sử phát triển HTML” cần có chữ màu đỏ và căn giữa. Cách thay thẻ mở nào giữ đúng cấp tiêu đề và thực hiện đủ hai yêu cầu?", "options": ["<h1 style=\"color:red; vertical-align:center\">", "<h2 style=\"color:red; text-align:center\">", "<h1 style=\"background-color:red; text-align:center\">", "<h1 style=\"color:red; text-align:center\">"], "answer": 3}, {"id": 50, "q": "Nhóm cần trình bày “Lập trình Web” và “HTML cơ bản” trên hai dòng trong cùng một đoạn, sau đó có đường phân cách trước đoạn “Thực hành”. Chọn mã đúng cấu trúc.", "options": ["<p>Lập trình Web</p><p>HTML cơ bản</p><hr><p>Thực hành</p>", "<p>Lập trình Web<hr>HTML cơ bản</p><br><p>Thực hành</p>", "<p>Lập trình Web<br>HTML cơ bản</p><hr><p>Thực hành</p>", "<p>Lập trình Web<br>HTML cơ bản<br>Thực hành</p><hr>"], "answer": 2}, {"id": 51, "q": "Lớp cần liệt kê các món ăn ở căng tin, không thể hiện thứ tự ưu tiên. Phần tử nào tạo danh sách phù hợp nhất?", "options": ["<ol>", "<dl>", "<ul>", "<li>"], "answer": 2}, {"id": 52, "q": "Trong danh sách mô tả thực đơn, tên món “Bánh khọt” được xem là thuật ngữ, còn giá và khẩu phần là phần mô tả. Cặp thẻ nào bao quanh tên món?", "options": ["<dt>...</dt>", "<dd>...</dd>", "<dl>...</dl>", "<li>...</li>"], "answer": 0}, {"id": 53, "q": "Nhóm của Nga viết mã sau để nối tiếp danh sách các bước đã trình bày ở trang trước. Hai mục mới có kí hiệu nào?\n<ol type=\"A\" start=\"3\">\n<li>Kiểm tra</li><li>Nộp bài</li>\n</ol>", "options": ["A. và B.", "3. và 4.", "III. và IV.", "C. và D."], "answer": 3}, {"id": 54, "q": "Linh cần danh sách không thứ tự với dấu tròn rỗng. Mục đầu hiển thị a² > b². Cần dùng giá trị nào cho list-style-type của <ul> và thẻ nào cho hai số mũ trong <li>?", "options": ["disc và <sup>.", "circle và <sup>.", "circle và <sub>.", "square và <sup>."], "answer": 1}, {"id": 55, "q": "Phần tử nào dùng để đặt tên cho toàn bộ bảng, chẳng hạn “Lịch hoạt động các câu lạc bộ”?", "options": ["<title>", "<caption>", "<th>", "<tr>"], "answer": 1}, {"id": 56, "q": "Trong bảng thông tin liên hệ, cần đánh dấu “Điện thoại” là ô tiêu đề và số điện thoại là ô dữ liệu. Dùng lần lượt hai thẻ mở nào?", "options": ["<tr> và <td>", "<td> và <th>", "<th> và <tr>", "<th> và <td>"], "answer": 3}, {"id": 57, "q": "An viết <table style=\"width:80%; border:2px solid blue\">. Nếu chưa đặt viền riêng cho các ô, nhận xét nào mô tả đúng tác dụng của khai báo viền?", "options": ["Bảng có viền ngoài màu xanh lam, nét liền, dày 2px.", "Từng ô có đủ bốn cạnh màu xanh lam, nét liền, dày 2px.", "Bảng có viền ngoài màu xanh lam, nét chấm, dày 2px.", "Từng hàng có đường phân cách màu xanh lam, dày 2px."], "answer": 0}, {"id": 58, "q": "Bảng có ba cột “Lớp”, “Sáng”, “Chiều”. Ở hàng dữ liệu, ô “12A” chiếm cột đầu. Hai buổi cùng học Tin nên cần một ô “Tin học” trải hết hai cột còn lại. Chọn mã cho hàng này.", "options": ["<tr><td>12A</td><td rowspan=\"2\">Tin học</td></tr>", "<tr><td colspan=\"2\">12A</td><td>Tin học</td></tr>", "<tr><td>12A</td><td colspan=\"2\">Tin học</td></tr>", "<tr><td>12A</td><td colspan=\"3\">Tin học</td></tr>"], "answer": 2}, {"id": 59, "q": "Trong thực đơn, “Café” là một mục của danh sách chính, còn “Cappuccino” và “Socola” là hai mục con. Nên đặt danh sách con ở đâu để thể hiện đúng quan hệ này?", "options": ["Ngay trước thẻ mở <li> của mục “Café”, trong danh sách chính.", "Ngay sau thẻ đóng </li> của mục “Café”, trước mục chính kế tiếp.", "Sau thẻ đóng của danh sách chính, cùng cấp với danh sách đó.", "Sau chữ “Café” và trước thẻ đóng </li> của chính mục này."], "answer": 3}, {"id": 60, "q": "Một bảng có ba cột. Ô đầu tiên của hàng 1 có rowspan=\"2\", hai ô còn lại không gộp. Hàng 2 cần ghi “Sáng” và “Chiều” vào hai cột còn trống. Chọn mã đúng cho hàng 2.", "options": ["<tr><td></td><td>Sáng</td><td>Chiều</td></tr>", "<tr><td>Sáng</td><td>Chiều</td></tr>", "<tr><td colspan=\"2\">Sáng</td><td>Chiều</td></tr>", "<tr><td>Sáng</td><td colspan=\"2\">Chiều</td></tr>"], "answer": 1}, {"id": 61, "q": "Đặc điểm nào giúp người đọc siêu văn bản chuyển trực tiếp từ nội dung đang xem đến tài liệu có liên quan?", "options": ["Văn bản được chia thành các mục có tiêu đề.", "Văn bản kết hợp chữ viết với hình minh họa.", "Văn bản chứa siêu liên kết tới tài liệu đích.", "Văn bản được lưu trong nhiều thư mục khác nhau."], "answer": 2}, {"id": 62, "q": "Trong mã <a href=\"kehoach.pdf\">Xem kế hoạch</a>, thành phần nào xác định địa chỉ tài liệu đích?", "options": ["href=\"kehoach.pdf\"", "Xem kế hoạch", "<a>", "</a>"], "answer": 0}, {"id": 63, "q": "Thuộc tính nào cho phép đặt định danh “CLBTT” cho bảng lịch hoạt động để một liên kết có thể trỏ tới bảng?", "options": ["id", "href", "target", "src"], "answer": 0}, {"id": 64, "q": "Trang chủ và trang giới thiệu đều thuộc website của trường. Nhóm dùng URL đầy đủ https://truong.example/gioithieu.html để đi từ trang chủ sang trang giới thiệu. Phân loại nào đúng?", "options": ["Liên kết ngoài, đường dẫn tương đối.", "Liên kết ngoài, đường dẫn tuyệt đối.", "Liên kết nội bộ, đường dẫn tuyệt đối.", "Liên kết nội bộ, đường dẫn tương đối."], "answer": 2}, {"id": 65, "q": "Trong trang của lớp, Nam viết <a href=\"www.google.com\">Google</a>. Vì sao khi nháy vào chữ Google, trình duyệt lại tìm tài nguyên trong website của lớp?", "options": ["Trình duyệt dùng nội dung giữa hai thẻ làm tên tệp đích.", "Giá trị đã cho được hiểu là đường dẫn tương đối vì thiếu phần https:// ở đầu địa chỉ web này.", "Trình duyệt chỉ mở được website khác khi có target=\"_blank\".", "Tên miền phải được đặt ở thuộc tính src của thẻ <a>."], "answer": 1}, {"id": 66, "q": "Trong thư mục project có hai tệp homepage.html và product.html. Từ tệp thứ nhất, nhóm cần tạo liên kết “Sản phẩm” tới tệp thứ hai. Chọn mã đúng theo cấu trúc đã cho.", "options": ["<a href=\"project/product.html\">Sản phẩm</a>", "<a href=\"../product.html\">Sản phẩm</a>", "<a href=\"homepage.html#product\">Sản phẩm</a>", "<a href=\"product.html\">Sản phẩm</a>"], "answer": 3}, {"id": 67, "q": "Từ trang bài tập, học sinh nháy chuột trái bình thường vào <a href=\"bai2.html\">Bài tập 2</a>. Trang không có quy định riêng về nơi mở liên kết. Kết quả mặc định là gì?", "options": ["Tệp đích mở trong một thẻ mới của trình duyệt.", "Tệp đích mở trong thẻ trình duyệt đang xem.", "Tệp đích được chèn ngay dưới dòng “Bài tập 2”.", "Tệp đích được tải xuống thay vì hiển thị trong trình duyệt."], "answer": 1}, {"id": 68, "q": "Trang hiện tại là truong/clb/nhac.html. Tệp cần mở là truong/tailieu/lich.pdf. Nhóm muốn dùng đường dẫn tương đối và đề nghị trình duyệt mở ở thẻ hoặc cửa sổ mới. Chọn mã phù hợp.", "options": ["<a href=\"tailieu/lich.pdf\" target=\"_blank\">Lịch</a>", "<a href=\"../tailieu/lich.pdf\" target=\"_self\">Lịch</a>", "<a href=\"../clb/tailieu/lich.pdf\" target=\"_blank\">Lịch</a>", "<a href=\"../tailieu/lich.pdf\" target=\"_blank\">Lịch</a>"], "answer": 3}, {"id": 69, "q": "Trong mã sau, khi nháy vào ảnh Mặt trời, trình duyệt sẽ tìm tài nguyên nào để mở?\n<a href=\"baitap.html\">\n<img src=\"images/sun.png\" alt=\"Mặt trời\">\n</a>", "options": ["Tệp sun.png cùng thư mục với trang hiện tại.", "Tệp images/sun.png trong thư mục ảnh.", "Tệp baitap.html cùng thư mục với trang hiện tại.", "Tệp images/baitap.html trong thư mục ảnh."], "answer": 2}, {"id": 70, "q": "Từ trang chủ, cần tạo liên kết đến mục “Thành tích” có id=\"thanhtich\" trong tệp gioithieu.html cùng thư mục. Giá trị nào của href đáp ứng đủ hai yêu cầu?", "options": ["gioithieu.html#thanhtich", "#thanhtich", "gioithieu.html/thanhtich", "#gioithieu.html#thanhtich"], "answer": 0}, {"id": 71, "q": "Lê muốn người dùng trình đọc màn hình biết nội dung của ảnh minh họa tuyển thành viên. Thuộc tính nào của <img> cung cấp văn bản thay thế cho ảnh?", "options": ["src", "alt", "width", "height"], "answer": 1}, {"id": 72, "q": "Câu lạc bộ muốn người xem nghe trực tiếp bản thu “Nhạc của rừng” trên trang. Phần tử HTML nào chuyên dùng để phát âm thanh?", "options": ["<source>", "<img>", "<track>", "<audio>"], "answer": 3}, {"id": 73, "q": "Cho đoạn mã sau. Nếu trình duyệt tải được ảnh và không có CSS thay đổi kích thước thì ảnh được trình bày như thế nào?\n<img src=\"web.jpg\" alt=\"Website\" width=\"16\">", "options": ["Ảnh rộng 16 px, chiều cao tính theo tỉ lệ gốc.", "Ảnh cao 16 px, chiều rộng tính theo tỉ lệ gốc.", "Ảnh rộng 16 px, chiều cao giữ nguyên số pixel gốc.", "Ảnh được đặt trong hình vuông có cạnh 16 px."], "answer": 0}, {"id": 74, "q": "Ảnh hoa cúc daisy.png có kích thước gốc 960 × 750 px. Nhóm cần hiển thị ảnh rộng 800 px, giữ nguyên tỉ lệ và khai báo rõ cả hai kích thước. Chọn cặp thuộc tính phù hợp.", "options": ["width=\"800\" height=\"750\"", "width=\"800\" height=\"640\"", "width=\"800\" height=\"625\"", "width=\"625\" height=\"800\""], "answer": 2}, {"id": 75, "q": "Trong thẻ mở <video>, thuộc tính nào dùng để chỉ định ảnh đại diện hiển thị trước khi phát video?", "options": ["src", "preload", "poster", "controls"], "answer": 2}, {"id": 76, "q": "Phước thấy mã <video src=\"ncr.mp4\" muted loop controls></video>. Khi người xem bấm phát và giữ nguyên thiết lập, video hoạt động thế nào?", "options": ["Ban đầu tắt tiếng, phát lại khi kết thúc và có bộ điều khiển.", "Ban đầu bật tiếng, phát lại khi kết thúc và có bộ điều khiển.", "Ban đầu tắt tiếng, dừng khi kết thúc và có bộ điều khiển.", "Ban đầu tắt tiếng, phát lại khi kết thúc và ẩn bộ điều khiển."], "answer": 0}, {"id": 77, "q": "Nhóm có hai bản ghi cùng nội dung là rung.mp3 và rung.ogg. Vì sao nhóm đặt hai phần tử <source> bên trong một phần tử <audio>?", "options": ["Để phát lần lượt hai bản ghi theo thứ tự khai báo.", "Để ghép hai bản ghi thành hai kênh âm thanh.", "Để tạo hai thanh điều khiển cho hai bản ghi.", "Để trình duyệt có thể chọn một nguồn phát phù hợp."], "answer": 3}, {"id": 78, "q": "Trang clb/index.html cần phát tệp clb/video/ncr.mp4 trong vùng 320 × 240 px. Người xem tự bấm phát bằng bộ điều khiển của trình duyệt. Chọn mã phù hợp.", "options": ["<video src=\"video/ncr.mp4\" width=\"320\" height=\"240\" autoplay></video>", "<video src=\"video/ncr.mp4\" width=\"320\" height=\"240\" controls></video>", "<video src=\"../video/ncr.mp4\" width=\"320\" height=\"240\" controls></video>", "<video src=\"video/ncr.mp4\" width=\"240\" height=\"320\" controls></video>"], "answer": 1}, {"id": 79, "q": "Để hiển thị một tài liệu HTML khác ngay trong một vùng của trang hiện tại, cần dùng phần tử nào?", "options": ["<iframe>", "<a>", "<video>", "<source>"], "answer": 0}, {"id": 80, "q": "Trang chủ và tệp thong_tin.html cùng thư mục. Hãy chọn mã nhúng tệp vào khung có vùng nội dung rộng 720 px, cao 450 px.", "options": ["<iframe href=\"thong_tin.html\" width=\"720\" height=\"450\"></iframe>", "<iframe src=\"thong_tin.html\" width=\"450\" height=\"720\"></iframe>", "<iframe src=\"thong_tin.html\" width=\"720\" height=\"450\"></iframe>", "<iframe src=\"../thong_tin.html\" width=\"720\" height=\"450\"></iframe>"], "answer": 2}, {"id": 81, "q": "Trong biểu mẫu đăng nhập, kiểu ô nào cho phép học sinh gõ mật khẩu và mặc định che các kí tự vừa nhập?", "options": ["<input type=\"hidden\">", "<input type=\"password\">", "<input type=\"text\">", "<input type=\"email\">"], "answer": 1}, {"id": 82, "q": "Phần tử nào tạo vùng để học sinh nhập lời góp ý gồm nhiều dòng văn bản?", "options": ["<input type=\"text\">", "<select>", "<label>", "<textarea>"], "answer": 3}, {"id": 83, "q": "Một học sinh muốn nhập số điện thoại bắt đầu bằng số 0. Nhóm cần chọn kiểu ô chuyên dùng cho số điện thoại, không dùng ô nhập số để tính toán. Cách giải thích nào đúng?", "options": ["Dùng type=\"number\" vì số điện thoại là một đại lượng cần so sánh.", "Dùng type=\"phone\" vì đây là tên kiểu điện thoại trong HTML.", "Dùng type=\"tel\" vì trình duyệt sẽ kiểm tra đúng mọi đầu số Việt Nam.", "Dùng type=\"tel\" vì dữ liệu là chuỗi điện thoại và có thể giữ số 0 ở đầu."], "answer": 3}, {"id": 84, "q": "Biểu mẫu có mã <input type=\"email\" name=\"thu\">. Không có ràng buộc nào khác. Khi người dùng gửi biểu mẫu, trường hợp nào mô tả đúng cách kiểm tra mặc định?", "options": ["Ô để trống bị từ chối, còn chuỗi minh được chấp nhận.", "Ô để trống được chấp nhận, còn chuỗi minh bị từ chối.", "Ô để trống và chuỗi minh đều bị từ chối.", "Ô để trống và chuỗi minh đều được chấp nhận."], "answer": 1}, {"id": 85, "q": "Mẫu đăng kí có <input type=\"text\" id=\"hs\" name=\"hoten\">. Cần thêm nhãn phía trước để khi nháy vào “Họ và tên”, con trỏ chuyển đến ô này. Chọn mã phù hợp.", "options": ["<label for=\"hoten\">Họ và tên</label>", "<label name=\"hs\">Họ và tên</label>", "<label for=\"hs\">Họ và tên</label>", "<label id=\"hoten\">Họ và tên</label>"], "answer": 2}, {"id": 86, "q": "Kiểu nào của <input> tạo nút bấm thông thường, mặc định không gửi biểu mẫu và cũng không đặt lại các trường dữ liệu?", "options": ["type=\"button\"", "type=\"submit\"", "type=\"reset\"", "type=\"checkbox\""], "answer": 0}, {"id": 87, "q": "Trong biểu mẫu sở thích, cả “Đọc sách” và “Âm nhạc” đều phải hiện thành từng ô vuông để người dùng có thể đánh dấu đồng thời. Phương án nào phù hợp?", "options": ["Hai nút radio cùng tên, khác giá trị.", "Hai ô checkbox cùng tên, khác giá trị.", "Một danh sách <select multiple> có hai mục.", "Hai nút radio khác tên, cùng giá trị."], "answer": 1}, {"id": 88, "q": "Cần một ô bắt buộc nhập địa chỉ trang web cá nhân. Trình duyệt phải kiểm tra định dạng URL và gửi giá trị dưới tên web. Chọn mã đáp ứng đủ yêu cầu.", "options": ["<input type=\"url\" name=\"web\" required>", "<input type=\"url\" id=\"web\" required>", "<input type=\"text\" name=\"web\" required>", "<input type=\"url\" name=\"web\">"], "answer": 0}, {"id": 89, "q": "Trong biểu mẫu chọn lớp, học sinh nhìn thấy “Lớp 12A” và giữ nguyên lựa chọn ban đầu. Cặp tên và giá trị nào được gửi?\n<select id=\"lop\" name=\"khoi_lop\">\n<option value=\"12A\" selected>Lớp 12A</option>\n<option value=\"12B\">Lớp 12B</option>\n</select>", "options": ["lop=12A", "khoi_lop=Lớp 12A", "lop=Lớp 12A", "khoi_lop=12A"], "answer": 3}, {"id": 90, "q": "Nhóm đã có <form action=\"nhan\" method=\"post\"> và </form>. Cần chèn ô họ tên một dòng, gửi dữ liệu dưới tên hoten và có nút “Gửi” hoạt động ngay. Chọn mã phù hợp.", "options": ["<input type=\"text\" id=\"hoten\"><input type=\"submit\" value=\"Gửi\">", "<input type=\"text\" name=\"hoten\"><input type=\"button\" value=\"Gửi\">", "<input type=\"text\" name=\"hoten\"><input type=\"submit\" value=\"Gửi\">", "<textarea name=\"hoten\"></textarea><input type=\"reset\" value=\"Gửi\">"], "answer": 2}, {"id": 91, "q": "Khi xây dựng trang giới thiệu trường, công việc nào sau đây thuộc vai trò chính của CSS?", "options": ["Xác định đoạn nào là tiêu đề cấp 1 trong cấu trúc tài liệu.", "Tạo liên kết từ tên trường đến trang thông tin liên hệ.", "Quy định màu chữ và cách căn lề cho các tiêu đề cấp 1.", "Tổ chức thông tin tuyển sinh thành các hàng và ô dữ liệu."], "answer": 2}, {"id": 92, "q": "Trong phần <head> của tệp HTML, cặp thẻ nào chứa trực tiếp các quy tắc CSS trong?", "options": ["<style>...</style>", "<title>...</title>", "<script>...<\/script>", "<body>...</body>"], "answer": 0}, {"id": 93, "q": "Vùng mô tả đầy đủ trong p {color: brown; font-size: 12px;} là gì?", "options": ["p", "color: brown;", "font-size: 12px;", "{color: brown; font-size: 12px;}"], "answer": 3}, {"id": 94, "q": "Bạn C muốn chữ trong đoạn văn có màu nâu, cỡ 12 px. Trình duyệt xử lí quy tắc sau như thế nào?\np {color: brown; font-size = 12px;}", "options": ["Áp dụng cả màu nâu và cỡ 12 px cho các đoạn văn.", "Áp dụng màu nâu, bỏ qua khai báo cỡ chữ sai cú pháp.", "Áp dụng cỡ 12 px, bỏ qua khai báo màu đứng trước.", "Bỏ qua cả hai khai báo vì chúng nằm trong cùng một vùng mô tả."], "answer": 1}, {"id": 95, "q": "Nhóm của thầy B lưu trang tại truong/tin/index.html và tệp CSS tại truong/css/style.css. Cần chèn dòng nào vào <head> để dùng đúng tệp định dạng chung?", "options": ["<link rel=\"stylesheet\" href=\"../css/style.css\">", "<link rel=\"stylesheet\" href=\"css/style.css\">", "<link rel=\"stylesheet\" src=\"../css/style.css\">", "<link rel=\"stylesheet\" href=\"../style.css\">"], "answer": 0}, {"id": 96, "q": "Thuộc tính CSS nào quy định kiểu chữ nghiêng cho các đoạn trích dẫn được đánh dấu bằng thẻ <q>?", "options": ["font-weight", "font-style", "font-family", "font-size"], "answer": 1}, {"id": 97, "q": "Một đoạn văn dài được trình bày trên nhiều dòng. Quy tắc dưới đây có tác dụng gì?\np {text-align: justify; text-indent: 15px;}", "options": ["Căn giữa đoạn văn và thụt dòng đầu 15 px.", "Căn đều hai bên và dịch toàn bộ đoạn sang phải 15 px.", "Căn trái đoạn văn và tăng khoảng cách dòng thêm 15 px.", "Căn đều hai bên và thụt dòng đầu 15 px."], "answer": 3}, {"id": 98, "q": "Vì sao quy tắc sau đặt chữ đậm cho mọi tiêu đề cấp 1, 2 và 3?\nh1, h2, h3 {font-weight: bold;}", "options": ["Dấu phẩy yêu cầu ba tiêu đề nằm kế tiếp nhau trong trang.", "Các tiêu đề cấp 2 và 3 nhận chữ đậm do kế thừa từ tiêu đề cấp 1.", "Mỗi phần tử khớp với một trong ba bộ chọn đều nhận khai báo chữ đậm.", "Dấu phẩy yêu cầu tiêu đề cấp 3 nằm trong cả hai tiêu đề còn lại."], "answer": 2}, {"id": 99, "q": "Trang có cỡ chữ gốc 16 px. Một đoạn <p> nằm trong <div> có cỡ chữ 20 px. Nhóm cần cỡ chữ của đoạn luôn gấp đôi cỡ chữ gốc, kể cả khi đổi cỡ chữ gốc. Chọn quy tắc phù hợp.", "options": ["p {font-size: 2rem;}", "p {font-size: 2em;}", "p {font-size: 32px;}", "p {font-size: 2ex;}"], "answer": 0}, {"id": 100, "q": "Bạn D cần mọi tiêu đề <h1> có chữ đỏ, căn giữa và viền xanh lam nét liền dày 2 px. Chọn quy tắc đáp ứng đủ ba yêu cầu.", "options": ["h1 {color: red; text-align: center; border: 2px dotted blue;}", "h1 {color: blue; text-align: center; border: 2px solid red;}", "h1 {color: red; text-align: center; border: 2px solid blue;}", "h1 {color: red; text-indent: center; border: 2px solid blue;}"], "answer": 2}];
+        const BANK_TF = [{"id": 1, "q": "Tại siêu thị, cửa A mở khi cảm biến phát hiện vật trong vùng quét và đóng sau khi vùng quét trống 3 giây. Cửa B dùng mô hình đã học từ video để phân biệt người định đi vào với người chỉ đi ngang.", "items": ["Cảm biến cung cấp tín hiệu đầu vào cho bộ điều khiển cửa A.", "Bộ đếm 3 giây là bộ phận học thói quen của khách ở cửa A.", "Điểm khác biệt của cửa B là khả năng phân loại hành vi từ hình ảnh.", "Để kiểm tra cửa B có giảm số lần mở nhầm cho người đi ngang hay không, chỉ cần cho cùng một nhóm khách đi thẳng vào cả hai cửa."], "answers": [true, false, true, false]}, {"id": 2, "q": "Nhóm của Nam tìm hiểu MYCIN, hệ chuyên gia hỗ trợ bác sĩ về một số bệnh nhiễm khuẩn. Nhóm mô phỏng cơ chế suy diễn bằng hai luật giả định “Nếu có P và Q thì kết luận R” và “Nếu có R thì đề xuất T”.", "items": ["MYCIN là hệ chuyên gia chuyên đọc ảnh võng mạc để tầm soát bệnh.", "Các luật dạng “nếu … thì …” có thể biểu diễn tri thức chuyên gia.", "Khi suy ra R từ P và Q, hệ thống vừa tự tạo thêm một luật mới.", "Nếu đã biết P nhưng chưa biết Q và chưa có R, nhóm cần kiểm tra thêm Q trước khi dùng chuỗi luật trên để đề xuất T."], "answers": [false, true, false, true]}, {"id": 3, "q": "Khi được hỏi cách Nam Cao miêu tả ngoại hình Thị Nở, một chatbot trả lời sai. Lan gửi trích đoạn tác phẩm vào cùng cuộc trò chuyện. Chatbot sửa câu trả lời và viện dẫn đúng chi tiết Lan vừa gửi.", "items": ["Nhận dạng kí tự từ ảnh là bước bắt buộc để chatbot xử lí đoạn văn Lan gõ trực tiếp.", "Các tin nhắn trước đó có thể cung cấp ngữ cảnh cho lượt trả lời sau.", "Chatbot có thể dựa vào trích đoạn vừa nhận để sửa câu trả lời dù mô hình chưa được huấn luyện lại.", "Để chứng minh mô hình đã ghi nhớ lâu dài chi tiết mới, Lan chỉ cần hỏi lại vài lần trong chính cuộc trò chuyện này."], "answers": [false, true, true, false]}, {"id": 4, "q": "Một chương trình tư vấn danh xưng có sẵn các quy tắc chọn “Mr.” và “Miss.”. Khi chưa có quy tắc phù hợp, chương trình hỏi người dùng. An chọn “Mx.”. Phần mềm lưu cặp dữ liệu gồm mã tài khoản của An và danh xưng An chọn.", "items": ["“Mx.” là dữ liệu do An cung cấp trong lần tương tác này.", "Mã tài khoản là kết quả dự đoán danh xưng của chương trình.", "Lần sau, chương trình có thể gọi đúng danh xưng của An bằng cách tra cứu bản ghi đã lưu.", "Với tài khoản mới chưa có lựa chọn, áp dụng ngay “Mx.” theo bản ghi của An là cách phù hợp để tôn trọng lựa chọn riêng của người đó."], "answers": [true, false, true, false]}, {"id": 5, "q": "Trong buổi thảo luận, nhóm An giới thiệu Deep Blue thắng Garry Kasparov trong trận đấu cờ vua năm 1997, ASIMO có thể đi lại và Google Dịch chuyển văn bản giữa các ngôn ngữ. Nhóm muốn xác định những thành tích này cho thấy điều gì về phạm vi của AI.", "items": ["Deep Blue được xếp vào nhóm AI tổng quát vì đã thắng nhà vô địch cờ vua.", "Khả năng đi bằng hai chân là tiêu chí xác định AI tổng quát.", "Chiến thắng trước một kì thủ giỏi cho thấy năng lực chơi cờ ở mức cao nhưng chưa chứng minh khả năng học một nghề khác.", "Nếu một thiết bị tích hợp cả ba chức năng trên, nhóm vẫn cần tìm bằng chứng về khả năng học và vận dụng kiến thức vào nhiệm vụ mới trước khi kết luận đó là AI tổng quát."], "answers": [false, false, true, true]}, {"id": 6, "q": "Thành phố thử điều chỉnh đèn tín hiệu theo số xe do camera ghi nhận. Trong hai buổi sáng có lưu lượng tương đương, thời gian chờ trung bình ở hướng Đông giảm từ 60 xuống 40 giây, ở hướng Tây tăng từ 30 lên 50 giây. Trong mỗi buổi, số xe qua hai hướng bằng nhau.", "items": ["Hình ảnh từ camera là dữ liệu đầu vào của hệ thống.", "Thời gian đèn xanh là một thông số hệ thống có thể điều chỉnh.", "Kết quả trên cho thấy người đi ở cả hai hướng đều được rút ngắn thời gian chờ trung bình.", "Nếu mục tiêu là giảm thời gian chờ trung bình chung của hai hướng, nhóm có thể báo cáo mức giảm 20 giây mỗi xe."], "answers": [true, true, false, false]}, {"id": 7, "q": "Cửa hàng trực tuyến gợi ý hàng dựa trên lịch sử xem và mua. Sau một tháng, doanh số tăng nhưng nhiều khách phàn nàn vì vẫn được gợi ý chiếc bàn học vừa mua. Cửa hàng chưa ghi nhận phản hồi “Không quan tâm”.", "items": ["Lịch sử xem hàng là danh sách những sản phẩm khách đã thanh toán.", "Doanh số là chỉ số trực tiếp đo mức hài lòng của từng khách hàng.", "Một lần xem sản phẩm có thể phản ánh nhu cầu đã được đáp ứng sau khi mua.", "Cửa hàng nên thử giảm ưu tiên mẫu bàn vừa mua, cho phép đánh dấu “Không quan tâm” rồi so sánh tỉ lệ phàn nàn với nhóm dùng cách cũ."], "answers": [false, false, true, true]}, {"id": 8, "q": "Trường THPT X cho học sinh dùng trợ lí AI để tóm tắt bài, tạo câu hỏi và gợi ý lời giải. Hà thường mở ngay đáp án rồi chép lại. Bình tự làm bài trước, chỉ xin gợi ý ở bước còn vướng và ghi lại lỗi của mình.", "items": ["Tạo câu hỏi từ một đoạn bài học là một ứng dụng của AI tạo sinh.", "Việc chép lại lời giải là bước tự kiểm chứng tính đúng đắn của lời giải.", "Nếu Hà và Bình nộp hai bài giống nhau thì có thể kết luận hai bạn có khả năng tự giải tương đương.", "Để kiểm tra mức độ tự học, giáo viên có thể giao bài mới cùng dạng, yêu cầu từng bạn tự làm và giải thích bước chọn cách giải khi không dùng AI."], "answers": [true, false, false, true]}, {"id": 9, "q": "Ông Hai nhận cuộc gọi từ số lạ. Giọng nói giống con trai ông, nhắc đúng tên người trong nhà và yêu cầu chuyển tiền gấp vào một tài khoản mới. Trước đó, gia đình từng đăng công khai video có tiếng nói của con trai ông.", "items": ["Giọng nói trong video công khai không còn là dữ liệu cá nhân.", "AI có thể tạo âm thanh mô phỏng giọng của một người.", "Việc người gọi kể đúng tên người thân đủ để loại trừ khả năng giả giọng.", "Ông Hai nên dừng giao dịch, tự gọi số quen thuộc đã lưu của con và xác minh thêm với người nhà nếu chưa liên lạc được."], "answers": [false, true, false, true]}, {"id": 10, "q": "Gia đình Mai dùng loa thông minh để đặt báo thức và mở nhạc. Trong phần cài đặt có hai mục độc lập “Cho phép dùng micro khi ra lệnh” và “Chia sẻ bản ghi để cải thiện dịch vụ”. Gia đình muốn tiếp tục ra lệnh bằng giọng nói nhưng hạn chế chia sẻ bản ghi.", "items": ["Micro là thiết bị thu âm lệnh nói của người dùng.", "Bản ghi có thể chứa thông tin riêng tư của người ở gần loa.", "Việc loa trả lời nhanh chứng tỏ bản ghi được xử lí hoàn toàn trên thiết bị.", "Để đạt cả hai mục tiêu, Mai nên tắt quyền dùng micro khi ra lệnh và giữ bật chế độ chia sẻ bản ghi."], "answers": [true, true, false, false]}, {"id": 11, "q": "Vì mưa lớn, lớp 12A chuyển buổi học sang trực tuyến. Thầy tổ chức họp video và dùng nhóm nhắn tin để nhận câu hỏi. Một số bạn ở xa không phải đến trường. Trong lúc thầy giải bài, mạng nhà Bình chập chờn khiến bạn nghe thiếu phần kết luận. Bình vẫn đọc được tin nhắn ngắn.", "items": ["Họp video và nhắn tin qua mạng đều là hình thức giao tiếp trực tuyến.", "Giảm thời gian di chuyển là biểu hiện của việc mở rộng các mối quan hệ xã hội.", "Bình nghe thiếu phần kết luận do sự cố kĩ thuật, dù thầy đã trình bày đầy đủ.", "Để Bình nắm được kết luận ngay khi đường truyền còn yếu, nhóm nên gửi lại đường dẫn cuộc họp và đề nghị Bình bật thêm camera."], "answers": [true, false, true, false]}, {"id": 12, "q": "Trên diễn đàn của trường, Phúc đề nghị tăng số buổi học trực tuyến để các bạn ở xa đỡ đi lại. Cuối bài, Phúc đề xuất giữ các tiết thực hành tại phòng máy. Hạnh chỉ đọc tiêu đề rồi bình luận “Bạn muốn bỏ hết giờ thực hành à?”. Phúc cho biết mình bị hiểu sai.", "items": ["Tôn trọng quan điểm của Phúc có nghĩa là Hạnh phải đồng ý với đề xuất tăng số buổi học trực tuyến.", "Đọc kĩ bài viết của người khác trước khi phản hồi là một thói quen ứng xử lịch sự trên diễn đàn.", "Bình luận của Hạnh phản ánh đúng đề xuất của Phúc vì tăng số buổi trực tuyến đồng nghĩa với chuyển cả giờ thực hành lên mạng.", "Hạnh có thể đính chính ngay dưới bình luận cũ rồi viết “Mình xin lỗi vì đã đọc sót. Với các buổi học lí thuyết, nhóm mình có thể hỗ trợ những bạn mạng yếu thế nào?”."], "answers": [false, true, false, true]}, {"id": 13, "q": "Vy gửi riêng cho Hà ảnh một trang nhật kí kể về mâu thuẫn với bạn cùng lớp. Vy chỉ muốn Hà lắng nghe. Hà định che tên Vy rồi gửi ảnh vào nhóm tổ để xin lời khuyên. Trong ảnh vẫn còn ngày diễn ra sự việc, tên câu lạc bộ và một số chi tiết mà các bạn trong tổ đều biết.", "items": ["Ảnh chụp trang nhật kí mà Vy gửi riêng có chứa thông tin riêng tư.", "Lắng nghe để hiểu cảm xúc của Vy là biểu hiện của sự thấu hiểu.", "Sau khi Hà che tên, các thành viên trong tổ không còn căn cứ để nhận ra người viết nhật kí.", "Để vừa giữ kín chuyện vừa tìm cách giúp Vy, Hà có thể chuyển nguyên ảnh cho riêng tổ trưởng trước rồi xin phép Vy sau."], "answers": [true, true, false, false]}, {"id": 14, "q": "Một đoạn video ghi cảnh hai học sinh xô xát được gửi vào nhóm lớp. Người đăng viết thêm lời bình về nguyên nhân, dù chỉ có mặt ở cuối sự việc. Nam thấy một bạn trong video đang rất lo vì đoạn phim có thể bị đưa lên mạng xã hội.", "items": ["Chia sẻ lại một tin chưa kiểm chứng kèm tên người gửi đầu tiên là cách xác nhận độ chính xác của tin.", "Động viên người gặp khó khăn chỉ được xem là hỗ trợ khi đi kèm một khoản giúp đỡ vật chất.", "Đoạn phim có thể ghi lại một phần sự việc, nhưng chưa đủ để khẳng định lời bình về nguyên nhân là đúng.", "Nam nên đề nghị nhóm ngừng chuyển tiếp, hỏi thăm riêng bạn đang lo lắng và báo giáo viên phụ trách để được hỗ trợ xử lí."], "answers": [false, false, true, true]}, {"id": 15, "q": "Minh bị ốm nên nghỉ buổi học Tin. Bạn cần mượn vở của An để bổ sung bài trước tiết học ngày mai. Minh soạn thư điện tử như sau nhưng chưa gửi.\n“An ơi, gửi vở ngay nhé. Mình cần gấp. Nếu bận thì cứ gửi vào nhóm lớp.”", "items": ["Thư điện tử là một công cụ giao tiếp trong không gian mạng.", "Dùng lời yêu cầu ngắn và có từ “nhé” là đủ để thể hiện sự thấu hiểu hoàn cảnh người nhận.", "Yêu cầu gửi vào nhóm lớp giúp An biết chính xác Minh cần phần bài nào và ai cần nhận ảnh.", "Minh có thể sửa thành “Chào An, hôm nay mình nghỉ ốm. Nếu tiện, bạn gửi riêng giúp mình ảnh phần ghi bài Tin sáng nay trước 20 giờ được không? Nếu bạn bận, mình sẽ hỏi bạn khác. Cảm ơn An!”."], "answers": [true, false, false, true]}, {"id": 16, "q": "An thực hành tạo trang web trên máy không có Internet. Máy đã cài Notepad, Notepad++ và Firefox. An lưu tệp gioithieu.html trên máy rồi mở bằng Firefox. Sau khi sửa lời chào trong Notepad++, An vẫn thấy lời chào cũ trong trình duyệt.", "items": ["Firefox là trình duyệt có thể hiển thị tệp HTML lưu trên máy.", "Notepad cần có chức năng tô màu cú pháp mới có thể lưu mã HTML.", "Việc thụt lề các thẻ lồng nhau trong Notepad++ giúp An dễ kiểm tra cấu trúc mã.", "Nếu An chưa lưu thay đổi, chỉ cần tải lại trang trong Firefox là xem được lời chào vừa sửa."], "answers": [true, false, true, false]}, {"id": 17, "q": "Nhóm An mở tệp “Trang web thử nghiệm” có mã sau.\n<!DOCTYPE html>\n<html>\n<head><title>Trang web thử nghiệm</title></head>\n<body>\n<h1>Hello</h1>\n<p><i>Chào mừng bạn ghé thăm trang web!</i></p>\n</body>\n</html>", "items": ["Dòng <!DOCTYPE html> là phần tử cha của <html>.", "Phần tử <body> chứa nội dung chính hiển thị trong trang.", "Trong cây phần tử, <body> có ba con trực tiếp là <h1>, <p> và <i>.", "Muốn thẻ trình duyệt hiện “Chào bạn” mà vẫn giữ chữ “Hello” trong trang, chỉ cần thay nội dung giữa <title> và </title>."], "answers": [false, true, false, true]}, {"id": 18, "q": "Mai thêm thông tin cho một đoạn giới thiệu bằng đoạn mã sau.\n<p id=\"loichao\" title=\"Lời chào\">Xin chào!</p>\nMai muốn bổ sung màu chữ mà vẫn giữ nguyên định danh và lời chú thích.", "items": ["Thuộc tính HTML có thể bổ sung thông tin cho phần tử.", "Trong thẻ mở, hai thuộc tính id và title được phân cách bằng khoảng trắng.", "Nếu bỏ cả hai thuộc tính thì phần tử <p> còn lại sai cú pháp vì thiếu thuộc tính.", "Để thêm màu đỏ mà không sửa thẻ mở, Mai có thể thay </p> bằng </p style=\"color:red\">."], "answers": [true, true, false, false]}, {"id": 19, "q": "Nhóm bạn bè đặt mã sau trong phần thân trang. Các bạn muốn phân biệt nội dung của khối giới thiệu với dòng ghi tên nhóm.\n<div>\n<h1>Trang web và HTML</h1>\n<p>Đây là dòng đầu tiên</p>\n<hr>\n<p>Đây là dòng cuối cùng</p>\n</div>\n<p>Trang này do <em>nhóm bạn bè</em> lập.</p>", "items": ["Thẻ <hr> phải có thẻ đóng </hr>.", "Phần tử <em> dùng để tạo một đoạn văn độc lập.", "Hai đoạn trong <div> có cùng phần tử cha, còn đoạn ghi tên nhóm nằm ngoài khối đó.", "Muốn cả ba đoạn cùng thuộc khối, có thể chuyển </div> xuống sau thẻ </p> cuối cùng mà giữ nguyên thứ tự nội dung."], "answers": [false, false, true, true]}, {"id": 20, "q": "Giáo viên yêu cầu kiểm tra vị trí các thẻ trong mã giới thiệu trường sau.\n<!DOCTYPE html>\n<html>\n<head><title>Trường THPT chuyên Bến Tre</title>\n<meta charset=\"UTF-8\"></head>\n<body><h1>Giới thiệu về trường</h1></body>\n<p>Chào mừng các bạn!</p>\n</html>", "items": ["Khai báo <meta charset=\"UTF-8\"> cho biết cách mã hóa kí tự.", "Thẻ <h1> có chức năng khai báo tên tài liệu trên thẻ trình duyệt.", "Đoạn chào nằm ngoài phần thân trong mã nguồn vì <title> đứng trước <meta>.", "Chuyển </body> xuống ngay trước </html> sẽ đặt lời chào và tiêu đề lớn vào cùng phần thân theo yêu cầu."], "answers": [true, false, false, true]}, {"id": 21, "q": "An muốn tên và lớp nằm trên hai dòng trong cùng một đoạn giới thiệu bản thân. An viết như sau.\n<h1>Giới thiệu bản thân</h1>\n<p>Mình là An.\nMình học lớp 12A.</p>\n<hr>\n<h2>Sở thích</h2>", "items": ["Thẻ <h2> tạo tiêu đề có cấp cao hơn <h1>.", "Thẻ <hr> có thể dùng để phân cách phần giới thiệu với phần sở thích.", "Với cách hiển thị mặc định, dấu xuống dòng sau “An.” trong mã nguồn được xử lí như khoảng trắng giữa hai câu.", "Để đáp ứng yêu cầu, có thể thay dấu xuống dòng sau “An.” bằng </p><p>."], "answers": [false, true, true, false]}, {"id": 22, "q": "Nhóm thực hành soạn thông báo sau cho Trường THPT A. Nhóm muốn giữ cách ghi chỉ số lớp và in đậm tên môn, đồng thời trình bày tên trường và mỗi lớp trên một dòng riêng.\n<p>Trường THPT A:\nLớp 12A<sub>1</sub> học <Strong>Tin học</Strong>\nLớp 12A<sub>2</sub> học <Strong>Toán học</Strong></p>", "items": ["Thẻ <sub> dùng để tạo chỉ số dưới.", "Trong HTML, <Strong> và <strong> là hai thẻ có chức năng khác nhau.", "Khi hiển thị mặc định, cả hai tên môn đều in đậm, còn các số 1 và 2 đều ở vị trí chỉ số dưới.", "Chỉ cần thêm một thẻ <br> ngay sau tên trường là đủ để hai lớp luôn bắt đầu trên hai dòng riêng."], "answers": [true, false, true, false]}, {"id": 23, "q": "Một bạn viết trang giới thiệu trường với đoạn trích sau.\n<h1>Giới thiệu về trường</h1>\n<p>Trường <strong>THPT Nguyễn Trãi</strong> ở <em>T. Vĩnh Long</em>.</p>\nBạn muốn nhấn mạnh tên trường, đồng thời giữ cách trình bày địa danh.", "items": ["Thẻ <em> dùng để gạch chân văn bản.", "Thẻ <strong> biểu thị nội dung có tầm quan trọng cao.", "Trong mã trên, cụm “T. Vĩnh Long” nằm trong phạm vi của cả <strong> và <em> nên vừa đậm vừa nghiêng.", "Muốn riêng tên trường vừa đậm vừa nghiêng, có thể thay phần tên trường bằng <strong><em>THPT Nguyễn Trãi</em></strong> và giữ nguyên phần còn lại."], "answers": [false, true, false, true]}, {"id": 24, "q": "An cần tạo tiêu đề cấp 2 “Bài 8: Định dạng văn bản”. Phần “Bài 8:” màu xanh lam, phần còn lại màu đỏ. An viết như sau.\n<h2 style=\"color:blue\">Bài 8:\n<span style=\"color:red\">Định dạng văn bản</span>\n</h2>", "items": ["Thẻ <span> có thể đánh dấu một cụm từ trong cùng dòng văn bản.", "Thuộc tính CSS color quy định màu chữ.", "Vì <span> nằm trong <h2> nên cả hai phần của tiêu đề đều có màu xanh lam.", "Muốn đảo hai màu, An chỉ cần sửa blue thành red ở thẻ mở <h2> và giữ nguyên mã của <span>."], "answers": [true, true, false, false]}, {"id": 25, "q": "Mai cần một đoạn chữ xanh lam, cỡ 18px, căn giữa và có thể nháy vào cụm “Sở thích” để đến mục tương ứng trên cùng trang. Mai viết đoạn mã sau.\n<p style=\"font-size:18px; color:blue; align=center\">\nXem mục <a href=\"sothich\">Sở thích</a>\n</p>\n<h2 id=\"sothich\">Sở thích</h2>", "items": ["Thuộc tính href trong thẻ <a> đặt định danh cho tiêu đề đích.", "Khai báo align=center là cú pháp CSS để căn giữa đoạn văn.", "Hai khai báo đầu vẫn có hiệu lực với phần chữ “Xem mục” dù khai báo căn giữa bị sai.", "Để căn giữa và liên kết đúng đến mục đã có, cần thay align=center bằng text-align:center và href=\"sothich\" bằng href=\"#sothich\"."], "answers": [false, false, true, true]}, {"id": 26, "q": "Nga muốn giới thiệu món ăn của căng tin. Mỗi tên món đi kèm một dòng mô tả khẩu phần hoặc giá bán. Nga viết như sau.\n<dl>\n<dt>Bánh khọt</dt>\n<dd>Món ăn vặt, 30.000 đồng/6 cái</dd>\n<dt>Bánh tằm bì</dt>\n<dd>Món ăn sáng, 25.000 đồng</dd>\n</dl>", "items": ["Thẻ <dl> tạo danh sách mô tả.", "Thẻ <dd> đánh dấu tên của món ăn trong danh sách trên.", "Hai phần tử <dd> trong ví dụ lần lượt mô tả bánh khọt và bánh tằm bì.", "Để thêm một dòng mô tả riêng “Phục vụ buổi chiều” cho bánh khọt, Nga có thể chèn <dd>Phục vụ buổi chiều</dd> ngay trước </dl>."], "answers": [true, false, true, false]}, {"id": 27, "q": "Câu lạc bộ Lập trình NBK thiết kế thực đơn gồm hai hàng và hai cột, không gộp ô. Hàng đầu có ảnh bên trái, danh sách café bên phải. Hàng sau có danh sách nước ép bên trái, ảnh bên phải. Danh sách café dùng dấu vuông, nước ép dùng dấu tròn rỗng.", "items": ["Thẻ <td> dùng để tạo một hàng của bảng.", "Thẻ <li> dùng cho từng món trong danh sách <ul>.", "Để danh sách nước ép ở bên trái hàng sau, cần đặt nó vào ô thứ hai của hàng đó theo thứ tự viết mã từ trái sang phải.", "Có thể đặt <ul style=\"list-style-type:square\"> trong ô thứ hai hàng đầu và <ul style=\"list-style-type:circle\"> trong ô thứ nhất hàng sau, rồi thêm các mục và thẻ đóng tương ứng."], "answers": [false, true, false, true]}, {"id": 28, "q": "Linh thiết kế bảng giới thiệu Trường Chuyên NBK – Vĩnh Long. Bảng có hai cột, tiêu đề chung trải trên cả hai cột. Linh muốn có viền chấm màu xanh lam bao quanh từng ô.\n<table style=\"width:80%; border:1px dotted blue\">\n<tr><th colspan=\"2\">Trường Chuyên NBK</th></tr>\n<tr><td>Số lớp chuyên</td><td>27</td></tr>\n<tr><td>Giờ học</td><td>6:50 – 16:45</td></tr>\n</table>", "items": ["Thuộc tính CSS width dùng để thiết lập chiều rộng.", "Giá trị dotted biểu thị đường viền nét chấm.", "Hàng đầu cần thêm một ô <th> rỗng để có cùng số cột với hai hàng sau.", "Để đạt yêu cầu viền cho từng ô, Linh chỉ cần tăng 1px thành 2px trong thẻ mở <table>."], "answers": [true, true, false, false]}, {"id": 29, "q": "Nhóm thực hành tạo bảng MENU. Tệp menu.jpg nằm cùng thư mục với trang và mở được khi xem riêng. Khi xem trang, nhóm thấy ảnh chưa hiện.\n<table>\n<tr><th colspan=\"2\">MENU</th></tr>\n<tr>\n<td><ul><li>Canh ngao</li><li>Cá thu</li>\n<li>Khoai môn</li></ul></td>\n<td><img href=\"menu.jpg\" alt=\"Thực đơn\"></td>\n</tr>\n</table>", "items": ["Thuộc tính alt dùng để khai báo đường dẫn đến tệp ảnh.", "Thẻ <ul> mặc định đánh số các món từ 1 đến 3.", "Có hai hàng và ba ô được khai báo trong mã, trong đó một ô trải trên hai cột.", "Để hiển thị ảnh mà vẫn giữ văn bản thay thế, nhóm có thể sửa thành <img src=\"menu.jpg\" alt=\"Thực đơn\">."], "answers": [false, false, true, true]}, {"id": 30, "q": "Câu lạc bộ Code4Love đăng thông tin máy tính cũ của cô giáo. Nhóm cần tạo bảng bên dưới, tô nền xám cho hàng đầu và đặt liên kết “Xem cấu hình chi tiết” ở dưới bảng. Tệp chitiet.html nằm cùng thư mục với trang hiện tại.", "items": ["Thẻ <th> dùng để đánh dấu ô tiêu đề của bảng.", "Thẻ <caption> dùng để tạo từng ô dữ liệu của hàng thứ hai.", "Muốn đặt nền xám cho cả hàng đầu, có thể viết <tr style=\"color:#999999\"> cho hàng đó.", "Để liên kết nằm dưới bảng và được căn giữa, có thể viết ngay sau </table> đoạn mã sau.\n<p style=\"text-align:center\">\n<a href=\"chitiet.html\">Xem cấu hình chi tiết</a>\n</p>"], "answers": [true, false, false, true]}, {"id": 31, "q": "Lớp xây dựng website bán đồ thủ công để gây quỹ hỗ trợ bữa ăn cho học sinh vùng cao. Thư mục duan chứa tệp index.html và hai thư mục con hang, anh. Trong hang có tui.html, trong anh có tui.jpg. Nhóm viết mã tại hang/tui.html.", "items": ["Kí hiệu ./ ở đầu đường dẫn chỉ thư mục cha của tệp đang mở.", "Kí hiệu ../ cho phép đi lên một mức thư mục.", "Từ trang bán túi, liên kết <a href=\"../index.html\">Trang chủ</a> dẫn tới trang chủ của dự án.", "Muốn hiển thị ảnh túi tại trang này, nhóm có thể viết <img src=\"anh/tui.jpg\" alt=\"Túi vải\">."], "answers": [false, true, true, false]}, {"id": 32, "q": "Nhóm du lịch muốn người đọc nháy vào ảnh tháp Eiffel để mở trang info.html. Trang đang xem và info.html cùng thư mục. Ảnh nằm trong thư mục con images. Nhóm viết mã sau.\n<a href=\"info.html\"></a>\n<img src=\"images/eiffel.jpg\" alt=\"Tháp Eiffel\">", "items": ["Phần tử <a> có thuộc tính href có thể tạo siêu liên kết.", "Thẻ <img> cần có thẻ đóng </img> để kết thúc vùng ảnh.", "Ảnh hiện nằm ngoài phần tử liên kết nên nháy vào ảnh không mở trang thông tin.", "Giữ nguyên vị trí các thẻ và thêm target=\"_blank\" vào thẻ mở <a> sẽ giúp người xem nháy vào ảnh để mở trang thông tin ở thẻ mới."], "answers": [true, false, true, false]}, {"id": 33, "q": "Nhóm học sinh tham khảo chân trang của Vietnam Airlines để làm website câu lạc bộ. Nhóm muốn nháy vào “Liên hệ” ở đầu trang để chuyển tới cuối trang, rồi nháy vào biểu tượng do nhóm tự vẽ để mở kênh video.\n<a href=\"#footer\">Liên hệ</a>\n<div id=\"footer\">\n<a href=\"https://video.example/clb\">Kênh video</a>\n</div>", "items": ["Dấu # là một phần bắt buộc trong giá trị của thuộc tính id ở phần tử đích.", "Thuộc tính href của liên kết thứ hai chứa một URL tuyệt đối.", "Đổi href=\"#footer\" thành href=\"footer\" vẫn dẫn đến cùng phần tử vì tên định danh không đổi.", "Nếu tệp kenh.png nằm cùng thư mục với trang, có thể thay chữ “Kênh video” giữa hai thẻ liên kết bằng <img src=\"kenh.png\" alt=\"Kênh video\">."], "answers": [false, true, false, true]}, {"id": 34, "q": "Câu lạc bộ âm nhạc đăng danh sách bài hát tại clb/index.html. Tệp thuytrieu.mp3 nằm trong clb/nhac. Nhóm muốn người đọc nháy vào tên bài để truy cập tệp âm thanh.\n<ol type=\"I\" start=\"2\">\n<li><a href=\"nhac/thuytrieu.mp3\">Thủy Triều</a></li>\n<li>Giai điệu tuổi học trò</li>\n</ol>", "items": ["Phần tử <ol> tạo danh sách có thứ tự.", "Nội dung chữ nằm giữa <a> và </a> ở ví dụ này là “Thủy Triều”.", "Hai bài hát được đánh số I và II vì kiểu đánh số là I.", "Nếu chuyển riêng index.html từ clb lên thư mục cha, có thể giữ nguyên đường dẫn tới bài hát vì tên tệp âm thanh không đổi."], "answers": [true, true, false, false]}, {"id": 35, "q": "Trường tổ chức lễ kỉ niệm 50 năm. Thư mục gốc của website chứa index.html và hai thư mục anh, tintuc. Poster là anh/50nam.jpg. Trong tintuc có gioithieu.html và kehoach.pdf. Trang giới thiệu có mục <h2 id=\"lichsu\">Lịch sử trường</h2> ngay trước video.", "items": ["Thuộc tính target dùng để ghi địa chỉ của tệp PDF cần mở.", "Thẻ <img> tự tạo liên kết tới một trang khác khi có thuộc tính alt.", "Tại tintuc/gioithieu.html, liên kết <a href=\"kehoach.pdf\">Kế hoạch</a> trỏ đúng đến tệp kế hoạch.", "Tại index.html, đoạn mã sau cho phép nháy poster để đến mục lịch sử trên trang giới thiệu.\n<a href=\"tintuc/gioithieu.html#lichsu\">\n<img src=\"anh/50nam.jpg\" alt=\"Lịch sử trường\">\n</a>"], "answers": [false, false, true, true]}, {"id": 36, "q": "Lê thiết kế trang tuyển thành viên F-Music. Tệp tuyen.jpg nằm cùng thư mục với trang. Nhóm muốn đặt ảnh minh họa cao 50 px cạnh tiêu đề và đặt biểu tượng web.jpg trước chữ “Website”.\n<h1><img src=\"tuyen.jpg\" alt=\"Ban nhạc\" height=\"50\">\nTUYỂN THÀNH VIÊN F-MUSIC</h1>\n<p><b src=\"web.jpg\">Website</b></p>", "items": ["Thuộc tính src của <img> xác định địa chỉ tệp ảnh.", "Cần đặt thẻ đóng </img> sau dòng chữ tuyển thành viên.", "Khai báo height=\"50\" áp dụng cho ảnh minh họa, không quy định cỡ chữ của tiêu đề.", "Để hiện biểu tượng trước chữ “Website” và vẫn giữ chữ đậm, chỉ cần chuyển src=\"web.jpg\" từ thẻ <b> sang thẻ <p>."], "answers": [true, false, true, false]}, {"id": 37, "q": "Nhóm làm trang “Nhạc của rừng”. Tệp tree.png là hình cây dùng để trang trí. Nhóm muốn đặt một cây trước và một cây sau tên bài hát, bên dưới có hai liên kết tới các trang thể loại nhạc.\n<p><img src=\"tree.png\" alt=\"\" repeat=\"2\">Nhạc của rừng</p>\n<a href=\"rap.html\">#Rap</a>\n<a href=\"ballad.html\">#Ballad</a>", "items": ["Thuộc tính repeat của <img> quy định số bản sao của ảnh.", "Phần tử <a> có thuộc tính href dùng để tạo liên kết.", "Vì chữ “#Rap” bắt đầu bằng dấu # nên nháy vào đó sẽ chuyển đến vị trí có id=\"Rap\" trong trang hiện tại.", "Muốn đặt hai cây đúng vị trí, có thể bỏ repeat=\"2\" rồi thêm <img src=\"tree.png\" alt=\"\"> sau tên bài hát, trước </p>."], "answers": [false, true, false, true]}, {"id": 38, "q": "Phước chuẩn bị bài hát cho câu lạc bộ. Bạn có hai tệp cùng nội dung và muốn học sinh có thể chủ động phát hoặc tạm dừng bản nhạc.\n<audio controls preload=\"metadata\">\n<source src=\"rung.mp3\" type=\"audio/mpeg\">\n<source src=\"rung.ogg\" type=\"audio/ogg\">\nTrình duyệt không hỗ trợ phần tử audio.\n</audio>", "items": ["Thuộc tính controls yêu cầu trình duyệt hiển thị bộ điều khiển.", "Thuộc tính type trên <source> cho biết kiểu dữ liệu của nguồn tương ứng.", "Giá trị metadata yêu cầu trình duyệt phát bản nhạc ngay khi đọc xong thông tin về tệp.", "Để hiện ảnh bìa bên trên thanh phát âm thanh, Phước có thể chỉ thêm poster=\"bia.jpg\" vào thẻ mở <audio>."], "answers": [true, true, false, false]}, {"id": 39, "q": "Nhóm F-Music muốn giới thiệu buổi diễn bằng video sau. Khi thử trên hai máy, nhóm thấy một máy đợi người dùng nháy nút phát.\n<video src=\"ncr.mp4\" width=\"320\" height=\"240\"\nposter=\"rung.jpg\" controls autoplay loop>\n</video>", "items": ["Thuộc tính loop dùng để tắt âm thanh lúc bắt đầu phát.", "Thuộc tính controls quy định số lần video phát lại.", "Trình duyệt có thể hạn chế tự phát video có âm thanh dù mã đã khai báo autoplay.", "Để video chờ người dùng bấm phát, chỉ chạy một lượt mỗi lần phát và vẫn hiện nút điều khiển, nhóm có thể bỏ autoplay và loop, giữ controls."], "answers": [false, false, true, true]}, {"id": 40, "q": "Thầy giáo muốn trang chủ hiển thị nội dung “Thông tin liên hệ” trong một khung riêng. Trang chủ nằm tại truong/index.html, trang liên hệ ở truong/gioithieu/lienhe.html. Tệp đích cho phép nhúng. Mã hiện tại trên trang chủ là\n<iframe src=\"lienhe.html\" title=\"Thông tin liên hệ\"\nwidth=\"720\" height=\"450\"></iframe>", "items": ["Thuộc tính title cung cấp tên mô tả cho khung nội tuyến.", "Thuộc tính alt được dùng thay src để chỉ định tài liệu trong khung.", "Nếu bỏ width và height, khung sẽ tự điều chỉnh chiều cao vừa đủ để hiện toàn bộ trang liên hệ.", "Chỉ cần đổi thành src=\"gioithieu/lienhe.html\" để trỏ đúng tệp mà giữ nguyên kích thước đã khai báo."], "answers": [true, false, false, true]}, {"id": 41, "q": "Trường muốn học sinh gửi ý kiến nhiều dòng đến địa chỉ gopy. Mỗi lần gửi phải có nội dung và người dùng cần nhìn thấy nút “Gửi góp ý”. Nhóm mới viết được phần sau.\n<form action=\"gopy\" method=\"post\">\n<label for=\"yk\">Góp ý</label>\n<textarea id=\"yk\" name=\"feedback\"></textarea>\n</form>", "items": ["Thuộc tính method dùng để khai báo địa chỉ tiếp nhận biểu mẫu.", "Phần tử <textarea> cho phép nhập văn bản nhiều dòng.", "Khi học sinh nháy vào nhãn “Góp ý”, ô nhập có thể nhận con trỏ vì for và id khớp nhau.", "Chỉ cần thêm <input type=\"submit\" value=\"Gửi góp ý\"> trước </form> là đủ để có nút gửi và ngăn gửi khi ô hoàn toàn trống."], "answers": [false, true, true, false]}, {"id": 42, "q": "Nhóm học sinh thử biểu mẫu đăng nhập bằng dữ liệu giả định. Khi bấm “Đăng nhập”, nhóm nhận thấy dữ liệu biểu mẫu có tên tài khoản nhưng thiếu mật khẩu.\n<form action=\"dangnhap\" method=\"post\">\n<input type=\"text\" name=\"taikhoan\" required>\n<input type=\"password\" id=\"mk\" required>\n<input type=\"submit\" value=\"Đăng nhập\">\n</form>", "items": ["Kiểu password thường che các kí tự khi nhập.", "Thuộc tính id là tên trường dùng để gửi giá trị của ô mật khẩu trong biểu mẫu này.", "Trình duyệt vẫn kiểm tra ô mật khẩu bắt buộc nhập dù ô này chưa có name.", "Để nhận mật khẩu dưới tên matkhau, nhóm có thể giữ nguyên ô mật khẩu và thêm name=\"matkhau\" vào nút gửi."], "answers": [true, false, true, false]}, {"id": 43, "q": "Biểu mẫu đăng kí thi yêu cầu học sinh chọn đúng một môn. Mỗi môn có một mã riêng để phân biệt khi gửi. Các nút ban đầu đều chưa được chọn.\n<form>\n<input type=\"radio\" name=\"mon\" value=\"T\">Toán\n<input type=\"radio\" name=\"mon\" value=\"V\">Văn\n<input type=\"radio\" name=\"mon\" value=\"A\">Anh\n<button type=\"submit\">Đăng kí</button>\n</form>", "items": ["Thuộc tính value xác định các nút radio thuộc cùng nhóm.", "Thuộc tính checked có thể đặt lựa chọn mặc định cho nút radio.", "Vì ba nút cùng tên mon, trình duyệt sẽ chặn gửi nếu học sinh chưa chọn môn nào.", "Để buộc chọn một môn mà vẫn cho phép đổi lựa chọn, có thể thêm required vào nút Toán và giữ nguyên name=\"mon\" ở cả ba nút."], "answers": [false, true, false, true]}, {"id": 44, "q": "An điền đúng họ tên và email trong mẫu nhận bản tin, bỏ chọn ô nhận thông báo bổ sung rồi bấm “Gửi đăng kí”.\n<form action=\"bantin\" method=\"post\">\n<input type=\"text\" name=\"hoten\" required>\n<input type=\"email\" name=\"email\" required>\n<input type=\"checkbox\" name=\"dongy\" value=\"co\" checked>\nNhận thông báo bổ sung\n<input type=\"submit\" value=\"Gửi đăng kí\">\n</form>", "items": ["Thuộc tính required đánh dấu họ tên và email là các trường bắt buộc.", "Thuộc tính checked đặt ô nhận thông báo ở trạng thái được chọn ban đầu.", "Khi gửi, biểu mẫu vẫn có cặp dongy=co vì trong mã nguồn vẫn còn checked.", "Muốn ô này không được chọn sẵn, chỉ cần thay checked bằng checked=\"false\"."], "answers": [true, true, false, false]}, {"id": 45, "q": "F-Music tuyển hai thành viên. Mỗi bạn được đăng kí cả hai năng khiếu nhưng chỉ chọn một ca thử giọng. Đây là một phần của biểu mẫu.\n<input type=\"checkbox\" name=\"nk\" value=\"dan\">Đàn\n<input type=\"checkbox\" name=\"nk\" value=\"hat\">Hát\n<select name=\"ca\">\n<option value=\"14\">14 giờ</option>\n<option value=\"15\">15 giờ</option>\n</select>", "items": ["Thẻ <option> tạo toàn bộ danh sách thả xuống.", "Hai ô checkbox cùng tên chỉ cho phép đánh dấu một ô.", "Khi chọn cả Đàn và Hát, dữ liệu gửi đi có thể chứa hai giá trị khác nhau cùng mang tên nk.", "Để chọn sẵn ca 15 giờ mà vẫn cho đổi ca, có thể thêm selected vào thẻ mở <option value=\"15\">."], "answers": [false, false, true, true]}, {"id": 46, "q": "Thầy A muốn các tiêu đề cấp 1 trên trang giới thiệu trường đều có màu đỏ. Nhóm E thử viết mã sau trong phần thân trang.\n<h1 style=\"color: red;\">Giới thiệu trường</h1>\n<h1>Hoạt động nổi bật</h1>", "items": ["Thuộc tính style trong thẻ mở đầu tiên là một cách viết CSS nội tuyến.", "Phần chữ “Giới thiệu trường” là giá trị của thuộc tính CSS color.", "Với mã hiện tại, tiêu đề thứ hai không nhận màu đỏ từ tiêu đề thứ nhất vì hai phần tử này cùng cấp.", "Nếu bỏ thuộc tính style ở tiêu đề đầu rồi đặt h2 {color: red;} trong thẻ <style> ở phần đầu trang, cả hai tiêu đề trên sẽ có màu đỏ."], "answers": [true, false, true, false]}, {"id": 47, "q": "Nhóm của thầy B làm website gồm index.html, gioithieu.html và style.css trong cùng thư mục. Cả hai trang đều có dòng sau trong <head>. Khi nộp bài, G chỉ chép hai tệp HTML sang một thư mục trống trên máy giáo viên.\n<link rel=\"stylesheet\" href=\"style.css\">", "items": ["Thuộc tính rel trong dòng mã trên chứa tên tệp định dạng.", "Một tệp CSS ngoài có thể cung cấp quy tắc định dạng cho nhiều trang HTML.", "Do thiếu tệp CSS, trình duyệt không thể hiển thị các đoạn văn đã viết trong hai tệp HTML.", "G có thể khôi phục định dạng chung bằng cách chép đúng tệp style.css vào cùng thư mục với hai trang trên máy giáo viên rồi tải lại trang."], "answers": [false, true, false, true]}, {"id": 48, "q": "Bạn C định dạng bài giới thiệu của lớp bằng hai quy tắc sau. Một đoạn văn có chứa cụm từ được đánh dấu bằng <span>.\np {text-indent: 15px; color: blue;}\nspan {font-style: italic;}\nĐoạn HTML tương ứng là\n<p>Chào mừng đến với <span>lớp 12A</span>.</p>", "items": ["Vùng mô tả của quy tắc dành cho p có hai khai báo.", "Thuộc tính text-indent dùng để quy định độ thụt dòng đầu của đoạn văn.", "Vì span có quy tắc riêng nên cụm “lớp 12A” mất màu xanh lam của đoạn văn.", "Để chỉ cụm “lớp 12A” chuyển sang màu nâu và vẫn in nghiêng, C có thể đổi blue thành brown trong quy tắc dành cho p."], "answers": [true, true, false, false]}, {"id": 49, "q": "H phụ trách website thiện nguyện. Các trang đều dùng một tệp CSS chung. Nhóm muốn đổi màu tiêu đề mỗi dịp tổ chức sự kiện. Các tiêu đề chỉ chứa văn bản. Tệp CSS có ba quy tắc sau.\nh1 {color: red; font-weight: bold;}\nh1 {color: blue;}\n*  {color: brown;}", "items": ["Dấu * là bộ chọn chỉ áp dụng cho tiêu đề cấp 1.", "Thuộc tính font-weight quy định kích thước chữ.", "Các tiêu đề <h1> có chữ xanh lam và đậm. Quy tắc thứ hai đổi màu nhưng không hủy khai báo độ đậm của quy tắc thứ nhất.", "Để đổi mọi tiêu đề cấp 1 sang màu xanh lá và giữ màu các phần tử khác trong ví dụ, H có thể thay blue bằng green ở quy tắc thứ hai."], "answers": [false, false, true, true]}, {"id": 50, "q": "Bạn K muốn giữ nguyên nội dung đoạn giới thiệu, thay đổi màu chữ và điều chỉnh chiều cao dòng. K đặt hai quy tắc sau trong cùng thẻ <style>.\np {color: brown !important; font-size: 20px;}\np {color: blue; line-height: 1.5;}", "items": ["Dấu !important đánh dấu mức quan trọng của khai báo màu nâu.", "Giá trị 1.5 không kèm đơn vị trong line-height có nghĩa là chiều cao dòng bằng 1,5 px.", "Đoạn văn có màu xanh lam vì khai báo màu xanh nằm sau và hai quy tắc cùng có bộ chọn p.", "Nếu chỉ đổi font-size: 20px thành font-size: 16px, chiều cao dòng sẽ giảm từ 30 px xuống 24 px, còn nội dung chữ trong HTML không đổi."], "answers": [true, false, false, true]}];
+
+        const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
+
+        const NUM_MCQ = 24;
+        const NUM_TF = 4;
+        const EXAM_SECONDS = 45 * 60;
+        const LETTERS = ['A', 'B', 'C', 'D'];
+        const SUB_LETTERS = ['a', 'b', 'c', 'd'];
+
+        let currentMcq = [];
+        let currentTf = [];
+        let ansMcq = [];
+        let ansTf = [];
+        let isSubmitted = false;
+        let timeLeft = EXAM_SECONDS;
+        let timerInterval = null;
+
+        function saveState() {
+            const state = {
+                currentMcq,
+                currentTf,
+                ansMcq,
+                ansTf,
+                isSubmitted,
+                timeLeft
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const s = JSON.parse(raw);
+                if (!s.currentMcq || !s.currentTf || s.currentMcq.length !== NUM_MCQ || s.currentTf.length !== NUM_TF) {
+                    return false;
+                }
+                currentMcq = s.currentMcq;
+                currentTf = s.currentTf;
+                ansMcq = s.ansMcq;
+                ansTf = s.ansTf;
+                isSubmitted = !!s.isSubmitted;
+                timeLeft = typeof s.timeLeft === 'number' ? s.timeLeft : EXAM_SECONDS;
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatStem(rawText) {
+            const lines = rawText.split('\n');
+            if (lines.length === 1) return escapeHTML(lines[0]);
+            let htmlParts = [];
+            let codeBuf = [];
+            const flushCode = () => {
+                if (codeBuf.length) {
+                    htmlParts.push(`<code class="q-code">${escapeHTML(codeBuf.join('\n'))}</code>`);
+                    codeBuf = [];
+                }
+            };
+            lines.forEach((ln, idx) => {
+                const isCode = idx > 0 && (/[<{};]/.test(ln) && !/[.?!]$/.test(ln.trim()) || /^\s/.test(ln) || ln.includes('style=') || ln.includes('href=') || ln.includes('src='));
+                if (isCode) {
+                    codeBuf.push(ln);
+                } else {
+                    flushCode();
+                    htmlParts.push((htmlParts.length ? '<br>' : '') + escapeHTML(ln));
+                }
+            });
+            flushCode();
+            return htmlParts.join('');
+        }
+
+        function shuffleArray(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function generateExam() {
+            currentMcq = shuffleArray(BANK_MCQ).slice(0, NUM_MCQ).map(item => {
+                const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+                const shuffledOpts = shuffleArray(indexed);
+                return {
+                    origId: item.id,
+                    q: item.q,
+                    options: shuffledOpts.map(o => o.text),
+                    answer: shuffledOpts.findIndex(o => o.isCorrect)
+                };
+            });
+
+            currentTf = shuffleArray(BANK_TF).slice(0, NUM_TF).map(item => ({
+                origId: item.id,
+                q: item.q,
+                items: item.items.slice(),
+                answers: item.answers.slice()
+            }));
+
+            ansMcq = new Array(NUM_MCQ).fill(null);
+            ansTf = Array.from({ length: NUM_TF }, () => [null, null, null, null]);
+            isSubmitted = false;
+            timeLeft = EXAM_SECONDS;
+
+            document.getElementById('result-card').classList.remove('show');
+            document.getElementById('submit-btn').style.display = 'inline-flex';
+            document.getElementById('new-exam-btn-bottom').style.display = 'none';
+            renderAll();
+            saveState();
+            startTimer();
+            updateProgress();
+        }
+
+        function renderAll() {
+            const pMcq = document.getElementById('palette-mcq');
+            pMcq.innerHTML = currentMcq.map((_, i) =>
+                `<button type="button" class="p-btn" id="pmcq-${i}" onclick="scrollToCard('mcq-${i}')">${i + 1}</button>`
+            ).join('');
+
+            const pTf = document.getElementById('palette-tf');
+            pTf.innerHTML = currentTf.map((_, i) =>
+                `<button type="button" class="p-btn" id="ptf-${i}" onclick="scrollToCard('tf-${i}')">${i + 1}</button>`
+            ).join('');
+
+            const mcqBox = document.getElementById('mcq-container');
+            mcqBox.innerHTML = currentMcq.map((item, qIdx) => `
+                <article class="q-card" id="mcq-${qIdx}">
+                    <div class="q-head">
+                        <span class="q-badge">Câu ${qIdx + 1}</span>
+                        <div class="q-stem">${formatStem(item.q)}</div>
+                    </div>
+                    <div class="options-list">
+                        ${item.options.map((opt, optIdx) => `
+                            <button type="button" class="opt-btn" id="mopt-${qIdx}-${optIdx}" onclick="selectMcq(${qIdx}, ${optIdx})">
+                                <span class="opt-letter">${LETTERS[optIdx]}</span>
+                                <span>${escapeHTML(opt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </article>
+            `).join('');
+
+            const tfBox = document.getElementById('tf-container');
+            tfBox.innerHTML = currentTf.map((item, qIdx) => `
+                <article class="q-card" id="tf-${qIdx}">
+                    <div class="q-head">
+                        <span class="q-badge">Câu ${qIdx + 1}</span>
+                        <div class="q-stem">${formatStem(item.q)}</div>
+                    </div>
+                    <div class="tf-list">
+                        ${item.items.map((txt, sIdx) => `
+                            <div class="tf-row" id="tfrow-${qIdx}-${sIdx}">
+                                <div class="tf-text"><strong>${SUB_LETTERS[sIdx]})</strong>${escapeHTML(txt)}</div>
+                                <div class="tf-actions">
+                                    <div class="tf-btn-group">
+                                        <button type="button" class="tf-choice" id="tfbtn-${qIdx}-${sIdx}-T" onclick="selectTf(${qIdx}, ${sIdx}, true)">Đúng</button>
+                                        <button type="button" class="tf-choice" id="tfbtn-${qIdx}-${sIdx}-F" onclick="selectTf(${qIdx}, ${sIdx}, false)">Sai</button>
+                                    </div>
+                                    <span class="tf-key-badge" id="tfkey-${qIdx}-${sIdx}"></span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function restoreUI() {
+            const instant = false;
+
+            currentMcq.forEach((item, qIdx) => {
+                const choice = ansMcq[qIdx];
+                if (choice === null) return;
+                const pBtn = document.getElementById(`pmcq-${qIdx}`);
+                if (instant || isSubmitted) {
+                    if (choice === item.answer) {
+                        document.getElementById(`mopt-${qIdx}-${choice}`).classList.add('correct-ans');
+                        pBtn.className = 'p-btn correct';
+                    } else {
+                        document.getElementById(`mopt-${qIdx}-${choice}`).classList.add('wrong-ans');
+                        document.getElementById(`mopt-${qIdx}-${item.answer}`).classList.add('correct-ans');
+                        pBtn.className = 'p-btn wrong';
+                    }
+                } else {
+                    document.getElementById(`mopt-${qIdx}-${choice}`).classList.add('selected');
+                    pBtn.className = 'p-btn answered';
+                }
+            });
+
+            currentTf.forEach((item, qIdx) => {
+                item.answers.forEach((truth, sIdx) => {
+                    const val = ansTf[qIdx][sIdx];
+                    if (val === null) return;
+                    document.getElementById(`tfbtn-${qIdx}-${sIdx}-${val ? 'T' : 'F'}`).classList.add(val ? 'selected-true' : 'selected-false');
+                    if (instant || isSubmitted) {
+                        const isRight = val === truth;
+                        const row = document.getElementById(`tfrow-${qIdx}-${sIdx}`);
+                        const key = document.getElementById(`tfkey-${qIdx}-${sIdx}`);
+                        row.classList.add(isRight ? 'correct-row' : 'wrong-row');
+                        key.className = 'tf-key-badge show ' + (isRight ? 'ok' : 'err');
+                        key.textContent = 'Đáp án: ' + (truth ? 'Đúng' : 'Sai');
+                    }
+                });
+
+                const pBtn = document.getElementById(`ptf-${qIdx}`);
+                const answeredAll = ansTf[qIdx].every(v => v !== null);
+                const answeredSome = ansTf[qIdx].some(v => v !== null);
+                if (instant || isSubmitted) {
+                    if (answeredAll || isSubmitted) {
+                        const rightCnt = ansTf[qIdx].filter((v, i) => v === item.answers[i]).length;
+                        pBtn.className = rightCnt === 4 ? 'p-btn correct' : (rightCnt === 0 ? 'p-btn wrong' : 'p-btn partial');
+                    } else if (answeredSome) {
+                        pBtn.className = 'p-btn partial';
+                    }
+                } else {
+                    pBtn.className = answeredAll ? 'p-btn answered' : (answeredSome ? 'p-btn partial' : 'p-btn');
+                }
+            });
+
+            if (isSubmitted) {
+                showGradeSummary();
+            }
+            updateProgress();
+        }
+
+        function scrollToCard(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function selectMcq(qIdx, optIdx) {
+            if (isSubmitted) return;
+            const instant = false;
+            if (instant && ansMcq[qIdx] !== null) return;
+
+            ansMcq[qIdx] = optIdx;
+            const item = currentMcq[qIdx];
+            const pBtn = document.getElementById(`pmcq-${qIdx}`);
+
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`mopt-${qIdx}-${i}`).classList.remove('selected', 'correct-ans', 'wrong-ans');
+            }
+
+            if (instant) {
+                if (optIdx === item.answer) {
+                    document.getElementById(`mopt-${qIdx}-${optIdx}`).classList.add('correct-ans');
+                    pBtn.className = 'p-btn correct';
+                } else {
+                    document.getElementById(`mopt-${qIdx}-${optIdx}`).classList.add('wrong-ans');
+                    document.getElementById(`mopt-${qIdx}-${item.answer}`).classList.add('correct-ans');
+                    pBtn.className = 'p-btn wrong';
+                }
+            } else {
+                document.getElementById(`mopt-${qIdx}-${optIdx}`).classList.add('selected');
+                pBtn.className = 'p-btn answered';
+            }
+
+            updateProgress();
+            saveState();
+        }
+
+        function selectTf(qIdx, sIdx, val) {
+            if (isSubmitted) return;
+            const instant = false;
+            if (instant && ansTf[qIdx][sIdx] !== null) return;
+
+            ansTf[qIdx][sIdx] = val;
+            const btnT = document.getElementById(`tfbtn-${qIdx}-${sIdx}-T`);
+            const btnF = document.getElementById(`tfbtn-${qIdx}-${sIdx}-F`);
+            btnT.classList.remove('selected-true');
+            btnF.classList.remove('selected-false');
+
+            if (val) btnT.classList.add('selected-true');
+            else btnF.classList.add('selected-false');
+
+            if (instant) {
+                const isRight = val === currentTf[qIdx].answers[sIdx];
+                const row = document.getElementById(`tfrow-${qIdx}-${sIdx}`);
+                const key = document.getElementById(`tfkey-${qIdx}-${sIdx}`);
+                row.classList.remove('correct-row', 'wrong-row');
+                row.classList.add(isRight ? 'correct-row' : 'wrong-row');
+                key.className = 'tf-key-badge show ' + (isRight ? 'ok' : 'err');
+                key.textContent = 'Đáp án: ' + (currentTf[qIdx].answers[sIdx] ? 'Đúng' : 'Sai');
+            }
+
+            const pBtn = document.getElementById(`ptf-${qIdx}`);
+            const answeredAll = ansTf[qIdx].every(v => v !== null);
+            const answeredSome = ansTf[qIdx].some(v => v !== null);
+            if (!instant) {
+                pBtn.className = answeredAll ? 'p-btn answered' : (answeredSome ? 'p-btn partial' : 'p-btn');
+            } else if (answeredAll) {
+                const rightCnt = ansTf[qIdx].filter((v, i) => v === currentTf[qIdx].answers[i]).length;
+                pBtn.className = rightCnt === 4 ? 'p-btn correct' : (rightCnt === 0 ? 'p-btn wrong' : 'p-btn partial');
+            } else if (answeredSome) {
+                pBtn.className = 'p-btn partial';
+            }
+
+            updateProgress();
+            saveState();
+        }
+
+        function updateProgress() {
+            const mcqDone = ansMcq.filter(v => v !== null).length;
+            const tfDone = ansTf.filter(arr => arr.every(v => v !== null)).length;
+            const tfSubDone = ansTf.flat().filter(v => v !== null).length;
+
+            document.getElementById('progress-text').textContent = `Đã làm: Phần I: ${mcqDone}/${NUM_MCQ} • Phần II: ${tfDone}/${NUM_TF}`;
+            document.getElementById('top-mcq-count').textContent = `${mcqDone}/${NUM_MCQ}`;
+            document.getElementById('top-tf-count').textContent = `${tfDone}/${NUM_TF}`;
+            const pct = ((mcqDone + tfSubDone) / (NUM_MCQ + NUM_TF * 4)) * 100;
+            document.getElementById('progress-fill').style.width = `${pct}%`;
+            document.getElementById('topbar-progress-fill').style.width = `${pct}%`;
+        }
+
+        function tfScoreForCount(correctCount) {
+            if (correctCount === 1) return 0.1;
+            if (correctCount === 2) return 0.25;
+            if (correctCount === 3) return 0.5;
+            if (correctCount === 4) return 1.0;
+            return 0;
+        }
+
+        function showGradeSummary() {
+            let mcqRight = 0;
+            currentMcq.forEach((item, qIdx) => {
+                if (ansMcq[qIdx] === item.answer) mcqRight++;
+            });
+            const mcqPts = mcqRight * 0.25;
+
+            let tfRightSubs = 0;
+            let tfPts = 0;
+            currentTf.forEach((item, qIdx) => {
+                let qRight = 0;
+                item.answers.forEach((truth, sIdx) => {
+                    if (ansTf[qIdx][sIdx] === truth) {
+                        qRight++;
+                        tfRightSubs++;
+                    }
+                });
+                tfPts += tfScoreForCount(qRight);
+            });
+
+            const total = mcqPts + tfPts;
+            document.getElementById('result-score').textContent = `${total.toFixed(2)} / 10`;
+            document.getElementById('res-mcq').textContent = `Phần I: ${mcqRight}/${NUM_MCQ} (${mcqPts.toFixed(2)} đ)`;
+            document.getElementById('res-tf').textContent = `Phần II: ${tfRightSubs}/${NUM_TF * 4} ý (${tfPts.toFixed(2)} đ)`;
+            document.getElementById('result-card').classList.add('show');
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('new-exam-btn-bottom').style.display = 'inline-flex';
+        }
+
+        function submitExam() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            currentMcq.forEach((item, qIdx) => {
+                const choice = ansMcq[qIdx];
+                const pBtn = document.getElementById(`pmcq-${qIdx}`);
+                for (let i = 0; i < 4; i++) {
+                    document.getElementById(`mopt-${qIdx}-${i}`).classList.remove('selected', 'correct-ans', 'wrong-ans');
+                }
+                document.getElementById(`mopt-${qIdx}-${item.answer}`).classList.add('correct-ans');
+                if (choice === item.answer) {
+                    pBtn.className = 'p-btn correct';
+                } else {
+                    if (choice !== null) document.getElementById(`mopt-${qIdx}-${choice}`).classList.add('wrong-ans');
+                    pBtn.className = 'p-btn wrong';
+                }
+            });
+
+            currentTf.forEach((item, qIdx) => {
+                let qRight = 0;
+                item.answers.forEach((truth, sIdx) => {
+                    const userVal = ansTf[qIdx][sIdx];
+                    const row = document.getElementById(`tfrow-${qIdx}-${sIdx}`);
+                    const key = document.getElementById(`tfkey-${qIdx}-${sIdx}`);
+                    const isRight = userVal === truth;
+                    if (isRight) qRight++;
+                    row.classList.remove('correct-row', 'wrong-row');
+                    row.classList.add(isRight ? 'correct-row' : 'wrong-row');
+                    key.className = 'tf-key-badge show ' + (isRight ? 'ok' : 'err');
+                    key.textContent = 'Đáp án: ' + (truth ? 'Đúng' : 'Sai');
+                });
+                const pBtn = document.getElementById(`ptf-${qIdx}`);
+                pBtn.className = qRight === 4 ? 'p-btn correct' : (qRight === 0 ? 'p-btn wrong' : 'p-btn partial');
+            });
+
+            showGradeSummary();
+            saveState();
+            document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const renderTimer = () => {
+                const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+                const s = String(timeLeft % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = `${m}:${s}`;
+            };
+            renderTimer();
+            if (isSubmitted) return;
+            timerInterval = setInterval(() => {
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                    return;
+                }
+                timeLeft--;
+                renderTimer();
+                saveState();
+            }, 1000);
+        }
+
+        function startNewExam() {
+            localStorage.removeItem(STORAGE_KEY);
+            generateExam();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('submit-btn').addEventListener('click', submitExam);
+        document.getElementById('new-exam-btn-top').addEventListener('click', startNewExam);
+        document.getElementById('new-exam-btn-bottom').addEventListener('click', startNewExam);
+
+        // Khởi tạo: có đề cũ trong máy thì mở lại, chưa có thì mới tạo đề ngẫu nhiên
+        if (loadState()) {
+            renderAll();
+            restoreUI();
+            startTimer();
+        } else {
+            generateExam();
+        }
+    </script>
+</body>
+</html>
