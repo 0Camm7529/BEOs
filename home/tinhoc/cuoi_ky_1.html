@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Ôn tập HK1 - Tin học 12 | BEOs Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #05080f;
+            --bg-navy: #091224;
+            --bg-blue-mid: #0e1e3a;
+            --card-surface: rgba(11, 20, 38, 0.84);
+            --card-inner: rgba(5, 10, 20, 0.62);
+            --card-hover: rgba(18, 34, 64, 0.92);
+            --border: rgba(59, 130, 246, 0.16);
+            --border-hover: rgba(96, 165, 250, 0.42);
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #60a5fa;
+            --accent-soft: #93c5fd;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.13);
+            --success-border: rgba(52, 211, 153, 0.38);
+            --warning: #fbbf24;
+            --warning-bg: rgba(245, 158, 11, 0.13);
+            --warning-border: rgba(251, 191, 36, 0.36);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-black);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse 65% 45% at 50% -10%, rgba(37, 99, 235, 0.28) 0%, transparent 70%),
+                radial-gradient(circle at 88% 92%, rgba(29, 78, 216, 0.22) 0%, transparent 50%),
+                linear-gradient(160deg, var(--bg-black) 0%, var(--bg-navy) 55%, var(--bg-blue-mid) 100%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Subtle background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(96, 165, 250, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(96, 165, 250, 0.035) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background: rgba(5, 9, 18, 0.72);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .topbar-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: rgba(15, 28, 54, 0.72);
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+        }
+
+        .home-btn:hover {
+            background: rgba(29, 78, 216, 0.22);
+            border-color: var(--border-hover);
+            color: #ffffff;
+        }
+
+        .home-btn:active {
+            transform: scale(0.97);
+        }
+
+        .brand-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+        }
+
+        .brand-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.85);
+        }
+
+        /* Main Layout */
+        .container {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 32px 16px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: rgba(29, 78, 216, 0.16);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #bfdbfe;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 5vw, 2.35rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 35%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 500px;
+            line-height: 1.55;
+        }
+
+        /* Main Exam Card */
+        .menu-card {
+            position: relative;
+            background: var(--card-surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px 18px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+            overflow: hidden;
+        }
+
+        /* Subtle top blue sheen */
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.65), transparent);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(30, 58, 138, 0.24));
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-soft);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .card-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .card-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pill.in-progress {
+            display: inline-flex;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+        }
+
+        .status-pill.done {
+            display: inline-flex;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            background: var(--card-inner);
+            border: 1px solid rgba(59, 130, 246, 0.12);
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .info-item:hover {
+            border-color: rgba(96, 165, 250, 0.34);
+            transform: translateY(-1px);
+        }
+
+        .info-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .info-icon {
+            font-size: 0.75rem;
+            color: rgba(96, 165, 250, 0.65);
+        }
+
+        .info-value {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+
+        .info-note {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* Saved Progress Box */
+        .saved-box {
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+            padding: 13px 15px;
+            border-radius: 14px;
+            background: rgba(29, 78, 216, 0.12);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+        }
+
+        .saved-box.show {
+            display: flex;
+        }
+
+        .saved-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #dbeafe;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .saved-row i {
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .mini-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            transition: width 0.35s ease;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: filter 0.18s ease, transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid rgba(96, 165, 250, 0.38);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.44);
+        }
+
+        .btn-secondary {
+            display: none;
+            border: 1px solid var(--border);
+            background: rgba(5, 10, 20, 0.65);
+            color: var(--text-main);
+        }
+
+        .btn-secondary.show {
+            display: inline-flex;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-hover);
+            background: var(--card-hover);
+        }
+
+        .btn-primary:active, .btn-secondary:active {
+            transform: scale(0.985);
+        }
+
+.footer {
+            position: relative;
+            z-index: 1;
+            padding: 10px 16px 26px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.74rem;
+        }
+
+        @media (min-width: 640px) {
+            .topbar-inner { padding: 13px 20px; }
+            .container { padding: 40px 20px 36px; gap: 24px; }
+            .menu-card { padding: 28px 26px; gap: 20px; }
+            .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .actions { flex-direction: row; }
+            .actions .btn-primary { flex: 1.4; }
+            .actions .btn-secondary { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="../index.html" class="home-btn" title="Quay về trang chủ">
+                <i class="fa-solid fa-house"></i>
+                <span>Trang chủ</span>
+            </a>
+            <div class="brand-tag">
+                <span class="brand-dot"></span>
+                <span>BEOs Studio</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <header class="hero">
+            <span class="badge">
+                <i class="fa-solid fa-graduation-cap"></i> THPT Phạm Hùng • HK1 (2026–2027)
+            </span>
+            <h1>Ôn tập Tin học 12</h1>
+            <p>Hệ thống tạo đề ngẫu nhiên từ đề cương chính thức. Tự động lưu tiến trình làm bài ngay trên trình duyệt.</p>
+        </header>
+
+        <section class="menu-card">
+            <div class="card-top">
+                <div class="card-title-wrap">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Đề ôn tập HK1 – Tin học 12</div>
+                        <div class="card-sub">Trộn ngẫu nhiên câu hỏi &amp; đáp án mỗi lượt thi</div>
+                    </div>
+                </div>
+                <span class="status-pill" id="status-pill"></span>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Phần I</span>
+                        <i class="fa-solid fa-list-check info-icon"></i>
+                    </div>
+                    <span class="info-value">24 câu TN</span>
+                    <span class="info-note">0,25 đ/câu (6,0 đ)</span>
+                </div>
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Phần II</span>
+                        <i class="fa-solid fa-circle-check info-icon"></i>
+                    </div>
+                    <span class="info-value">4 câu Đ/S</span>
+                    <span class="info-note">Tối đa 1,0 đ/câu (4,0 đ)</span>
+                </div>
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Ngân hàng</span>
+                        <i class="fa-solid fa-layer-group info-icon"></i>
+                    </div>
+                    <span class="info-value">150 câu</span>
+                    <span class="info-note">100 TN &amp; 50 Đ/S</span>
+                </div>
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Thời gian</span>
+                        <i class="fa-regular fa-clock info-icon"></i>
+                    </div>
+                    <span class="info-value">45 phút</span>
+                    <span class="info-note">Chấm điểm tự động</span>
+                </div>
+            </div>
+
+            <div class="saved-box" id="saved-box">
+                <div class="saved-row">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span id="saved-note-text"></span>
+                </div>
+                <div class="mini-progress-track">
+                    <div class="mini-progress-fill" id="saved-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="testck1.html" class="btn-primary" id="start-btn">
+                    <i class="fa-solid fa-play"></i> Bắt đầu làm bài
+                </a>
+                <button type="button" class="btn-secondary" id="new-exam-btn">
+                    <i class="fa-solid fa-shuffle"></i> Làm đề mới
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        BEOs Studio • Đề cương ôn tập HKI Tin học 12 – Trường THPT Phạm Hùng
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
+
+        function formatTime(sec) {
+            const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0');
+            const s = String(Math.max(0, sec) % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function checkSavedExam() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                if (!Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) return;
+
+                const mcqDone = s.ansMcq.filter(v => v !== null).length;
+                const tfDone = s.ansTf.filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
+                const tfSubDone = s.ansTf.flat().filter(v => v !== null).length;
+                const pct = Math.min(100, Math.round(((mcqDone + tfSubDone) / (24 + 16)) * 100));
+
+                const pill = document.getElementById('status-pill');
+                const box = document.getElementById('saved-box');
+                const noteText = document.getElementById('saved-note-text');
+                const fill = document.getElementById('saved-progress-fill');
+                const startBtn = document.getElementById('start-btn');
+                const newBtn = document.getElementById('new-exam-btn');
+
+                if (s.isSubmitted) {
+                    pill.className = 'status-pill done';
+                    pill.innerHTML = '<i class="fa-solid fa-check"></i> Đã nộp bài';
+                    noteText.textContent = `Bạn đã hoàn thành một đề trước đó (${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai).`;
+                    startBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Xem lại bài làm';
+                } else {
+                    pill.className = 'status-pill in-progress';
+                    pill.innerHTML = '<i class="fa-solid fa-clock"></i> Đang làm dở';
+                    noteText.textContent = `Tiến trình đã lưu: ${mcqDone}/24 câu TN • ${tfDone}/4 câu Đ/S • Còn lại ${formatTime(s.timeLeft)}.`;
+                    startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm bài';
+                }
+
+                fill.style.width = `${pct}%`;
+                box.classList.add('show');
+                newBtn.classList.add('show');
+            } catch (e) {}
+        }
+
+        document.getElementById('new-exam-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            window.location.href = 'testck1.html';
+        });
+
+        checkSavedExam();
+    </script>
+</body>
+</html>
