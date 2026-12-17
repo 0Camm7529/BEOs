@@ -3,24 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chọn môn thi</title>
+    <title>Menu Ôn tập HK1 - Tin học 12</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         :root {
             --bg-black: #05080f;
             --bg-navy: #0a1428;
             --bg-blue-mid: #102447;
-            --card-surface: rgba(11, 20, 38, 0.78);
+            --card-surface: rgba(11, 20, 38, 0.82);
             --card-hover: rgba(18, 34, 64, 0.92);
-            --card-border: rgba(59, 130, 246, 0.16);
-            --card-border-hover: rgba(96, 165, 250, 0.38);
+            --card-border: rgba(59, 130, 246, 0.18);
+            --card-border-hover: rgba(96, 165, 250, 0.4);
+            --btn-start: #1d4ed8;
+            --btn-end: #1e3a8a;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
+            --text-dim: #64748b;
             --accent-blue: #60a5fa;
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --success-border: rgba(52, 211, 153, 0.4);
+            --warning: #fbbf24;
+            --warning-bg: rgba(245, 158, 11, 0.14);
+            --warning-border: rgba(251, 191, 36, 0.35);
         }
 
         *, *::before, *::after {
@@ -30,206 +38,404 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
+        html, body {
+            width: 100%;
             min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
             font-family: 'Plus Jakarta Sans', sans-serif;
             color: var(--text-main);
-            background: 
-                radial-gradient(circle at 15% 15%, rgba(29, 78, 216, 0.28) 0%, transparent 48%),
-                radial-gradient(circle at 85% 85%, rgba(15, 42, 92, 0.45) 0%, transparent 55%),
+            background-color: var(--bg-black);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(circle at 15% 12%, rgba(29, 78, 216, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 85% 88%, rgba(15, 42, 92, 0.48) 0%, transparent 55%),
                 linear-gradient(145deg, var(--bg-black) 0%, var(--bg-navy) 52%, var(--bg-blue-mid) 100%);
             background-attachment: fixed;
         }
 
-        /* Thanh trên cùng */
-        .topbar {
-            width: 100%;
-            padding: 14px 18px;
-            background: rgba(7, 13, 26, 0.85);
-            border-bottom: 1px solid var(--card-border);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .user-text {
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .user-text strong {
-            color: var(--text-main);
-        }
-
-        .logout-btn {
-            padding: 7px 14px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            font-family: inherit;
-            font-size: 0.825rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .logout-btn:hover {
-            color: var(--text-main);
-            border-color: var(--card-border-hover);
-            background: rgba(37, 99, 235, 0.15);
-        }
-
-        /* Khung chọn môn */
         .container {
             flex: 1;
             width: 100%;
-            max-width: 520px;
+            max-width: 760px;
             margin: 0 auto;
-            padding: 28px 16px;
+            padding: 36px 16px 32px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             gap: 20px;
         }
 
-        .page-title {
+        /* Header */
+        .hero {
             text-align: center;
-            font-size: 1.45rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: rgba(29, 78, 216, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            color: #bfdbfe;
+            font-size: 0.76rem;
             font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+            font-weight: 800;
+            line-height: 1.25;
             background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .subject-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+        .hero p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        /* Main Exam Card */
+        .menu-card {
+            background: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 22px 18px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
             gap: 12px;
         }
 
-        .subject-card {
-            background: var(--card-surface);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 20px 14px;
-            text-decoration: none;
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
-        }
-
-        .subject-card:hover {
-            background: var(--card-hover);
-            border-color: var(--card-border-hover);
-            transform: translateY(-2px);
-        }
-
-        .subject-card:active {
-            transform: scale(0.98);
-        }
-
-        .subject-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: rgba(37, 99, 235, 0.16);
-            border: 1px solid rgba(96, 165, 250, 0.22);
-            color: var(--accent-blue);
+        .icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, rgba(29, 78, 216, 0.38), rgba(30, 58, 138, 0.25));
+            border: 1px solid rgba(96, 165, 250, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            color: #93c5fd;
+            font-size: 1.2rem;
+            flex-shrink: 0;
         }
 
-        .subject-name {
-            font-size: 0.95rem;
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .card-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 99px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pill.in-progress {
+            display: inline-flex;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+        }
+
+        .status-pill.done {
+            display: inline-flex;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            background: rgba(5, 10, 20, 0.55);
+            border: 1px solid rgba(59, 130, 246, 0.14);
+            border-radius: 13px;
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-label {
+            font-size: 0.72rem;
             font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+        }
+
+        .info-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .info-note {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* Saved State Banner */
+        .saved-note {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background: rgba(29, 78, 216, 0.14);
+            border: 1px solid rgba(96, 165, 250, 0.25);
+            color: #dbeafe;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .saved-note.show {
+            display: flex;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 13px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: filter 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            background: linear-gradient(135deg, var(--btn-start) 0%, var(--btn-end) 100%);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--card-border);
+            background: rgba(5, 10, 20, 0.6);
+            color: var(--text-main);
+            display: none;
+        }
+
+        .btn-secondary.show {
+            display: inline-flex;
+        }
+
+        .btn-primary:hover { filter: brightness(1.12); }
+        .btn-secondary:hover { border-color: var(--card-border-hover); background: var(--card-hover); }
+        .btn-primary:active, .btn-secondary:active { transform: scale(0.985); }
+
+        /* Rule note */
+        .rules {
+            background: rgba(11, 20, 38, 0.55);
+            border: 1px solid rgba(59, 130, 246, 0.12);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .rules strong {
+            color: #dbeafe;
+        }
+
+        .footer {
+            padding: 14px 16px 24px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.725rem;
+        }
+
+        @media (min-width: 640px) {
+            .container { padding: 48px 20px 36px; gap: 24px; }
+            .menu-card { padding: 26px 24px; }
+            .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .actions { flex-direction: row; }
         }
     </style>
 </head>
 <body>
 
-    <header class="topbar">
-        <div class="user-text">Xin chào, <strong id="user-name">...</strong></div>
-        <button type="button" class="logout-btn" id="logout-btn">Đăng xuất</button>
-    </header>
-
     <main class="container">
-        <h1 class="page-title">Chọn môn thi</h1>
+        <header class="hero">
+            <span class="badge">
+                <i class="fa-solid fa-graduation-cap"></i> THPT Phạm Hùng • HK1 (2026–2027)
+            </span>
+            <h1>Ôn tập Tin học 12</h1>
+            <p>Hệ thống làm đề trắc nghiệm ngẫu nhiên từ đề cương chính thức. Tự động lưu bài làm trên trình duyệt.</p>
+        </header>
 
-        <div class="subject-grid">
-            <a href="toan.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-square-root-variable"></i></div>
-                <span class="subject-name">Toán Học</span>
-            </a>
+        <section class="menu-card">
+            <div class="card-top">
+                <div class="card-title-wrap">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Đề ôn tập HK1 – Tin học 12</div>
+                        <div class="card-sub">File bài làm: test1.html • Trộn câu &amp; đáp án ngẫu nhiên</div>
+                    </div>
+                </div>
+                <span class="status-pill" id="status-pill"></span>
+            </div>
 
-            <a href="vat-li.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-atom"></i></div>
-                <span class="subject-name">Vật Lí</span>
-            </a>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Phần I</span>
+                    <span class="info-value">24 câu TN</span>
+                    <span class="info-note">0,25 đ/câu (6,0 đ)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phần II</span>
+                    <span class="info-value">4 câu Đ/S</span>
+                    <span class="info-note">Tối đa 1,0 đ/câu (4,0 đ)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ngân hàng</span>
+                    <span class="info-value">150 câu</span>
+                    <span class="info-note">100 TN &amp; 50 Đ/S</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Thời gian</span>
+                    <span class="info-value">45 phút</span>
+                    <span class="info-note">Tự chấm điểm</span>
+                </div>
+            </div>
 
-            <a href="hoa-hoc.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-flask"></i></div>
-                <span class="subject-name">Hóa Học</span>
-            </a>
+            <div class="saved-note" id="saved-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <span id="saved-note-text"></span>
+            </div>
 
-            <a href="sinh-hoc.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-dna"></i></div>
-                <span class="subject-name">Sinh Học</span>
-            </a>
+            <div class="actions">
+                <a href="test1.html" class="btn-primary" id="start-btn">
+                    <i class="fa-solid fa-play"></i> Bắt đầu làm bài
+                </a>
+                <button type="button" class="btn-secondary" id="new-exam-btn">
+                    <i class="fa-solid fa-shuffle"></i> Làm đề mới
+                </button>
+            </div>
+        </section>
 
-            <a href="tin-hoc.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-code"></i></div>
-                <span class="subject-name">Tin Học</span>
-            </a>
-
-            <a href="gdqp.html" class="subject-card">
-                <div class="subject-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                <span class="subject-name">GDQP</span>
-            </a>
-        </div>
+        <section class="rules">
+            <strong>Cách tính điểm Phần II (Đúng/Sai):</strong> Mỗi câu gồm 4 ý (a, b, c, d). Đúng 1 ý được <strong>0,1 đ</strong> • 2 ý được <strong>0,25 đ</strong> • 3 ý được <strong>0,5 đ</strong> • 4 ý được <strong>1,0 đ</strong>.
+        </section>
     </main>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    <footer class="footer">
+        BEOs Studio • Đề cương ôn tập HKI Tin học 12 – Trường THPT Phạm Hùng
+    </footer>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
-            authDomain: "beos-34c67.firebaseapp.com",
-            projectId: "beos-34c67",
-            storageBucket: "beos-34c67.firebasestorage.app",
-            messagingSenderId: "189164399322",
-            appId: "1:189164399322:web:ac83d4c779820e668293e3",
-            measurementId: "G-FH14Z9T85N"
-        };
+    <script>
+        const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+        function formatTime(sec) {
+            const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0');
+            const s = String(Math.max(0, sec) % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email) {
-                document.getElementById('user-name').textContent = user.email.split('@')[0];
-            } else {
-                window.location.href = "../index.html";
-            }
+        function checkSavedExam() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                if (!Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) return;
+
+                const mcqDone = s.ansMcq.filter(v => v !== null).length;
+                const tfDone = s.ansTf.filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
+
+                const pill = document.getElementById('status-pill');
+                const note = document.getElementById('saved-note');
+                const noteText = document.getElementById('saved-note-text');
+                const startBtn = document.getElementById('start-btn');
+                const newBtn = document.getElementById('new-exam-btn');
+
+                if (s.isSubmitted) {
+                    pill.className = 'status-pill done';
+                    pill.innerHTML = '<i class="fa-solid fa-check"></i> Đã nộp bài';
+                    noteText.textContent = `Bạn đã hoàn thành một đề trước đó (${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai).`;
+                    startBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Xem lại bài làm';
+                } else {
+                    pill.className = 'status-pill in-progress';
+                    pill.innerHTML = '<i class="fa-solid fa-clock"></i> Đang làm dở';
+                    noteText.textContent = `Tiến trình đã lưu: ${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai • Còn lại ${formatTime(s.timeLeft)}.`;
+                    startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm bài';
+                }
+
+                note.classList.add('show');
+                newBtn.classList.add('show');
+            } catch (e) {}
+        }
+
+        document.getElementById('new-exam-btn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            window.location.href = 'test1.html';
         });
 
-        document.getElementById('logout-btn').addEventListener('click', async () => {
-            await signOut(auth);
-            window.location.href = "../index.html";
-        });
+        checkSavedExam();
     </script>
-
 </body>
 </html>
