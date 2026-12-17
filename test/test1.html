@@ -882,11 +882,42 @@
                     codeBuf = [];
                 }
             };
+            const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+            const tagStack = [];
+            let inOpenTag = false;
             lines.forEach((ln, idx) => {
-                const isCode = idx > 0 && (/[<{};]/.test(ln) && !/[.?!]$/.test(ln.trim()) || /^\s/.test(ln) || ln.includes('style=') || ln.includes('href=') || ln.includes('src='));
+                const trimmed = ln.trim();
+                const startsWithTag = /^<\/?[a-zA-Z!]/.test(trimmed);
+                const isContinuation = (inOpenTag || tagStack.length > 0) && !trimmed.startsWith('“');
+                const isCode = idx > 0 && (
+                    isContinuation ||
+                    startsWithTag ||
+                    /[<{};]/.test(ln) && !/[.?!]$/.test(trimmed) ||
+                    /^\s/.test(ln) ||
+                    /\b(style|href|src|poster|width|height|alt|title|name|value|type|id)=/.test(ln)
+                );
                 if (isCode) {
                     codeBuf.push(ln);
+                    const openCount = (ln.match(/</g) || []).length;
+                    const closeCount = (ln.match(/>/g) || []).length;
+                    if (openCount > closeCount) inOpenTag = true;
+                    else if (closeCount >= openCount) inOpenTag = false;
+                    const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*?(\/?)>/g;
+                    let m;
+                    while ((m = tagRe.exec(ln)) !== null) {
+                        const isClose = m[1] === '/';
+                        const tagName = m[2].toLowerCase();
+                        const isSelfClose = m[3] === '/' || voidTags.has(tagName);
+                        if (isClose) {
+                            const lastIdx = tagStack.lastIndexOf(tagName);
+                            if (lastIdx !== -1) tagStack.splice(lastIdx);
+                        } else if (!isSelfClose) {
+                            tagStack.push(tagName);
+                        }
+                    }
                 } else {
+                    inOpenTag = false;
+                    tagStack.length = 0;
                     flushCode();
                     htmlParts.push((htmlParts.length ? '<br>' : '') + escapeHTML(ln));
                 }
