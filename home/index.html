@@ -479,6 +479,148 @@
             color: #ffffff;
         }
 
+        /* Semester Tabs */
+        .semester-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 5px;
+            border-radius: 13px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .semester-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .semester-tab:hover {
+            color: #ffffff;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .semester-tab.active {
+            background-color: rgba(37, 99, 235, 0.28);
+            border-color: rgba(96, 165, 250, 0.38);
+            color: #ffffff;
+        }
+
+        .semester-panel {
+            display: none;
+        }
+
+        .semester-panel.active {
+            display: block;
+        }
+
+        .submenu-semester {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .submenu-semester + .submenu-semester {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(96, 165, 250, 0.18);
+        }
+
+        .submenu-semester-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            cursor: pointer;
+            transition: color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .submenu-semester-toggle:hover {
+            color: var(--accent-soft);
+            background-color: rgba(59, 130, 246, 0.08);
+        }
+
+        .submenu-semester-items {
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .submenu-semester.open .submenu-semester-items {
+            display: flex;
+        }
+
+        .submenu-semester.open .semester-chevron {
+            transform: rotate(180deg);
+            color: var(--accent-soft);
+        }
+
+        .semester-chevron {
+            font-size: 0.65rem;
+            transition: transform 0.2s ease;
+        }
+
+        /* Toast notification for coin refund */
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            z-index: 250;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 12px 18px;
+            border-radius: 13px;
+            background-color: rgba(6, 78, 59, 0.96);
+            border: 1px solid rgba(52, 211, 153, 0.48);
+            color: #ecfdf5;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            max-width: calc(100vw - 32px);
+            text-align: center;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast-banner i {
+            color: #34d399;
+            flex-shrink: 0;
+        }
+
         /* Section Label */
         .section-bar {
             display: flex;
@@ -797,6 +939,57 @@
             background-color: rgba(15, 28, 54, 0.65);
         }
 
+        .drawer-box.admin-box .drawer-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer-admin-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 6px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: color 0.16s ease, background-color 0.16s ease;
+        }
+
+        .drawer-admin-toggle:hover {
+            color: #bfdbfe;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .drawer-admin-content {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .drawer-box.admin-box.open .drawer-admin-content {
+            display: flex;
+        }
+
+        .drawer-box.admin-box.open .admin-chevron {
+            transform: rotate(180deg);
+            color: #60a5fa;
+        }
+
+        .admin-chevron {
+            font-size: 0.68rem;
+            transition: transform 0.2s ease;
+        }
+
         .drawer-link.admin-link .drawer-link-left i {
             color: #60a5fa;
         }
@@ -1058,29 +1251,34 @@
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
                     <div class="drawer-submenu">
-                        <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="tinhoc_hk1">
-                            <i class="fa-solid fa-code"></i>
-                            <span>Tin học 12 – HK1</span>
-                        </a>
-                        <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="lichsu_hk1">
-                            <i class="fa-solid fa-landmark"></i>
-                            <span>Lịch sử 12 – HK1</span>
-                        </a>
-                        <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
+                        <div class="submenu-semester open" data-drawer-semester="hk1">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="true">
+                                <span>Học Kì 1</span>
+                                <i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="tinhoc_hk1">
+                                    <i class="fa-solid fa-code"></i>
+                                    <span>Tin học 12 – HK1</span>
+                                </a>
+                                <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="lichsu_hk1">
+                                    <i class="fa-solid fa-landmark"></i>
+                                    <span>Lịch sử 12 – HK1</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="submenu-semester" data-drawer-semester="hk2">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>Học Kì 2</span>
+                                <i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Môn học HK2 đang cập nhật...</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Ô Admin Panels: chỉ hiện khi máy chủ xác minh tài khoản là Admin -->
-            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
-                <div class="drawer-box-label">Admin Panels</div>
-                <a href="../giftcode/admin/index.html" class="drawer-link admin-link subject-link">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Giftcode</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
             </div>
 
         </nav>
@@ -1113,6 +1311,23 @@
                     <i class="fa-solid fa-chevron-right chevron"></i>
                 </a>
             </div>
+
+            <!-- Ô Admin Panels: nằm dưới Tiện ích & Thưởng (trên nút Đăng xuất), mặc định thu gọn -->
+            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
+                <button type="button" class="drawer-admin-toggle" id="admin-drawer-toggle" aria-expanded="false" aria-controls="admin-drawer-content">
+                    <span><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: #60a5fa;"></i>Admin Panels</span>
+                    <i class="fa-solid fa-chevron-down admin-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="drawer-admin-content" id="admin-drawer-content">
+                    <a href="../giftcode/admin/index.html" class="drawer-link admin-link subject-link">
+                        <span class="drawer-link-left">
+                            <i class="fa-solid fa-ticket"></i>
+                            <span>Giftcode</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right chevron"></i>
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div class="drawer-footer">
@@ -1127,11 +1342,22 @@
         <header class="hero">
             <span class="hero-kicker">Cổng ôn tập trắc nghiệm</span>
             <h1>Chọn Môn Ôn Tập</h1>
+            <div class="semester-tabs" role="tablist" aria-label="Chọn học kì">
+                <button type="button" class="semester-tab active" role="tab" aria-selected="true" data-semester-tab="hk1">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Học Kì 1</span>
+                </button>
+                <button type="button" class="semester-tab" role="tab" aria-selected="false" data-semester-tab="hk2">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                    <span>Học Kì 2</span>
+                </button>
+            </div>
         </header>
 
-        <section>
+        <!-- Tab Học Kì 1 -->
+        <section class="semester-panel active" id="semester-hk1" role="tabpanel">
             <div class="section-bar" style="margin-bottom: 14px;">
-                <span class="section-title">Danh sách môn hiện có</span>
+                <span class="section-title">Danh sách môn Học Kì 1</span>
                 <span class="section-count">2 môn</span>
             </div>
 
@@ -1186,6 +1412,23 @@
                         <i class="fa-solid fa-plus"></i>
                     </div>
                     <strong>Môn học tiếp theo</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Học Kì 2 -->
+        <section class="semester-panel" id="semester-hk2" role="tabpanel">
+            <div class="section-bar" style="margin-bottom: 14px;">
+                <span class="section-title">Danh sách môn Học Kì 2</span>
+                <span class="section-count">Đang cập nhật</span>
+            </div>
+
+            <div class="subject-grid">
+                <div class="placeholder-card" style="grid-column: 1 / -1; min-height: 190px;">
+                    <div class="placeholder-icon">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <strong>Nội dung Học Kì 2 đang được cập nhật</strong>
                 </div>
             </div>
         </section>
@@ -1263,6 +1506,11 @@
         </div>
     </div>
 
+    <div class="toast-banner" id="refund-toast" role="status" aria-live="polite">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span id="refund-toast-text">Đã hoàn lại 5 coins.</span>
+    </div>
+
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
@@ -1322,6 +1570,42 @@
             subjectToggle.addEventListener('click', () => {
                 const isOpen = subjectGroup.classList.toggle('open');
                 subjectToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            // Drawer semester accordions (HK1 / HK2)
+            document.querySelectorAll('.submenu-semester-toggle').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const wrap = btn.closest('.submenu-semester');
+                    if (!wrap) return;
+                    const isOpen = wrap.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', String(isOpen));
+                });
+            });
+
+            // Admin Panels accordion (collapsed by default)
+            const adminBox = document.getElementById('admin-drawer-box');
+            const adminToggle = document.getElementById('admin-drawer-toggle');
+            if (adminBox && adminToggle) {
+                adminToggle.addEventListener('click', () => {
+                    const isOpen = adminBox.classList.toggle('open');
+                    adminToggle.setAttribute('aria-expanded', String(isOpen));
+                });
+            }
+
+            // Home semester tabs (HK1 / HK2 / future terms)
+            const semesterTabs = document.querySelectorAll('[data-semester-tab]');
+            semesterTabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const term = tab.dataset.semesterTab;
+                    semesterTabs.forEach((t) => {
+                        const active = t === tab;
+                        t.classList.toggle('active', active);
+                        t.setAttribute('aria-selected', String(active));
+                    });
+                    document.querySelectorAll('.semester-panel').forEach((panel) => {
+                        panel.classList.toggle('active', panel.id === `semester-${term}`);
+                    });
+                });
             });
         })();
     </script>
@@ -1452,17 +1736,35 @@
             }
         }
 
+        const refundToast = document.getElementById("refund-toast");
+        const refundToastText = document.getElementById("refund-toast-text");
+        let toastTimer = null;
+
+        function showRefundToast(amount) {
+            if (!refundToast || !refundToastText) return;
+            refundToastText.textContent = `Đã hoàn lại ${amount} coins do bạn chưa bắt đầu làm bài.`;
+            refundToast.classList.add("show");
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                refundToast.classList.remove("show");
+            }, 4000);
+        }
+
         async function checkAdminAccess(user) {
             try {
                 const token = await user.getIdToken();
                 const headers = { "Authorization": `Bearer ${token}` };
                 const deviceId = getDeviceId();
                 if (deviceId) headers["X-Device-Id"] = deviceId;
-                const res = await fetch("/api/giftcode/me", { headers });
+                const res = await fetch("/api/giftcode/me?refundPending=1", { headers });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && data.ok) {
                     if (typeof data.coins === "number") {
                         updateCoinsUI(data.coins);
+                    }
+                    if (Number(data.refundedCoins) > 0) {
+                        try { sessionStorage.removeItem("beos_pending_exam_ticket"); } catch {}
+                        showRefundToast(data.refundedCoins);
                     }
                     if (data.isAdmin === true) {
                         adminDrawerBox.classList.remove("hidden");
@@ -1530,7 +1832,19 @@
                     }
 
                     updateCoinsUI(data.coins);
-                    window.location.href = link.getAttribute("href");
+                    const baseHref = link.getAttribute("href");
+                    if (data.ticketId) {
+                        try {
+                            sessionStorage.setItem("beos_pending_exam_ticket", JSON.stringify({
+                                ticketId: data.ticketId,
+                                subject
+                            }));
+                        } catch {}
+                        const sep = baseHref.includes("?") ? "&" : "?";
+                        window.location.href = `${baseHref}${sep}ticket=${encodeURIComponent(data.ticketId)}`;
+                    } else {
+                        window.location.href = baseHref;
+                    }
                 } catch (err) {
                     console.error("Enter exam error:", err);
                     openExamFeeModal("Lỗi kết nối máy chủ khi kiểm tra coins. Vui lòng thử lại.");

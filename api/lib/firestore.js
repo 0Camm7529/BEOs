@@ -697,9 +697,11 @@ export class FirestoreRestStore {
   }
 
   /**
-   * Atomically deducts a fixed coin fee (e.g. 5 coins) from users/{uid} inside a readWrite transaction.
+   * Atomically deducts a fixed coin fee (5 coins) and creates a pending exam ticket inside a readWrite transaction.
+   * - If the user already has a pending ticket for the SAME subject, reuses it without double-charging.
+   * - If the user has a pending ticket for a DIFFERENT subject, swaps it cleanly without double-charging.
    */
-  async spendCoinsForExamTransaction({ uid, cost = 5, nowMs = Date.now() }) {
+  async spendCoinsForExamTransaction({ uid, subject, cost = 5, nowMs = Date.now() }) {
     const maxAttempts = 3;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -714,7 +716,7 @@ export class FirestoreRestStore {
       const userName = this.docName('users', uid);
 
       try {
-        const batchRes = await this.request(':batchGet', {
+        const userBatchRes = await this.request(':batchGet', {
           method: 'POST',
           body: JSON.stringify({
             documents: [userName],
@@ -722,17 +724,98 @@ export class FirestoreRestStore {
           }),
         });
 
-        if (!batchRes.ok) {
+        if (!userBatchRes.ok) {
           throw new StoreError('Không thể đọc số dư coins.', 'FIRESTORE_ERROR', 502);
         }
 
-        const batchItems = await batchRes.json();
-        const userDoc = batchItems.find((item) => item.found && item.found.name === userName)?.found;
-        const currentCoins = userDoc
-          ? Number.isFinite(Number(fromFirestoreFields(userDoc.fields).coins))
-            ? Number(fromFirestoreFields(userDoc.fields).coins)
-            : 0
-          : 0;
+        const userItems = await userBatchRes.json();
+        const userDoc = userItems.find((item) => item.found && item.found.name === userName)?.found;
+        const userData = userDoc ? fromFirestoreFields(userDoc.fields) : {};
+        const currentCoins = Number.isFinite(Number(userData.coins)) ? Number(userData.coins) : 0;
+        const nowIso = new Date(nowMs).toISOString();
+
+        // Check if user already holds a pending ticket that can be reused/swapped
+        const existingTicketId =
+          typeof userData.pendingExamTicketId === 'string' && userData.pendingExamTicketId.trim()
+            ? userData.pendingExamTicketId.trim()
+            : null;
+
+        if (existingTicketId && userDoc) {
+          const oldTicketName = this.docName('exam_tickets', existingTicketId);
+          const ticketBatchRes = await this.request(':batchGet', {
+            method: 'POST',
+            body: JSON.stringify({
+              documents: [oldTicketName],
+              transaction,
+            }),
+          });
+          if (ticketBatchRes.ok) {
+            const ticketItems = await ticketBatchRes.json();
+            const oldTicketDoc = ticketItems.find(
+              (item) => item.found && item.found.name === oldTicketName
+            )?.found;
+            if (oldTicketDoc) {
+              const oldTicket = fromFirestoreFields(oldTicketDoc.fields);
+              if (oldTicket.uid === uid && oldTicket.status === 'pending') {
+                if (oldTicket.subject === subject) {
+                  await this.rollback(transaction);
+                  return {
+                    fee: Number(oldTicket.fee) || cost,
+                    coins: currentCoins,
+                    previousCoins: currentCoins,
+                    ticketId: existingTicketId,
+                    status: 'pending',
+                    reused: true,
+                    updatedAt: nowIso,
+                  };
+                }
+                // Swap subject on the existing pending ticket without charging again
+                const swapCommit = await this.request(':commit', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    transaction,
+                    writes: [
+                      {
+                        update: {
+                          name: oldTicketName,
+                          fields: toFirestoreFields({ subject, updatedAt: nowIso }),
+                        },
+                        updateMask: { fieldPaths: ['subject', 'updatedAt'] },
+                        currentDocument: { updateTime: oldTicketDoc.updateTime },
+                      },
+                      {
+                        update: {
+                          name: userName,
+                          fields: toFirestoreFields({
+                            pendingExamSubject: subject,
+                            updatedAt: nowIso,
+                          }),
+                        },
+                        updateMask: { fieldPaths: ['pendingExamSubject', 'updatedAt'] },
+                        currentDocument: { updateTime: userDoc.updateTime },
+                      },
+                    ],
+                  }),
+                });
+                if (swapCommit.ok) {
+                  return {
+                    fee: Number(oldTicket.fee) || cost,
+                    coins: currentCoins,
+                    previousCoins: currentCoins,
+                    ticketId: existingTicketId,
+                    status: 'pending',
+                    reused: true,
+                    updatedAt: nowIso,
+                  };
+                }
+                if (swapCommit.status === 409 || swapCommit.status === 412) {
+                  if (attempt < maxAttempts) continue;
+                }
+                throw new StoreError('Không thể cập nhật lượt vào làm bài.', 'FIRESTORE_ERROR', 502);
+              }
+            }
+          }
+        }
 
         if (!userDoc || currentCoins < cost) {
           await this.rollback(transaction);
@@ -744,7 +827,8 @@ export class FirestoreRestStore {
         }
 
         const newCoins = currentCoins - cost;
-        const nowIso = new Date(nowMs).toISOString();
+        const ticketId = crypto.randomUUID().replace(/-/g, '');
+        const ticketName = this.docName('exam_tickets', ticketId);
 
         const commitRes = await this.request(':commit', {
           method: 'POST',
@@ -754,10 +838,34 @@ export class FirestoreRestStore {
               {
                 update: {
                   name: userName,
-                  fields: toFirestoreFields({ coins: newCoins, updatedAt: nowIso }),
+                  fields: toFirestoreFields({
+                    coins: newCoins,
+                    pendingExamTicketId: ticketId,
+                    pendingExamSubject: subject,
+                    updatedAt: nowIso,
+                  }),
                 },
-                updateMask: { fieldPaths: ['coins', 'updatedAt'] },
+                updateMask: {
+                  fieldPaths: ['coins', 'pendingExamTicketId', 'pendingExamSubject', 'updatedAt'],
+                },
                 currentDocument: { updateTime: userDoc.updateTime },
+              },
+              {
+                update: {
+                  name: ticketName,
+                  fields: toFirestoreFields({
+                    ticketId,
+                    uid,
+                    subject,
+                    fee: cost,
+                    status: 'pending',
+                    createdAt: nowIso,
+                    updatedAt: nowIso,
+                    startedAt: null,
+                    refundedAt: null,
+                  }),
+                },
+                currentDocument: { exists: false },
               },
             ],
           }),
@@ -768,6 +876,9 @@ export class FirestoreRestStore {
             fee: cost,
             coins: newCoins,
             previousCoins: currentCoins,
+            ticketId,
+            status: 'pending',
+            reused: false,
             updatedAt: nowIso,
           };
         }
@@ -786,6 +897,352 @@ export class FirestoreRestStore {
     }
 
     throw new StoreError('Không thể hoàn tất giao dịch trừ coins.', 'CONCURRENT_CONFLICT', 409);
+  }
+
+  /**
+   * Locks a pending exam ticket as 'started' (non-refundable) right when user clicks "Bắt đầu làm bài".
+   * If user bypassed Home (no pending ticket), deducts 5 coins immediately and creates a 'started' ticket.
+   */
+  async startExamTransaction({ uid, subject, ticketId = null, cost = 5, nowMs = Date.now() }) {
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Không thể bắt đầu phiên làm bài.', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+      const userName = this.docName('users', uid);
+
+      try {
+        const userBatchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({ documents: [userName], transaction }),
+        });
+        if (!userBatchRes.ok) {
+          throw new StoreError('Không thể đọc thông tin tài khoản.', 'FIRESTORE_ERROR', 502);
+        }
+        const userItems = await userBatchRes.json();
+        const userDoc = userItems.find((item) => item.found && item.found.name === userName)?.found;
+        const userData = userDoc ? fromFirestoreFields(userDoc.fields) : {};
+        const currentCoins = Number.isFinite(Number(userData.coins)) ? Number(userData.coins) : 0;
+        const nowIso = new Date(nowMs).toISOString();
+
+        const resolvedTicketId =
+          (typeof ticketId === 'string' && ticketId.trim()) ||
+          (typeof userData.pendingExamTicketId === 'string' && userData.pendingExamTicketId.trim()) ||
+          null;
+
+        if (resolvedTicketId && userDoc) {
+          const ticketName = this.docName('exam_tickets', resolvedTicketId);
+          const ticketBatchRes = await this.request(':batchGet', {
+            method: 'POST',
+            body: JSON.stringify({ documents: [ticketName], transaction }),
+          });
+          if (ticketBatchRes.ok) {
+            const ticketItems = await ticketBatchRes.json();
+            const ticketDoc = ticketItems.find(
+              (item) => item.found && item.found.name === ticketName
+            )?.found;
+            if (ticketDoc) {
+              const ticket = fromFirestoreFields(ticketDoc.fields);
+              if (ticket.uid !== uid) {
+                await this.rollback(transaction);
+                throw new StoreError('Vé làm bài không hợp lệ.', 'FORBIDDEN', 403);
+              }
+              if (ticket.status === 'pending') {
+                const commitRes = await this.request(':commit', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    transaction,
+                    writes: [
+                      {
+                        update: {
+                          name: ticketName,
+                          fields: toFirestoreFields({
+                            subject,
+                            status: 'started',
+                            startedAt: nowIso,
+                            updatedAt: nowIso,
+                          }),
+                        },
+                        updateMask: { fieldPaths: ['subject', 'status', 'startedAt', 'updatedAt'] },
+                        currentDocument: { updateTime: ticketDoc.updateTime },
+                      },
+                      {
+                        update: {
+                          name: userName,
+                          fields: toFirestoreFields({
+                            pendingExamTicketId: null,
+                            pendingExamSubject: null,
+                            updatedAt: nowIso,
+                          }),
+                        },
+                        updateMask: {
+                          fieldPaths: ['pendingExamTicketId', 'pendingExamSubject', 'updatedAt'],
+                        },
+                        currentDocument: { updateTime: userDoc.updateTime },
+                      },
+                    ],
+                  }),
+                });
+                if (commitRes.ok) {
+                  return {
+                    ticketId: resolvedTicketId,
+                    subject,
+                    coins: currentCoins,
+                    fee: 0,
+                    status: 'started',
+                    startedAt: nowIso,
+                  };
+                }
+                if (commitRes.status === 409 || commitRes.status === 412) {
+                  if (attempt < maxAttempts) continue;
+                  throw new StoreError('Giao dịch đang bận, vui lòng thử lại.', 'CONCURRENT_CONFLICT', 409);
+                }
+                throw new StoreError('Không thể xác nhận bắt đầu làm bài.', 'FIRESTORE_ERROR', 502);
+              }
+            }
+          }
+        }
+
+        // No pending ticket found (e.g. direct URL visit) -> charge 5 coins now and start immediately
+        if (!userDoc || currentCoins < cost) {
+          await this.rollback(transaction);
+          throw new StoreError(
+            `Bạn cần ít nhất ${cost} coins để vào làm bài (hiện có ${currentCoins} coins).`,
+            'INSUFFICIENT_COINS',
+            400
+          );
+        }
+
+        const newCoins = currentCoins - cost;
+        const newTicketId = crypto.randomUUID().replace(/-/g, '');
+        const newTicketName = this.docName('exam_tickets', newTicketId);
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({
+            transaction,
+            writes: [
+              {
+                update: {
+                  name: userName,
+                  fields: toFirestoreFields({
+                    coins: newCoins,
+                    pendingExamTicketId: null,
+                    pendingExamSubject: null,
+                    updatedAt: nowIso,
+                  }),
+                },
+                updateMask: {
+                  fieldPaths: ['coins', 'pendingExamTicketId', 'pendingExamSubject', 'updatedAt'],
+                },
+                currentDocument: { updateTime: userDoc.updateTime },
+              },
+              {
+                update: {
+                  name: newTicketName,
+                  fields: toFirestoreFields({
+                    ticketId: newTicketId,
+                    uid,
+                    subject,
+                    fee: cost,
+                    status: 'started',
+                    createdAt: nowIso,
+                    updatedAt: nowIso,
+                    startedAt: nowIso,
+                    refundedAt: null,
+                  }),
+                },
+                currentDocument: { exists: false },
+              },
+            ],
+          }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            ticketId: newTicketId,
+            subject,
+            coins: newCoins,
+            fee: cost,
+            status: 'started',
+            startedAt: nowIso,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          if (attempt < maxAttempts) continue;
+          throw new StoreError('Giao dịch đang bận, vui lòng thử lại.', 'CONCURRENT_CONFLICT', 409);
+        }
+
+        throw new StoreError('Không thể bắt đầu làm bài.', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Lỗi hệ thống khi bắt đầu làm bài.', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Không thể bắt đầu làm bài.', 'CONCURRENT_CONFLICT', 409);
+  }
+
+  /**
+   * Atomically refunds a 'pending' exam ticket back to users/{uid}.coins.
+   * Rejects already started or refunded tickets so coins can never be double-refunded or abused.
+   */
+  async refundExamTransaction({ uid, ticketId = null, nowMs = Date.now(), silentIfNone = false }) {
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Không thể bắt đầu hoàn coins.', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+      const userName = this.docName('users', uid);
+
+      try {
+        const userBatchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({ documents: [userName], transaction }),
+        });
+        if (!userBatchRes.ok) {
+          throw new StoreError('Không thể đọc số dư coins.', 'FIRESTORE_ERROR', 502);
+        }
+        const userItems = await userBatchRes.json();
+        const userDoc = userItems.find((item) => item.found && item.found.name === userName)?.found;
+        if (!userDoc) {
+          await this.rollback(transaction);
+          if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: 0 };
+          throw new StoreError('Không tìm thấy lượt cần hoàn coins.', 'TICKET_NOT_FOUND', 404);
+        }
+
+        const userData = fromFirestoreFields(userDoc.fields);
+        const currentCoins = Number.isFinite(Number(userData.coins)) ? Number(userData.coins) : 0;
+        const resolvedTicketId =
+          (typeof ticketId === 'string' && ticketId.trim()) ||
+          (typeof userData.pendingExamTicketId === 'string' && userData.pendingExamTicketId.trim()) ||
+          null;
+
+        if (!resolvedTicketId) {
+          await this.rollback(transaction);
+          if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+          throw new StoreError('Không có lượt vào làm bài nào đang chờ hoàn.', 'NO_PENDING_TICKET', 404);
+        }
+
+        const ticketName = this.docName('exam_tickets', resolvedTicketId);
+        const ticketBatchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({ documents: [ticketName], transaction }),
+        });
+        if (!ticketBatchRes.ok) {
+          throw new StoreError('Không thể đọc thông tin lượt làm bài.', 'FIRESTORE_ERROR', 502);
+        }
+        const ticketItems = await ticketBatchRes.json();
+        const ticketDoc = ticketItems.find(
+          (item) => item.found && item.found.name === ticketName
+        )?.found;
+        if (!ticketDoc) {
+          await this.rollback(transaction);
+          if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+          throw new StoreError('Không tìm thấy vé làm bài.', 'TICKET_NOT_FOUND', 404);
+        }
+
+        const ticket = fromFirestoreFields(ticketDoc.fields);
+        if (ticket.uid !== uid) {
+          await this.rollback(transaction);
+          throw new StoreError('Bạn không có quyền hoàn lượt này.', 'FORBIDDEN', 403);
+        }
+
+        if (ticket.status === 'started') {
+          await this.rollback(transaction);
+          if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+          throw new StoreError('Bạn đã bắt đầu làm bài nên không thể hoàn coins.', 'EXAM_ALREADY_STARTED', 400);
+        }
+
+        if (ticket.status !== 'pending') {
+          await this.rollback(transaction);
+          if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+          throw new StoreError('Lượt này đã được hoàn coins trước đó.', 'TICKET_ALREADY_REFUNDED', 400);
+        }
+
+        const refundAmount = Math.max(0, Math.floor(Number(ticket.fee) || 0));
+        const newCoins = currentCoins + refundAmount;
+        const nowIso = new Date(nowMs).toISOString();
+
+        const userUpdateFields = {
+          coins: newCoins,
+          updatedAt: nowIso,
+        };
+        const userMask = ['coins', 'updatedAt'];
+        if (userData.pendingExamTicketId === resolvedTicketId) {
+          userUpdateFields.pendingExamTicketId = null;
+          userUpdateFields.pendingExamSubject = null;
+          userMask.push('pendingExamTicketId', 'pendingExamSubject');
+        }
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({
+            transaction,
+            writes: [
+              {
+                update: {
+                  name: ticketName,
+                  fields: toFirestoreFields({
+                    status: 'refunded',
+                    refundedAt: nowIso,
+                    updatedAt: nowIso,
+                  }),
+                },
+                updateMask: { fieldPaths: ['status', 'refundedAt', 'updatedAt'] },
+                currentDocument: { updateTime: ticketDoc.updateTime },
+              },
+              {
+                update: {
+                  name: userName,
+                  fields: toFirestoreFields(userUpdateFields),
+                },
+                updateMask: { fieldPaths: userMask },
+                currentDocument: { updateTime: userDoc.updateTime },
+              },
+            ],
+          }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            refunded: true,
+            refundedCoins: refundAmount,
+            coins: newCoins,
+            previousCoins: currentCoins,
+            ticketId: resolvedTicketId,
+            refundedAt: nowIso,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          if (attempt < maxAttempts) continue;
+          throw new StoreError('Giao dịch đang bận, vui lòng thử lại.', 'CONCURRENT_CONFLICT', 409);
+        }
+
+        throw new StoreError('Không thể hoàn tất hoàn coins.', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Lỗi hệ thống khi hoàn coins.', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Không thể hoàn tất hoàn coins.', 'CONCURRENT_CONFLICT', 409);
   }
 
   async rollback(transaction) {

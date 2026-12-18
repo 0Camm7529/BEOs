@@ -13,11 +13,14 @@
             --bg-black: #05080f;
             --bg-navy: #091224;
             --bg-blue-mid: #0e1e3a;
+            --bg-surface: #0b1426;
+            --bg-surface-hover: #101e38;
+            --bg-inner: #060c18;
             --card-surface: rgba(11, 20, 38, 0.84);
             --card-inner: rgba(5, 10, 20, 0.62);
             --card-hover: rgba(18, 34, 64, 0.92);
             --border: rgba(59, 130, 246, 0.16);
-            --border-hover: rgba(96, 165, 250, 0.42);
+            --border-hover: rgba(96, 165, 250, 0.45);
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --accent: #60a5fa;
@@ -61,6 +64,14 @@
             position: relative;
         }
 
+        body.menu-open {
+            overflow: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
         /* Subtle background grid */
         body::before {
             content: '';
@@ -76,69 +87,711 @@
             z-index: 0;
         }
 
-        /* Top Navigation Bar */
+        /* Synchronized Topbar */
         .topbar {
             position: sticky;
             top: 0;
             z-index: 50;
             width: 100%;
-            background: rgba(5, 9, 18, 0.72);
+            background-color: rgba(6, 11, 22, 0.92);
             border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
         .topbar-inner {
-            max-width: 780px;
+            max-width: 820px;
             margin: 0 auto;
-            padding: 12px 16px;
+            padding: 13px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
         }
 
-        .home-btn {
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.78rem;
+        }
+
+        .topbar-actions {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 13px;
-            border-radius: 10px;
-            background: rgba(15, 28, 54, 0.72);
-            border: 1px solid var(--border);
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 0.82rem;
-            font-weight: 600;
-            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
         }
 
-        .home-btn:hover {
-            background: rgba(29, 78, 216, 0.22);
-            border-color: var(--border-hover);
-            color: #ffffff;
-        }
-
-        .home-btn:active {
-            transform: scale(0.97);
-        }
-
-        .brand-tag {
+        .coins-pill {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            font-size: 0.8rem;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background-color: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fde68a;
+            font-size: 0.82rem;
             font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .coins-pill:hover {
+            background-color: rgba(245, 158, 11, 0.2);
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .coins-pill i {
+            color: #fbbf24;
+            font-size: 0.82rem;
+        }
+
+        .vip-btn-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fef3c7;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 800;
             letter-spacing: 0.3px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: filter 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+        }
+
+        .vip-btn-top:hover {
+            filter: brightness(1.12);
+            border-color: rgba(251, 191, 36, 0.65);
+        }
+
+        .vip-btn-top:active {
+            transform: scale(0.96);
+        }
+
+        .vip-btn-top i {
+            color: #fbbf24;
+            font-size: 0.78rem;
+        }
+
+        .menu-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .menu-toggle-btn:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+            color: #93c5fd;
+        }
+
+        .menu-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Slide-over Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            z-index: 100;
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(320px, 86vw);
+            height: 100dvh;
+            background-color: var(--bg-surface);
+            border-left: 1px solid var(--border);
+            box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 110;
+            overflow: hidden;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 18px 18px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: rgba(6, 12, 24, 0.55);
+        }
+
+        .drawer-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .user-meta {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .user-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #fff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-coins {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #fde68a;
+        }
+
+        .user-coins i {
+            color: #fbbf24;
+            font-size: 0.72rem;
+        }
+
+        .drawer-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .drawer-close:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+            color: #fff;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .drawer-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px;
+            border-radius: 14px;
+            background-color: rgba(6, 12, 24, 0.52);
+            border: 1px solid var(--border);
+        }
+
+        .drawer-box-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 6px 4px;
+        }
+
+        .drawer-link {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+
+        .drawer-link:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border);
+        }
+
+        .drawer-link.active {
+            background-color: rgba(37, 99, 235, 0.18);
+            border-color: rgba(96, 165, 250, 0.28);
+            color: #dbeafe;
+        }
+
+        .drawer-link-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .drawer-link-left i {
+            width: 18px;
+            text-align: center;
+            color: #93c5fd;
+            font-size: 0.9rem;
+        }
+
+        .chevron {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            transition: transform 0.2s ease;
+        }
+
+        .drawer-group.open .chevron {
+            transform: rotate(180deg);
+            color: #93c5fd;
+        }
+
+        .drawer-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin: 4px 0 2px 18px;
+            padding-left: 12px;
+            border-left: 1px solid rgba(96, 165, 250, 0.22);
+        }
+
+        .drawer-group.open .drawer-submenu {
+            display: flex;
+        }
+
+        .submenu-semester {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .submenu-semester + .submenu-semester {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed rgba(96, 165, 250, 0.18);
+        }
+
+        .submenu-semester-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            cursor: pointer;
+        }
+
+        .submenu-semester-toggle:hover {
+            color: #93c5fd;
+            background-color: rgba(59, 130, 246, 0.08);
+        }
+
+        .submenu-semester-items {
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .submenu-semester.open .submenu-semester-items {
+            display: flex;
+        }
+
+        .submenu-semester.open .semester-chevron {
+            transform: rotate(180deg);
+            color: #93c5fd;
+        }
+
+        .semester-chevron {
+            font-size: 0.65rem;
+            transition: transform 0.2s ease;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .submenu-item:hover {
+            background-color: var(--bg-surface-hover);
+            color: #fff;
+        }
+
+        .submenu-item.active {
+            background-color: rgba(37, 99, 235, 0.16);
+            color: #dbeafe;
+        }
+
+        .submenu-item i {
+            color: #60a5fa;
+            font-size: 0.8rem;
+            width: 16px;
+            text-align: center;
+        }
+
+        .submenu-placeholder {
+            padding: 8px 11px;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+
+        .drawer-pinned-box {
+            flex-shrink: 0;
+            padding: 10px 12px 12px;
+            background-color: var(--bg-surface);
+        }
+
+        .drawer-link.vip-link {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08));
+            border-color: rgba(251, 191, 36, 0.28);
+            color: #fef3c7;
+        }
+
+        .drawer-link.vip-link .drawer-link-left i,
+        .drawer-link.coins-link .drawer-link-left i {
+            color: #fbbf24;
+        }
+
+        .drawer-link.code-link .drawer-link-left i {
+            color: #34d399;
+        }
+
+        .badge-vip {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        .drawer-box.admin-box {
+            margin-top: 8px;
+            border-color: rgba(96, 165, 250, 0.28);
+            background-color: rgba(15, 28, 54, 0.65);
+        }
+
+        .drawer-admin-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 6px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+        }
+
+        .drawer-admin-toggle:hover {
+            color: #bfdbfe;
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        .drawer-admin-content {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .drawer-box.admin-box.open .drawer-admin-content {
+            display: flex;
+        }
+
+        .drawer-box.admin-box.open .admin-chevron {
+            transform: rotate(180deg);
+            color: #60a5fa;
+        }
+
+        .admin-chevron {
+            font-size: 0.68rem;
+            transition: transform 0.2s ease;
+        }
+
+        .drawer-link.admin-link .drawer-link-left i {
+            color: #60a5fa;
+        }
+
+        .drawer-footer {
+            padding: 14px 12px 18px;
+            border-top: 1px solid var(--border);
+            background-color: rgba(6, 12, 24, 0.45);
+        }
+
+        .drawer-logout {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            background-color: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.32);
+            color: #fecaca;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease;
+        }
+
+        .drawer-logout:hover {
+            background-color: rgba(239, 68, 68, 0.24);
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .vip-modal {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--bg-surface);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 20px;
+            padding: 22px 20px 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .vip-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .vip-modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vip-modal-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fbbf24;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .vip-modal-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .vip-modal-sub {
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
-        .brand-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #3b82f6;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.85);
+        .vip-feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .vip-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background-color: var(--bg-inner);
+            border: 1px solid rgba(59, 130, 246, 0.14);
+        }
+
+        .vip-feature-item i {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: rgba(251, 191, 36, 0.14);
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .vip-feature-text strong {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .vip-feature-text span {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .vip-modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .vip-action-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background-color: var(--bg-inner);
+            color: var(--text-main);
+        }
+
+        .vip-action-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #05080f;
         }
 
         /* Main Layout */
@@ -163,20 +816,6 @@
             flex-direction: column;
             align-items: center;
             gap: 10px;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 14px;
-            border-radius: 99px;
-            background: rgba(29, 78, 216, 0.16);
-            border: 1px solid rgba(96, 165, 250, 0.28);
-            color: #bfdbfe;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.25px;
         }
 
         .hero h1 {
@@ -257,31 +896,6 @@
             line-height: 1.3;
         }
 
-        .status-pill {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .status-pill.in-progress {
-            display: inline-flex;
-            background: var(--warning-bg);
-            border: 1px solid var(--warning-border);
-            color: var(--warning);
-        }
-
-        .status-pill.done {
-            display: inline-flex;
-            background: var(--success-bg);
-            border: 1px solid var(--success-border);
-            color: var(--success);
-        }
-
         /* Info Grid (2 columns: Phần I & Phần II) */
         .info-grid {
             display: grid;
@@ -337,51 +951,6 @@
             line-height: 1.35;
         }
 
-        /* Saved Progress Box */
-        .saved-box {
-            display: none;
-            flex-direction: column;
-            gap: 9px;
-            padding: 13px 15px;
-            border-radius: 14px;
-            background: rgba(29, 78, 216, 0.12);
-            border: 1px solid rgba(96, 165, 250, 0.24);
-        }
-
-        .saved-box.show {
-            display: flex;
-        }
-
-        .saved-row {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            color: #dbeafe;
-            font-size: 0.82rem;
-            line-height: 1.45;
-        }
-
-        .saved-row i {
-            color: var(--accent);
-            flex-shrink: 0;
-        }
-
-        .mini-progress-track {
-            width: 100%;
-            height: 6px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.08);
-            overflow: hidden;
-        }
-
-        .mini-progress-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 99px;
-            background: linear-gradient(90deg, #2563eb, #60a5fa);
-            transition: width 0.35s ease;
-        }
-
         /* Actions */
         .actions {
             display: flex;
@@ -417,25 +986,21 @@
             box-shadow: 0 10px 28px rgba(37, 99, 235, 0.44);
         }
 
+        .btn-primary.is-loading,
+        .btn-secondary.is-loading {
+            opacity: 0.72;
+            pointer-events: none;
+        }
+
         .btn-secondary {
-            display: none;
             border: 1px solid var(--border);
             background: rgba(5, 10, 20, 0.65);
             color: var(--text-main);
         }
 
-        .btn-secondary.show {
-            display: inline-flex;
-        }
-
         .btn-secondary:hover {
             border-color: var(--border-hover);
             background: var(--card-hover);
-        }
-
-        .btn-secondary:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
         }
 
         .btn-primary:active, .btn-secondary:active {
@@ -521,7 +1086,6 @@
             gap: 14px;
         }
 
-        /* History Card Item (matching reference layout) */
         .history-item {
             background: var(--card-inner);
             border: 1px solid rgba(59, 130, 246, 0.16);
@@ -629,7 +1193,9 @@
         }
 
         @media (min-width: 640px) {
-            .topbar-inner { padding: 13px 20px; }
+            .topbar-inner { max-width: 960px; padding: 16px 24px; }
+            .brand { font-size: 1.02rem; gap: 10px; }
+            .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
             .container { padding: 40px 20px 36px; gap: 22px; }
             .menu-card { padding: 26px; gap: 20px; }
             .history-card { padding: 26px; gap: 0; }
@@ -646,22 +1212,118 @@
 
     <header class="topbar">
         <div class="topbar-inner">
-            <a href="../index.html" class="home-btn" title="Quay về trang chủ">
-                <i class="fa-solid fa-house"></i>
-                <span>Trang chủ</span>
-            </a>
-            <div class="brand-tag">
-                <span class="brand-dot"></span>
+            <a href="../index.html" class="brand refund-nav-link">
+                <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
+            </a>
+            <div class="topbar-actions">
+                <a href="../../coins/index.html" class="coins-pill refund-nav-link" title="Coins của bạn">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="topbar-coins">0</span>
+                </a>
+                <button type="button" class="vip-btn-top" id="vip-open-top" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>VIP</span>
+                </button>
+                <button type="button" class="menu-toggle-btn" id="menu-open-btn" aria-label="Mở menu" aria-controls="side-drawer" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
         </div>
     </header>
 
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="drawer" id="side-drawer" aria-label="Menu điều hướng" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="drawer-user">
+                <div class="user-avatar" id="drawer-avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="user-meta">
+                    <span class="user-name" id="nav-username">Đang tải...</span>
+                    <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
+                </div>
+            </div>
+            <button type="button" class="drawer-close" id="menu-close-btn" aria-label="Đóng menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav class="drawer-body">
+            <div class="drawer-box">
+                <div class="drawer-box-label">Học tập</div>
+                <a href="../index.html" class="drawer-link refund-nav-link">
+                    <span class="drawer-link-left"><i class="fa-solid fa-house"></i><span>Trang chủ</span></span>
+                </a>
+                <div class="drawer-group open" id="subject-group">
+                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+                        <span class="drawer-link-left"><i class="fa-solid fa-book-open"></i><span>Môn học</span></span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="drawer-submenu">
+                        <div class="submenu-semester open">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="true">
+                                <span>Học Kì 1</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <a href="../tinhoc/cuoi_ky_1.html" class="submenu-item subject-link active" data-subject="tinhoc_hk1">
+                                    <i class="fa-solid fa-code"></i><span>Tin học 12 – HK1</span>
+                                </a>
+                                <a href="../lichsu/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="lichsu_hk1">
+                                    <i class="fa-solid fa-landmark"></i><span>Lịch sử 12 – HK1</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>Học Kì 2</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Môn học HK2 đang cập nhật...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="drawer-pinned-box">
+            <div class="drawer-box">
+                <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
+                <button type="button" class="drawer-link vip-link" id="vip-open-drawer">
+                    <span class="drawer-link-left"><i class="fa-solid fa-crown"></i><span>Tính năng VIP</span></span>
+                    <span class="badge-vip">VIP</span>
+                </button>
+                <a href="../../coins/index.html" class="drawer-link coins-link refund-nav-link">
+                    <span class="drawer-link-left"><i class="fa-solid fa-coins"></i><span>Kiếm coins</span></span>
+                    <i class="fa-solid fa-chevron-right chevron"></i>
+                </a>
+                <a href="../../giftcode/index.html" class="drawer-link code-link refund-nav-link">
+                    <span class="drawer-link-left"><i class="fa-solid fa-ticket"></i><span>Nhập mã</span></span>
+                    <i class="fa-solid fa-chevron-right chevron"></i>
+                </a>
+            </div>
+            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
+                <button type="button" class="drawer-admin-toggle" id="admin-drawer-toggle" aria-expanded="false" aria-controls="admin-drawer-content">
+                    <span><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: #60a5fa;"></i>Admin Panels</span>
+                    <i class="fa-solid fa-chevron-down admin-chevron"></i>
+                </button>
+                <div class="drawer-admin-content" id="admin-drawer-content">
+                    <a href="../../giftcode/admin/index.html" class="drawer-link admin-link refund-nav-link">
+                        <span class="drawer-link-left"><i class="fa-solid fa-ticket"></i><span>Giftcode</span></span>
+                        <i class="fa-solid fa-chevron-right chevron"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            <button type="button" class="drawer-logout" id="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span>
+            </button>
+        </div>
+    </aside>
+
     <main class="container">
         <header class="hero">
-            <span class="badge">
-                <i class="fa-solid fa-graduation-cap"></i> THPT Phạm Hùng • HK1 (2026–2027)
-            </span>
             <h1>Ôn tập Tin học 12</h1>
         </header>
 
@@ -700,6 +1362,9 @@
                 <a href="testck1.html" class="btn-primary" id="start-btn">
                     <i class="fa-solid fa-play"></i> Bắt đầu làm bài
                 </a>
+                <a href="../index.html" class="btn-secondary refund-nav-link" id="back-home-btn">
+                    <i class="fa-solid fa-house"></i> Quay lại Trang chủ
+                </a>
             </div>
         </section>
 
@@ -726,17 +1391,119 @@
         </section>
     </main>
 
+    <div class="modal-backdrop" id="vip-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="vip-modal">
+            <div class="vip-modal-head">
+                <div class="vip-modal-title-wrap">
+                    <div class="vip-modal-icon"><i class="fa-solid fa-crown"></i></div>
+                    <div>
+                        <div class="vip-modal-title">Đặc quyền VIP</div>
+                        <div class="vip-modal-sub">Trải nghiệm ôn tập tốt hơn</div>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close" id="vip-close-btn" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="vip-feature-list">
+                <div class="vip-feature-item"><i class="fa-solid fa-infinity"></i><div class="vip-feature-text"><strong>Làm bài vô hạn</strong><span>Không giới hạn số lượt làm bài ôn tập mỗi ngày.</span></div></div>
+                <div class="vip-feature-item"><i class="fa-solid fa-ban"></i><div class="vip-feature-text"><strong>Không quảng cáo</strong><span>Loại bỏ hoàn toàn quảng cáo khi sử dụng.</span></div></div>
+            </div>
+            <div class="vip-modal-actions">
+                <a href="../../giftcode/index.html" class="vip-action-btn refund-nav-link"><i class="fa-solid fa-ticket"></i> Nhập mã VIP</a>
+                <a href="../index.html" class="vip-action-btn primary refund-nav-link"><i class="fa-solid fa-house"></i> Trang chủ</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="exam-fee-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="vip-modal" style="border-color: rgba(248, 113, 113, 0.38);">
+            <div class="vip-modal-head">
+                <div class="vip-modal-title-wrap">
+                    <div class="vip-modal-icon" style="background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.38); color: #f87171;"><i class="fa-solid fa-coins"></i></div>
+                    <div>
+                        <div class="vip-modal-title">Không thể bắt đầu làm bài</div>
+                        <div class="vip-modal-sub" id="exam-fee-message">Bạn cần ít nhất 5 coins để vào làm bài.</div>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close" id="exam-fee-close-btn" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="vip-modal-actions">
+                <button type="button" class="vip-action-btn" id="exam-fee-dismiss-btn">Đóng</button>
+                <a href="../../giftcode/index.html" class="vip-action-btn primary refund-nav-link"><i class="fa-solid fa-ticket"></i> Nhập Giftcode</a>
+            </div>
+        </div>
+    </div>
+
     <footer class="footer">
-        BEOs Studio • Đề cương ôn tập HKI Tin học 12 – Trường THPT Phạm Hùng
+        BEOs Studio • Hệ thống ôn tập
     </footer>
+
+    <script>
+        (function setupMenu() {
+            const openBtn = document.getElementById('menu-open-btn');
+            const closeBtn = document.getElementById('menu-close-btn');
+            const drawer = document.getElementById('side-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            const subjectGroup = document.getElementById('subject-group');
+            const subjectToggle = document.getElementById('subject-toggle-btn');
+
+            function setMenuOpen(isOpen) {
+                drawer.classList.toggle('open', isOpen);
+                backdrop.classList.toggle('open', isOpen);
+                document.body.classList.toggle('menu-open', isOpen);
+                openBtn.setAttribute('aria-expanded', String(isOpen));
+                drawer.setAttribute('aria-hidden', String(!isOpen));
+            }
+            openBtn.addEventListener('click', () => setMenuOpen(true));
+            closeBtn.addEventListener('click', () => setMenuOpen(false));
+            backdrop.addEventListener('click', () => setMenuOpen(false));
+            subjectToggle.addEventListener('click', () => {
+                const isOpen = subjectGroup.classList.toggle('open');
+                subjectToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+            document.querySelectorAll('.submenu-semester-toggle').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const wrap = btn.closest('.submenu-semester');
+                    if (!wrap) return;
+                    const isOpen = wrap.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', String(isOpen));
+                });
+            });
+            const adminBox = document.getElementById('admin-drawer-box');
+            const adminToggle = document.getElementById('admin-drawer-toggle');
+            if (adminBox && adminToggle) {
+                adminToggle.addEventListener('click', () => {
+                    const isOpen = adminBox.classList.toggle('open');
+                    adminToggle.setAttribute('aria-expanded', String(isOpen));
+                });
+            }
+            const vipBackdrop = document.getElementById('vip-modal-backdrop');
+            const setVip = (isOpen) => {
+                vipBackdrop.classList.toggle('open', isOpen);
+                vipBackdrop.setAttribute('aria-hidden', String(!isOpen));
+                if (isOpen) setMenuOpen(false);
+            };
+            document.getElementById('vip-open-top').addEventListener('click', () => setVip(true));
+            document.getElementById('vip-open-drawer').addEventListener('click', () => setVip(true));
+            document.getElementById('vip-close-btn').addEventListener('click', () => setVip(false));
+            vipBackdrop.addEventListener('click', (e) => { if (e.target === vipBackdrop) setVip(false); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (vipBackdrop.classList.contains('open')) setVip(false);
+                    else if (drawer.classList.contains('open')) setMenuOpen(false);
+                }
+            });
+        })();
+    </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
             getFirestore,
             collection,
-            getDocs
+            getDocs,
+            doc,
+            getDoc
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -753,9 +1520,12 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        const SUBJECT_KEY = 'tinhoc_hk1';
         const EXAM_ID = 'tin12_hk1';
         const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
         const HISTORY_KEY = 'beos_tin12_hk1_history_v1';
+        const TICKET_STORAGE_KEY = 'beos_pending_exam_ticket';
+        const EMAIL_DOMAIN = '@beosstudio.app';
         const LOGIN_URL = '../../index.html';
 
         const startBtn = document.getElementById('start-btn');
@@ -763,11 +1533,151 @@
         const historyCount = document.getElementById('history-count');
         const historyCard = document.getElementById('history-card');
         const historyToggle = document.getElementById('history-toggle');
+        const topbarCoins = document.getElementById('topbar-coins');
+        const drawerCoins = document.getElementById('drawer-coins');
+        const navUsername = document.getElementById('nav-username');
+        const drawerAvatar = document.getElementById('drawer-avatar');
+        const adminDrawerBox = document.getElementById('admin-drawer-box');
+        const logoutBtn = document.getElementById('logout-btn');
+        const feeBackdrop = document.getElementById('exam-fee-modal-backdrop');
+        const feeMessage = document.getElementById('exam-fee-message');
+
+        let pendingTicketId = null;
+        let cachedIdToken = null;
+        let examStarted = false;
+        let refundDone = false;
+        let isActionRunning = false;
+
+        function readPendingTicket() {
+            const urlTicket = new URLSearchParams(window.location.search).get('ticket');
+            if (urlTicket && /^[a-zA-Z0-9_-]{8,64}$/.test(urlTicket.trim())) {
+                return urlTicket.trim();
+            }
+            try {
+                const raw = sessionStorage.getItem(TICKET_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed.ticketId === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(parsed.ticketId.trim())) {
+                    return parsed.ticketId.trim();
+                }
+            } catch {}
+            return null;
+        }
+
+        pendingTicketId = readPendingTicket();
+
+        function clearStoredTicket() {
+            try { sessionStorage.removeItem(TICKET_STORAGE_KEY); } catch {}
+        }
+
+        function getDeviceId() {
+            try {
+                const key = 'beos_device_id_v1';
+                let id = localStorage.getItem(key);
+                if (!id || !/^[a-zA-Z0-9_-]{16,64}$/.test(id)) {
+                    id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 18)}`;
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return '';
+            }
+        }
+
+        function setCoinsDisplay(val) {
+            const safe = Number.isFinite(Number(val)) ? Number(val) : 0;
+            const formatted = safe.toLocaleString('vi-VN');
+            if (topbarCoins) topbarCoins.textContent = formatted;
+            if (drawerCoins) drawerCoins.textContent = formatted;
+        }
+
+        function openFeeModal(msg) {
+            feeMessage.textContent = msg;
+            feeBackdrop.classList.add('open');
+            feeBackdrop.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeFeeModal() {
+            feeBackdrop.classList.remove('open');
+            feeBackdrop.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('exam-fee-close-btn').addEventListener('click', closeFeeModal);
+        document.getElementById('exam-fee-dismiss-btn').addEventListener('click', closeFeeModal);
+        feeBackdrop.addEventListener('click', (e) => { if (e.target === feeBackdrop) closeFeeModal(); });
 
         historyToggle.addEventListener('click', () => {
             const isOpen = historyCard.classList.toggle('open');
             historyToggle.setAttribute('aria-expanded', String(isOpen));
         });
+
+        async function refundPendingTicket() {
+            if (examStarted || refundDone || !pendingTicketId || !auth.currentUser) return;
+            refundDone = true;
+            try {
+                const token = cachedIdToken || await auth.currentUser.getIdToken();
+                cachedIdToken = token;
+                const res = await fetch('/api/giftcode/refund-exam', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ ticketId: pendingTicketId, silent: true })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok && typeof data.coins === 'number') {
+                    setCoinsDisplay(data.coins);
+                }
+            } catch {}
+            clearStoredTicket();
+        }
+
+        window.addEventListener('pagehide', () => {
+            if (examStarted || refundDone || !pendingTicketId || !cachedIdToken) return;
+            refundDone = true;
+            try {
+                fetch('/api/giftcode/refund-exam', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${cachedIdToken}`
+                    },
+                    body: JSON.stringify({ ticketId: pendingTicketId, silent: true })
+                });
+            } catch {}
+            clearStoredTicket();
+        });
+
+        async function syncAccountState(user) {
+            try {
+                const token = await user.getIdToken();
+                cachedIdToken = token;
+                const headers = { 'Authorization': `Bearer ${token}` };
+                const deviceId = getDeviceId();
+                if (deviceId) headers['X-Device-Id'] = deviceId;
+                const res = await fetch('/api/giftcode/me', { headers });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok) {
+                    if (typeof data.coins === 'number') setCoinsDisplay(data.coins);
+                    adminDrawerBox.classList.toggle('hidden', data.isAdmin !== true);
+                    return;
+                }
+            } catch (err) {
+                console.warn('Không đồng bộ được coins từ API:', err);
+            }
+
+            try {
+                const snap = await getDoc(doc(db, 'users', user.uid));
+                if (snap.exists() && snap.data().coins !== undefined) {
+                    setCoinsDisplay(snap.data().coins);
+                }
+            } catch {}
+            adminDrawerBox.classList.add('hidden');
+        }
 
         function formatDurationText(sec) {
             const safe = Math.max(0, Math.round(Number(sec) || 0));
@@ -914,18 +1824,131 @@
                 window.location.replace(LOGIN_URL);
                 return;
             }
+            const name = user.displayName
+                || (user.email ? user.email.replace(EMAIL_DOMAIN, '') : 'Người dùng');
+            navUsername.textContent = name;
+            if (user.photoURL) {
+                drawerAvatar.innerHTML = `<img src="${user.photoURL}" alt="Avatar" referrerpolicy="no-referrer">`;
+            } else {
+                drawerAvatar.textContent = name.trim().charAt(0).toUpperCase() || 'U';
+            }
+            syncAccountState(user);
             loadExamHistory(user.uid);
         });
 
-        startBtn.addEventListener('click', (e) => {
+        startBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
             if (!auth.currentUser) {
-                e.preventDefault();
                 window.location.replace(LOGIN_URL);
                 return;
             }
+            if (isActionRunning) return;
+            isActionRunning = true;
+            startBtn.classList.add('is-loading');
+
             try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch (err) {}
+                const token = await auth.currentUser.getIdToken();
+                cachedIdToken = token;
+                const res = await fetch('/api/giftcode/start-exam', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        subject: SUBJECT_KEY,
+                        ticketId: pendingTicketId
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    openFeeModal(data.error || 'Bạn cần ít nhất 5 coins để bắt đầu làm bài.');
+                    return;
+                }
+                examStarted = true;
+                if (typeof data.coins === 'number') setCoinsDisplay(data.coins);
+                clearStoredTicket();
+                try { localStorage.removeItem(STORAGE_KEY); } catch {}
+                window.location.href = startBtn.getAttribute('href');
+            } catch {
+                openFeeModal('Lỗi kết nối máy chủ khi bắt đầu làm bài. Vui lòng thử lại.');
+            } finally {
+                isActionRunning = false;
+                startBtn.classList.remove('is-loading');
+            }
+        });
+
+        document.querySelectorAll('.refund-nav-link').forEach((link) => {
+            link.addEventListener('click', async (e) => {
+                const href = link.getAttribute('href');
+                if (!href) return;
+                if (!examStarted && !refundDone && pendingTicketId && auth.currentUser) {
+                    e.preventDefault();
+                    if (isActionRunning) return;
+                    isActionRunning = true;
+                    link.classList.add('is-loading');
+                    await refundPendingTicket();
+                    isActionRunning = false;
+                    link.classList.remove('is-loading');
+                    window.location.href = href;
+                }
+            });
+        });
+
+        document.querySelectorAll('.subject-link[data-subject]').forEach((link) => {
+            link.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const targetSubject = link.dataset.subject;
+                if (targetSubject === SUBJECT_KEY) return;
+                if (!auth.currentUser) {
+                    window.location.replace(LOGIN_URL);
+                    return;
+                }
+                if (isActionRunning) return;
+                isActionRunning = true;
+                try {
+                    const token = await auth.currentUser.getIdToken();
+                    cachedIdToken = token;
+                    const res = await fetch('/api/giftcode/enter-exam', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ subject: targetSubject })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || !data.ok) {
+                        openFeeModal(data.error || 'Không thể chuyển môn làm bài.');
+                        return;
+                    }
+                    // Prevent pagehide from refunding the swapped pending ticket
+                    refundDone = true;
+                    if (typeof data.coins === 'number') setCoinsDisplay(data.coins);
+                    const href = link.getAttribute('href');
+                    if (data.ticketId) {
+                        try {
+                            sessionStorage.setItem(TICKET_STORAGE_KEY, JSON.stringify({
+                                ticketId: data.ticketId,
+                                subject: targetSubject
+                            }));
+                        } catch {}
+                        window.location.href = `${href}?ticket=${encodeURIComponent(data.ticketId)}`;
+                    } else {
+                        window.location.href = href;
+                    }
+                } catch {
+                    openFeeModal('Lỗi kết nối máy chủ khi chuyển môn ôn tập.');
+                } finally {
+                    isActionRunning = false;
+                }
+            });
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await refundPendingTicket();
+            try { await signOut(auth); } catch {}
+            window.location.replace(LOGIN_URL);
         });
     </script>
 </body>

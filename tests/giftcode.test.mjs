@@ -74,6 +74,7 @@ class AtomicInMemoryStore {
     this.giftcodes = new Map();
     this.redemptions = new Map();
     this.starterGuards = new Map();
+    this.examTickets = new Map();
     this.txChain = Promise.resolve();
   }
 
@@ -267,11 +268,39 @@ class AtomicInMemoryStore {
     });
   }
 
-  async spendCoinsForExamTransaction({ uid, cost = 5, nowMs = Date.now() }) {
+  async spendCoinsForExamTransaction({ uid, subject, cost = 5, nowMs = Date.now() }) {
     await Promise.resolve();
     return this.runExclusive(async () => {
       const existingUser = this.users.get(uid);
       const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
+      const nowIso = new Date(nowMs).toISOString();
+
+      const existingTicketId =
+        existingUser && typeof existingUser.pendingExamTicketId === 'string' && existingUser.pendingExamTicketId.trim()
+          ? existingUser.pendingExamTicketId.trim()
+          : null;
+
+      if (existingTicketId && existingUser) {
+        const oldTicket = this.examTickets.get(existingTicketId);
+        if (oldTicket && oldTicket.uid === uid && oldTicket.status === 'pending') {
+          if (oldTicket.subject !== subject) {
+            oldTicket.subject = subject;
+            oldTicket.updatedAt = nowIso;
+            existingUser.pendingExamSubject = subject;
+            existingUser.updatedAt = nowIso;
+          }
+          return {
+            fee: Number(oldTicket.fee) || cost,
+            coins: currentCoins,
+            previousCoins: currentCoins,
+            ticketId: existingTicketId,
+            status: 'pending',
+            reused: true,
+            updatedAt: nowIso,
+          };
+        }
+      }
+
       if (!existingUser || currentCoins < cost) {
         throw new StoreError(
           `Bạn cần ít nhất ${cost} coins để vào làm bài (hiện có ${currentCoins} coins).`,
@@ -281,10 +310,23 @@ class AtomicInMemoryStore {
       }
 
       const newCoins = currentCoins - cost;
-      const nowIso = new Date(nowMs).toISOString();
+      const ticketId = crypto.randomUUID().replace(/-/g, '');
+      this.examTickets.set(ticketId, {
+        ticketId,
+        uid,
+        subject,
+        fee: cost,
+        status: 'pending',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        startedAt: null,
+        refundedAt: null,
+      });
       this.users.set(uid, {
         ...existingUser,
         coins: newCoins,
+        pendingExamTicketId: ticketId,
+        pendingExamSubject: subject,
         updatedAt: nowIso,
       });
 
@@ -292,7 +334,154 @@ class AtomicInMemoryStore {
         fee: cost,
         coins: newCoins,
         previousCoins: currentCoins,
+        ticketId,
+        status: 'pending',
+        reused: false,
         updatedAt: nowIso,
+      };
+    });
+  }
+
+  async startExamTransaction({ uid, subject, ticketId = null, cost = 5, nowMs = Date.now() }) {
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existingUser = this.users.get(uid);
+      const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
+      const nowIso = new Date(nowMs).toISOString();
+
+      const resolvedTicketId =
+        (typeof ticketId === 'string' && ticketId.trim()) ||
+        (existingUser && typeof existingUser.pendingExamTicketId === 'string' && existingUser.pendingExamTicketId.trim()) ||
+        null;
+
+      if (resolvedTicketId && existingUser) {
+        const ticket = this.examTickets.get(resolvedTicketId);
+        if (ticket) {
+          if (ticket.uid !== uid) {
+            throw new StoreError('Vé làm bài không hợp lệ.', 'FORBIDDEN', 403);
+          }
+          if (ticket.status === 'pending') {
+            ticket.subject = subject;
+            ticket.status = 'started';
+            ticket.startedAt = nowIso;
+            ticket.updatedAt = nowIso;
+            existingUser.pendingExamTicketId = null;
+            existingUser.pendingExamSubject = null;
+            existingUser.updatedAt = nowIso;
+            return {
+              ticketId: resolvedTicketId,
+              subject,
+              coins: currentCoins,
+              fee: 0,
+              status: 'started',
+              startedAt: nowIso,
+            };
+          }
+        }
+      }
+
+      if (!existingUser || currentCoins < cost) {
+        throw new StoreError(
+          `Bạn cần ít nhất ${cost} coins để vào làm bài (hiện có ${currentCoins} coins).`,
+          'INSUFFICIENT_COINS',
+          400
+        );
+      }
+
+      const newCoins = currentCoins - cost;
+      const newTicketId = crypto.randomUUID().replace(/-/g, '');
+      this.examTickets.set(newTicketId, {
+        ticketId: newTicketId,
+        uid,
+        subject,
+        fee: cost,
+        status: 'started',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        startedAt: nowIso,
+        refundedAt: null,
+      });
+      this.users.set(uid, {
+        ...existingUser,
+        coins: newCoins,
+        pendingExamTicketId: null,
+        pendingExamSubject: null,
+        updatedAt: nowIso,
+      });
+
+      return {
+        ticketId: newTicketId,
+        subject,
+        coins: newCoins,
+        fee: cost,
+        status: 'started',
+        startedAt: nowIso,
+      };
+    });
+  }
+
+  async refundExamTransaction({ uid, ticketId = null, nowMs = Date.now(), silentIfNone = false }) {
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existingUser = this.users.get(uid);
+      if (!existingUser) {
+        if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: 0 };
+        throw new StoreError('Không tìm thấy lượt cần hoàn coins.', 'TICKET_NOT_FOUND', 404);
+      }
+      const currentCoins = Number(existingUser.coins) || 0;
+      const resolvedTicketId =
+        (typeof ticketId === 'string' && ticketId.trim()) ||
+        (typeof existingUser.pendingExamTicketId === 'string' && existingUser.pendingExamTicketId.trim()) ||
+        null;
+
+      if (!resolvedTicketId) {
+        if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+        throw new StoreError('Không có lượt vào làm bài nào đang chờ hoàn.', 'NO_PENDING_TICKET', 404);
+      }
+
+      const ticket = this.examTickets.get(resolvedTicketId);
+      if (!ticket) {
+        if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+        throw new StoreError('Không tìm thấy vé làm bài.', 'TICKET_NOT_FOUND', 404);
+      }
+      if (ticket.uid !== uid) {
+        throw new StoreError('Bạn không có quyền hoàn lượt này.', 'FORBIDDEN', 403);
+      }
+      if (ticket.status === 'started') {
+        if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+        throw new StoreError('Bạn đã bắt đầu làm bài nên không thể hoàn coins.', 'EXAM_ALREADY_STARTED', 400);
+      }
+      if (ticket.status !== 'pending') {
+        if (silentIfNone) return { refunded: false, refundedCoins: 0, coins: currentCoins };
+        throw new StoreError('Lượt này đã được hoàn coins trước đó.', 'TICKET_ALREADY_REFUNDED', 400);
+      }
+
+      const refundAmount = Math.max(0, Math.floor(Number(ticket.fee) || 0));
+      const newCoins = currentCoins + refundAmount;
+      const nowIso = new Date(nowMs).toISOString();
+
+      ticket.status = 'refunded';
+      ticket.refundedAt = nowIso;
+      ticket.updatedAt = nowIso;
+
+      const updatedUser = {
+        ...existingUser,
+        coins: newCoins,
+        updatedAt: nowIso,
+      };
+      if (existingUser.pendingExamTicketId === resolvedTicketId) {
+        updatedUser.pendingExamTicketId = null;
+        updatedUser.pendingExamSubject = null;
+      }
+      this.users.set(uid, updatedUser);
+
+      return {
+        refunded: true,
+        refundedCoins: refundAmount,
+        coins: newCoins,
+        previousCoins: currentCoins,
+        ticketId: resolvedTicketId,
+        refundedAt: nowIso,
       };
     });
   }
@@ -654,7 +843,9 @@ test('9. /api/giftcode/enter-exam deducts 5 coins atomically and blocks insuffic
   assert.equal(invalidSubRes.status, 400);
   assert.equal(invalidSubRes.data.code, 'INVALID_SUBJECT');
 
-  // Two concurrent attempts when USER_A_UID has exactly 5 coins -> only 1 succeeds
+  // Two concurrent /enter-exam attempts when USER_A_UID has exactly 5 coins:
+  // both return 200 because the second reuses/swaps the single pending ticket,
+  // and ONLY 5 coins are deducted in total (never double-charged).
   const [r1, r2] = await Promise.all([
     callApi('/api/giftcode/enter-exam', {
       method: 'POST',
@@ -670,14 +861,41 @@ test('9. /api/giftcode/enter-exam deducts 5 coins atomically and blocks insuffic
     }),
   ]);
 
-  const successes = [r1, r2].filter((r) => r.status === 200);
-  const failures = [r1, r2].filter((r) => r.data.code === 'INSUFFICIENT_COINS');
-  assert.equal(successes.length, 1);
-  assert.equal(failures.length, 1);
-  assert.equal(successes[0].data.fee, 5);
-  assert.equal(successes[0].data.coins, 0);
+  assert.equal(r1.status, 200);
+  assert.equal(r2.status, 200);
+  assert.equal(r1.data.ticketId, r2.data.ticketId);
+  assert.equal([r1, r2].filter((r) => r.data.reused === false).length, 1);
+  assert.equal([r1, r2].filter((r) => r.data.reused === true).length, 1);
   assert.equal(await store.getUserCoins(USER_A_UID), 0);
   assert.equal(store.users.get(USER_A_UID).nickname, 'BeoPlayerA');
+
+  // Lock the ticket via /start-exam (no extra charge), then verify concurrent direct /start-exam blocks double-spend
+  const lockRes = await callApi('/api/giftcode/start-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1', ticketId: r1.data.ticketId },
+  });
+  assert.equal(lockRes.status, 200);
+  assert.equal(lockRes.data.fee, 0);
+
+  store.users.set(USER_B_UID, { coins: 5, nickname: 'BeoPlayerB' });
+  const [s1, s2] = await Promise.all([
+    callApi('/api/giftcode/start-exam', {
+      method: 'POST',
+      token: userBToken,
+      body: { subject: 'tinhoc_hk1' },
+      ip: '10.0.2.3',
+    }),
+    callApi('/api/giftcode/start-exam', {
+      method: 'POST',
+      token: userBToken,
+      body: { subject: 'lichsu_hk1' },
+      ip: '10.0.2.4',
+    }),
+  ]);
+  assert.equal([s1, s2].filter((r) => r.status === 200).length, 1);
+  assert.equal([s1, s2].filter((r) => r.data.code === 'INSUFFICIENT_COINS').length, 1);
+  assert.equal(await store.getUserCoins(USER_B_UID), 0);
 });
 
 test('10. Brand-new users receive 25 starter coins exactly once (race-safe & no re-grant at 0 coins)', async () => {
@@ -703,7 +921,7 @@ test('10. Brand-new users receive 25 starter coins exactly once (race-safe & no 
   assert.equal(createdCount, 1, 'Only 1 initialization request may report starterBonusGranted=true');
   assert.equal(await store.getUserCoins(brandNewUid), 25);
 
-  // Spend all 25 coins (5 exam entries * 5 coins) down to 0
+  // Spend all 25 coins (5 started exam sessions * 5 coins) down to 0
   for (let i = 0; i < 5; i++) {
     const enterRes = await callApi('/api/giftcode/enter-exam', {
       method: 'POST',
@@ -713,6 +931,16 @@ test('10. Brand-new users receive 25 starter coins exactly once (race-safe & no 
     });
     assert.equal(enterRes.status, 200);
     assert.equal(enterRes.data.coins, 25 - (i + 1) * 5);
+
+    const startRes = await callApi('/api/giftcode/start-exam', {
+      method: 'POST',
+      token: newToken,
+      body: { subject: 'tinhoc_hk1', ticketId: enterRes.data.ticketId },
+      ip: `10.0.4.${i + 1}`,
+    });
+    assert.equal(startRes.status, 200);
+    assert.equal(startRes.data.status, 'started');
+    assert.equal(startRes.data.fee, 0);
   }
   assert.equal(await store.getUserCoins(brandNewUid), 0);
 
@@ -812,4 +1040,125 @@ test('11. Anti-farming guards block same-device and >2/24h IP starter coin claim
 
   // Existing account 1 keeps its real balance and is never overwritten
   assert.equal(await store.getUserCoins('alt-user-1'), 25);
+});
+
+test('12. Exam ticket reuse, subject swap, manual/auto refund, start lock, and cross-user isolation', async () => {
+  const { store, callApi } = createHarness();
+  store.users.set(USER_A_UID, { coins: 25, nickname: 'BeoPlayerA' });
+  store.users.set(USER_B_UID, { coins: 10, nickname: 'BeoPlayerB' });
+  const userAToken = await signTestIdToken({ uid: USER_A_UID });
+  const userBToken = await signTestIdToken({ uid: USER_B_UID });
+
+  // 1. Enter Tin học HK1 -> deducts 5 coins, creates pending ticket
+  const enter1 = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+  });
+  assert.equal(enter1.status, 200);
+  assert.equal(enter1.data.coins, 20);
+  assert.equal(enter1.data.reused, false);
+  const ticket1 = enter1.data.ticketId;
+  assert.ok(ticket1);
+
+  // 2. Re-entering same subject reuses ticket without double-charging
+  const enterSame = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+  });
+  assert.equal(enterSame.status, 200);
+  assert.equal(enterSame.data.reused, true);
+  assert.equal(enterSame.data.ticketId, ticket1);
+  assert.equal(enterSame.data.coins, 20);
+
+  // 3. Swapping to Lịch sử HK1 updates pending ticket without double-charging
+  const enterSwap = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'lichsu_hk1' },
+  });
+  assert.equal(enterSwap.status, 200);
+  assert.equal(enterSwap.data.reused, true);
+  assert.equal(enterSwap.data.ticketId, ticket1);
+  assert.equal(enterSwap.data.coins, 20);
+
+  // 4. Cross-user refund is blocked with 403 FORBIDDEN
+  const crossRefund = await callApi('/api/giftcode/refund-exam', {
+    method: 'POST',
+    token: userBToken,
+    body: { ticketId: ticket1 },
+  });
+  assert.equal(crossRefund.status, 403);
+  assert.equal(crossRefund.data.code, 'FORBIDDEN');
+  assert.equal(await store.getUserCoins(USER_A_UID), 20);
+  assert.equal(await store.getUserCoins(USER_B_UID), 10);
+
+  // 5. Exiting before starting refunds exact 5 coins
+  const refund1 = await callApi('/api/giftcode/refund-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { ticketId: ticket1 },
+  });
+  assert.equal(refund1.status, 200);
+  assert.equal(refund1.data.refunded, true);
+  assert.equal(refund1.data.refundedCoins, 5);
+  assert.equal(refund1.data.coins, 25);
+
+  // 6. Double-refunding the same ticket is rejected
+  const dupRefund = await callApi('/api/giftcode/refund-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { ticketId: ticket1 },
+  });
+  assert.equal(dupRefund.status, 400);
+  assert.equal(dupRefund.data.code, 'TICKET_ALREADY_REFUNDED');
+  assert.equal(await store.getUserCoins(USER_A_UID), 25);
+
+  // 7. Enter -> Start locks ticket so refund is blocked
+  const enter2 = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+  });
+  assert.equal(enter2.data.coins, 20);
+  const start2 = await callApi('/api/giftcode/start-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1', ticketId: enter2.data.ticketId },
+  });
+  assert.equal(start2.status, 200);
+  assert.equal(start2.data.status, 'started');
+  assert.equal(start2.data.fee, 0);
+
+  const refundAfterStart = await callApi('/api/giftcode/refund-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { ticketId: enter2.data.ticketId },
+  });
+  assert.equal(refundAfterStart.status, 400);
+  assert.equal(refundAfterStart.data.code, 'EXAM_ALREADY_STARTED');
+  assert.equal(await store.getUserCoins(USER_A_UID), 20);
+
+  // 8. /api/giftcode/me?refundPending=1 auto-refunds leftover pending ticket when returning Home
+  const enter3 = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'lichsu_hk1' },
+  });
+  assert.equal(enter3.data.coins, 15);
+  const meAutoRefund = await callApi('/api/giftcode/me?refundPending=1', {
+    token: userAToken,
+  });
+  assert.equal(meAutoRefund.status, 200);
+  assert.equal(meAutoRefund.data.refundedCoins, 5);
+  assert.equal(meAutoRefund.data.coins, 20);
+
+  // Calling /me?refundPending=1 again yields 0 refunded
+  const meAgain = await callApi('/api/giftcode/me?refundPending=1', {
+    token: userAToken,
+  });
+  assert.equal(meAgain.status, 200);
+  assert.equal(meAgain.data.refundedCoins, 0);
+  assert.equal(meAgain.data.coins, 20);
 });

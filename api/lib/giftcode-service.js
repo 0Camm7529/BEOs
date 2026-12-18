@@ -258,7 +258,7 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       });
     }
 
-    // --- GET /api/giftcode/me --- (returns verified uid, Admin flag, and initialized balance)
+    // --- GET /api/giftcode/me --- (returns verified uid, Admin flag, initialized balance, and optional pending refund)
     if (pathname === '/api/giftcode/me' && method === 'GET') {
       const adminUid = String(env.ADMIN_UID || '').trim();
       const ipHash = ip !== 'unknown' ? await hashGuardKey(ip) : null;
@@ -271,17 +271,33 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         deviceHash,
         nowMs,
       });
+
+      let coins = init.coins;
+      let refundedCoins = 0;
+      if (url.searchParams.get('refundPending') === '1') {
+        const refundRes = await store.refundExamTransaction({
+          uid: user.uid,
+          nowMs,
+          silentIfNone: true,
+        });
+        if (refundRes.refunded) {
+          coins = refundRes.coins;
+          refundedCoins = refundRes.refundedCoins;
+        }
+      }
+
       return jsonResponse(request, 200, {
         ok: true,
         uid: user.uid,
         isAdmin: Boolean(adminUid && user.uid === adminUid),
-        coins: init.coins,
+        coins,
+        refundedCoins,
         starterBonusGranted: Boolean(init.starterBonusGranted),
         starterBonusReason: init.starterBonusReason || null,
       });
     }
 
-    // --- POST /api/giftcode/enter-exam --- (atomically deducts 5 coins exam entry fee)
+    // --- POST /api/giftcode/enter-exam --- (atomically deducts 5 coins and creates a refundable pending ticket)
     if (pathname === '/api/giftcode/enter-exam' && method === 'POST') {
       const uidRate = rateLimiter.check(`exam:uid:${user.uid}`, 20, 60_000, nowMs);
       if (!uidRate.allowed) {
@@ -305,6 +321,7 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
 
       const result = await store.spendCoinsForExamTransaction({
         uid: user.uid,
+        subject: body.subject,
         cost: 5,
         nowMs,
       });
@@ -312,6 +329,78 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       return jsonResponse(request, 200, {
         ok: true,
         subject: body.subject,
+        ...result,
+      });
+    }
+
+    // --- POST /api/giftcode/start-exam --- (locks pending ticket as started, or deducts 5 coins if direct entry)
+    if (pathname === '/api/giftcode/start-exam' && method === 'POST') {
+      const uidRate = rateLimiter.check(`exam-start:uid:${user.uid}`, 20, 60_000, nowMs);
+      if (!uidRate.allowed) {
+        return jsonResponse(
+          request,
+          429,
+          { ok: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.' },
+          { 'Retry-After': String(uidRate.retryAfterSec) }
+        );
+      }
+
+      const body = await readJsonBody(request);
+      const allowedSubjects = new Set(['tinhoc_hk1', 'lichsu_hk1']);
+      if (!body || typeof body.subject !== 'string' || !allowedSubjects.has(body.subject)) {
+        return jsonResponse(request, 400, {
+          ok: false,
+          code: 'INVALID_SUBJECT',
+          error: 'Môn ôn tập không hợp lệ.',
+        });
+      }
+
+      const ticketId =
+        typeof body.ticketId === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(body.ticketId.trim())
+          ? body.ticketId.trim()
+          : null;
+
+      const result = await store.startExamTransaction({
+        uid: user.uid,
+        subject: body.subject,
+        ticketId,
+        cost: 5,
+        nowMs,
+      });
+
+      return jsonResponse(request, 200, {
+        ok: true,
+        ...result,
+      });
+    }
+
+    // --- POST /api/giftcode/refund-exam --- (refunds 5 coins if user exits exam menu before starting)
+    if (pathname === '/api/giftcode/refund-exam' && method === 'POST') {
+      const uidRate = rateLimiter.check(`exam-refund:uid:${user.uid}`, 20, 60_000, nowMs);
+      if (!uidRate.allowed) {
+        return jsonResponse(
+          request,
+          429,
+          { ok: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.' },
+          { 'Retry-After': String(uidRate.retryAfterSec) }
+        );
+      }
+
+      const body = await readJsonBody(request);
+      const ticketId =
+        body && typeof body.ticketId === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(body.ticketId.trim())
+          ? body.ticketId.trim()
+          : null;
+
+      const result = await store.refundExamTransaction({
+        uid: user.uid,
+        ticketId,
+        nowMs,
+        silentIfNone: Boolean(body && body.silent === true),
+      });
+
+      return jsonResponse(request, 200, {
+        ok: true,
         ...result,
       });
     }

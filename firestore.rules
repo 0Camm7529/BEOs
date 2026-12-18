@@ -10,10 +10,19 @@ service cloud.firestore {
         && (!('coins' in request.resource.data) || request.resource.data.coins == 0)
         && !('starterCoins' in request.resource.data)
         && !('starterCoinsGranted' in request.resource.data)
-        && !('starterBonusReason' in request.resource.data);
+        && !('starterBonusReason' in request.resource.data)
+        && !('pendingExamTicketId' in request.resource.data)
+        && !('pendingExamSubject' in request.resource.data);
       allow update: if request.auth != null
         && request.auth.uid == userId
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coins', 'starterCoins', 'starterCoinsGranted', 'starterBonusReason']);
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'coins',
+          'starterCoins',
+          'starterCoinsGranted',
+          'starterBonusReason',
+          'pendingExamTicketId',
+          'pendingExamSubject'
+        ]);
       allow delete: if false;
 
       // Preserve existing exam results and progress subcollections
@@ -26,7 +35,7 @@ service cloud.firestore {
       }
     }
 
-    // Giftcodes, redemption history & anti-farming starter coin guards: strictly blocked from client SDK.
+    // Giftcodes, redemption history, anti-farming guards & exam fee tickets: strictly blocked from client SDK.
     // All reads/writes go through the authenticated Cloudflare Worker using Service Account.
     match /giftcodes/{codeId} {
       allow read, write: if false;
@@ -37,6 +46,10 @@ service cloud.firestore {
     }
 
     match /starter_coin_guards/{guardId} {
+      allow read, write: if false;
+    }
+
+    match /exam_tickets/{ticketId} {
       allow read, write: if false;
     }
   }
