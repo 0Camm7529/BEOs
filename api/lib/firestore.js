@@ -2,6 +2,9 @@ import { base64UrlToUint8Array, uint8ArrayToBase64Url } from './firebase-auth.js
 
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const FIRESTORE_SCOPE = 'https://www.googleapis.com/auth/datastore';
+export const DEFAULT_STARTER_COINS = 25;
+export const MAX_STARTER_GRANTS_PER_IP_24H = 2;
+export const STARTER_IP_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export class StoreError extends Error {
   constructor(message, code = 'STORE_ERROR', status = 500) {
@@ -229,6 +232,183 @@ export class FirestoreRestStore {
     return Number.isFinite(Number(data.coins)) ? Number(data.coins) : 0;
   }
 
+  /**
+   * Atomically initializes users/{uid} on first access.
+   * Grants DEFAULT_STARTER_COINS (25) only when both:
+   * - the user document does not exist yet
+   * - the device has not already claimed starter coins (if deviceHash is provided)
+   * - the IP has not exceeded MAX_STARTER_GRANTS_PER_IP_24H in the last 24h (if ipHash is provided)
+   * Otherwise initializes the user doc with 0 coins so future checks do not re-evaluate or double-grant.
+   */
+  async ensureUserInitialized({
+    uid,
+    userEmail = null,
+    ipHash = null,
+    deviceHash = null,
+    nowMs = Date.now(),
+    starterCoins = DEFAULT_STARTER_COINS,
+    maxPerIpWindow = MAX_STARTER_GRANTS_PER_IP_24H,
+    ipWindowMs = STARTER_IP_WINDOW_MS,
+  }) {
+    const maxAttempts = 3;
+    const userName = this.docName('users', uid);
+    const ipGuardName = ipHash ? this.docName('starter_coin_guards', `ip_${ipHash}`) : null;
+    const deviceGuardName = deviceHash ? this.docName('starter_coin_guards', `dev_${deviceHash}`) : null;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Unable to start initialization transaction', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+
+      try {
+        const docNames = [userName];
+        if (ipGuardName) docNames.push(ipGuardName);
+        if (deviceGuardName) docNames.push(deviceGuardName);
+
+        const batchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({
+            documents: docNames,
+            transaction,
+          }),
+        });
+        if (!batchRes.ok) {
+          throw new StoreError('Unable to read user balance', 'FIRESTORE_ERROR', 502);
+        }
+
+        const batchItems = await batchRes.json();
+        const foundMap = new Map();
+        for (const item of batchItems) {
+          if (item.found) foundMap.set(item.found.name, item.found);
+        }
+
+        const existingUserDoc = foundMap.get(userName);
+        if (existingUserDoc) {
+          await this.rollback(transaction);
+          const data = fromFirestoreFields(existingUserDoc.fields);
+          return {
+            coins: Number.isFinite(Number(data.coins)) ? Number(data.coins) : 0,
+            created: false,
+            starterBonusGranted: false,
+            starterBonusReason: null,
+          };
+        }
+
+        const ipGuardDoc = ipGuardName ? foundMap.get(ipGuardName) : null;
+        const deviceGuardDoc = deviceGuardName ? foundMap.get(deviceGuardName) : null;
+
+        let grantCoins = starterCoins;
+        let starterBonusGranted = true;
+        let starterBonusReason = null;
+
+        if (deviceGuardDoc) {
+          grantCoins = 0;
+          starterBonusGranted = false;
+          starterBonusReason = 'DEVICE_ALREADY_CLAIMED';
+        }
+
+        let nextIpCount = 1;
+        let nextIpWindowStartMs = nowMs;
+        if (ipGuardDoc) {
+          const ipData = fromFirestoreFields(ipGuardDoc.fields);
+          const prevWindowStart = Number(ipData.windowStartMs) || 0;
+          const prevCount = Number(ipData.count) || 0;
+          if (nowMs - prevWindowStart < ipWindowMs) {
+            nextIpWindowStartMs = prevWindowStart;
+            if (prevCount >= maxPerIpWindow && starterBonusGranted) {
+              grantCoins = 0;
+              starterBonusGranted = false;
+              starterBonusReason = 'IP_QUOTA_REACHED';
+            }
+            nextIpCount = starterBonusGranted ? prevCount + 1 : prevCount;
+          }
+        }
+
+        const nowIso = new Date(nowMs).toISOString();
+        const writes = [
+          {
+            update: {
+              name: userName,
+              fields: toFirestoreFields({
+                coins: grantCoins,
+                starterCoins: grantCoins,
+                starterCoinsGranted: starterBonusGranted,
+                starterBonusReason,
+                email: userEmail || null,
+                createdAt: nowIso,
+                updatedAt: nowIso,
+              }),
+            },
+            currentDocument: { exists: false },
+          },
+        ];
+
+        if (starterBonusGranted) {
+          if (ipGuardName) {
+            writes.push({
+              update: {
+                name: ipGuardName,
+                fields: toFirestoreFields({
+                  count: nextIpCount,
+                  windowStartMs: nextIpWindowStartMs,
+                  lastUid: uid,
+                  updatedAt: nowIso,
+                }),
+              },
+              currentDocument: ipGuardDoc
+                ? { updateTime: ipGuardDoc.updateTime }
+                : { exists: false },
+            });
+          }
+
+          if (deviceGuardName && !deviceGuardDoc) {
+            writes.push({
+              update: {
+                name: deviceGuardName,
+                fields: toFirestoreFields({
+                  claimedByUid: uid,
+                  claimedAt: nowIso,
+                }),
+              },
+              currentDocument: { exists: false },
+            });
+          }
+        }
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({ transaction, writes }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            coins: grantCoins,
+            created: true,
+            starterBonusGranted,
+            starterBonusReason,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          if (attempt < maxAttempts) continue;
+        }
+
+        throw new StoreError('Unable to initialize user coins', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Unable to initialize user coins', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Unable to initialize user coins', 'CONCURRENT_CONFLICT', 409);
+  }
+
   async createGiftcode(codeId, data) {
     const res = await this.request(':commit', {
       method: 'POST',
@@ -434,7 +614,14 @@ export class FirestoreRestStore {
           : {
               update: {
                 name: userName,
-                fields: toFirestoreFields({ coins: newCoins, updatedAt: nowIso }),
+                fields: toFirestoreFields({
+                  coins: newCoins,
+                  starterCoins: 0,
+                  starterCoinsGranted: false,
+                  email: userEmail || null,
+                  createdAt: nowIso,
+                  updatedAt: nowIso,
+                }),
               },
               currentDocument: { exists: false },
             };

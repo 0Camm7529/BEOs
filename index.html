@@ -581,9 +581,48 @@
             }
         }
 
+        let isHandlingAuthSubmit = false;
+
+        function getDeviceId() {
+            try {
+                const key = "beos_device_id_v1";
+                let id = localStorage.getItem(key);
+                if (!id || !/^[a-zA-Z0-9_-]{16,64}$/.test(id)) {
+                    id = (typeof crypto !== "undefined" && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 18)}`;
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return "";
+            }
+        }
+
+        async function ensureStarterCoins(user) {
+            try {
+                const token = await user.getIdToken();
+                const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+                const headers = { "Authorization": `Bearer ${token}` };
+                const deviceId = getDeviceId();
+                if (deviceId) headers["X-Device-Id"] = deviceId;
+                const res = await fetch("/api/giftcode/balance", {
+                    headers,
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timer) clearTimeout(timer);
+                if (!res.ok) return null;
+                return await res.json().catch(() => null);
+            } catch {
+                return null;
+            }
+        }
+
         persistenceReady.then(() => {
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
+            onAuthStateChanged(auth, async (user) => {
+                if (user && !isHandlingAuthSubmit) {
+                    await ensureStarterCoins(user);
                     window.location.replace(REDIRECT_URL);
                 }
             });
@@ -611,6 +650,7 @@
 
             const email = toAuthEmail(rawUsername);
             setBusy(true);
+            isHandlingAuthSubmit = true;
 
             try {
                 await persistenceReady;
@@ -618,13 +658,20 @@
                     if (password !== confirmInput.value) {
                         showAlert("Mật khẩu nhập lại không khớp.");
                         setBusy(false);
+                        isHandlingAuthSubmit = false;
                         return;
                     }
                     const cred = await createUserWithEmailAndPassword(auth, email, password);
                     await updateProfile(cred.user, { displayName: rawUsername });
-                    showAlert("Đăng ký thành công! Đang chuyển hướng...", "success");
+                    const initData = await ensureStarterCoins(cred.user);
+                    if (initData && initData.starterBonusGranted) {
+                        showAlert("Đăng ký thành công! Bạn nhận được 25 coins tân thủ. Đang chuyển hướng...", "success");
+                    } else {
+                        showAlert("Đăng ký thành công! Đang chuyển hướng...", "success");
+                    }
                 } else {
-                    await signInWithEmailAndPassword(auth, email, password);
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    await ensureStarterCoins(cred.user);
                     showAlert("Đăng nhập thành công! Đang chuyển hướng...", "success");
                 }
                 window.location.replace(REDIRECT_URL);
@@ -632,21 +679,29 @@
                 console.error(err);
                 showAlert(mapAuthError(err.code));
                 setBusy(false);
+                isHandlingAuthSubmit = false;
             }
         });
 
         googleBtn.addEventListener("click", async () => {
             clearAlert();
             setBusy(true);
+            isHandlingAuthSubmit = true;
             try {
                 await persistenceReady;
-                await signInWithPopup(auth, googleProvider);
-                showAlert("Đăng nhập Google thành công! Đang chuyển hướng...", "success");
+                const cred = await signInWithPopup(auth, googleProvider);
+                const initData = await ensureStarterCoins(cred.user);
+                if (initData && initData.starterBonusGranted) {
+                    showAlert("Chào mừng bạn mới! Bạn nhận được 25 coins tân thủ. Đang chuyển hướng...", "success");
+                } else {
+                    showAlert("Đăng nhập Google thành công! Đang chuyển hướng...", "success");
+                }
                 window.location.replace(REDIRECT_URL);
             } catch (err) {
                 console.error(err);
                 showAlert(mapAuthError(err.code));
                 setBusy(false);
+                isHandlingAuthSubmit = false;
             }
         });
     </script>

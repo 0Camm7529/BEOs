@@ -28,7 +28,7 @@ function getCorsHeaders(request) {
   if (origin && origin === reqUrl.origin) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Vary'] = 'Origin';
-    headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
+    headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, X-Device-Id';
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
   }
   return headers;
@@ -44,12 +44,29 @@ function jsonResponse(request, status, payload, extraHeaders = {}) {
   });
 }
 
+const DEVICE_ID_REGEX = /^[a-zA-Z0-9_-]{16,64}$/;
+
 function getClientIp(request) {
   const cfIp = request.headers.get('cf-connecting-ip');
   if (cfIp) return cfIp.trim();
   const fwd = request.headers.get('x-forwarded-for');
   if (fwd) return fwd.split(',')[0].trim();
   return 'unknown';
+}
+
+function getDeviceId(request) {
+  const raw = (request.headers.get('x-device-id') || '').trim();
+  return DEVICE_ID_REGEX.test(raw) ? raw : null;
+}
+
+async function hashGuardKey(value) {
+  if (!value) return null;
+  const bytes = new TextEncoder().encode(`beos_guard:${value}`);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 32);
 }
 
 function extractBearerToken(request) {
@@ -221,19 +238,46 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       });
     }
 
-    // --- GET /api/giftcode/balance --- (reads current user's Firestore coins)
+    // --- GET /api/giftcode/balance --- (initializes 25 starter coins for eligible new users and returns current balance)
     if (pathname === '/api/giftcode/balance' && method === 'GET') {
-      const coins = await store.getUserCoins(user.uid);
-      return jsonResponse(request, 200, { ok: true, coins });
+      const ipHash = ip !== 'unknown' ? await hashGuardKey(ip) : null;
+      const deviceId = getDeviceId(request);
+      const deviceHash = deviceId ? await hashGuardKey(deviceId) : null;
+      const init = await store.ensureUserInitialized({
+        uid: user.uid,
+        userEmail: user.email,
+        ipHash,
+        deviceHash,
+        nowMs,
+      });
+      return jsonResponse(request, 200, {
+        ok: true,
+        coins: init.coins,
+        starterBonusGranted: Boolean(init.starterBonusGranted),
+        starterBonusReason: init.starterBonusReason || null,
+      });
     }
 
-    // --- GET /api/giftcode/me --- (returns verified uid and whether user is server-configured Admin)
+    // --- GET /api/giftcode/me --- (returns verified uid, Admin flag, and initialized balance)
     if (pathname === '/api/giftcode/me' && method === 'GET') {
       const adminUid = String(env.ADMIN_UID || '').trim();
+      const ipHash = ip !== 'unknown' ? await hashGuardKey(ip) : null;
+      const deviceId = getDeviceId(request);
+      const deviceHash = deviceId ? await hashGuardKey(deviceId) : null;
+      const init = await store.ensureUserInitialized({
+        uid: user.uid,
+        userEmail: user.email,
+        ipHash,
+        deviceHash,
+        nowMs,
+      });
       return jsonResponse(request, 200, {
         ok: true,
         uid: user.uid,
         isAdmin: Boolean(adminUid && user.uid === adminUid),
+        coins: init.coins,
+        starterBonusGranted: Boolean(init.starterBonusGranted),
+        starterBonusReason: init.starterBonusReason || null,
       });
     }
 

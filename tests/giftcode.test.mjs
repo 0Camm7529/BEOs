@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { uint8ArrayToBase64Url } from '../api/lib/firebase-auth.js';
 import { handleGiftcodeRequest, hashGiftcode } from '../api/lib/giftcode-service.js';
-import { StoreError } from '../api/lib/firestore.js';
+import {
+  StoreError,
+  DEFAULT_STARTER_COINS,
+  MAX_STARTER_GRANTS_PER_IP_24H,
+  STARTER_IP_WINDOW_MS,
+} from '../api/lib/firestore.js';
 import { RateLimiter } from '../api/lib/rate-limit.js';
 
 const PROJECT_ID = 'beos-34c67';
@@ -68,6 +73,7 @@ class AtomicInMemoryStore {
     this.users = new Map();
     this.giftcodes = new Map();
     this.redemptions = new Map();
+    this.starterGuards = new Map();
     this.txChain = Promise.resolve();
   }
 
@@ -79,6 +85,94 @@ class AtomicInMemoryStore {
 
   async getUserCoins(uid) {
     return this.users.get(uid)?.coins ?? 0;
+  }
+
+  async ensureUserInitialized({
+    uid,
+    userEmail = null,
+    ipHash = null,
+    deviceHash = null,
+    nowMs = Date.now(),
+    starterCoins = DEFAULT_STARTER_COINS,
+    maxPerIpWindow = MAX_STARTER_GRANTS_PER_IP_24H,
+    ipWindowMs = STARTER_IP_WINDOW_MS,
+  }) {
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existing = this.users.get(uid);
+      if (existing) {
+        return {
+          coins: Number.isFinite(Number(existing.coins)) ? Number(existing.coins) : 0,
+          created: false,
+          starterBonusGranted: false,
+          starterBonusReason: null,
+        };
+      }
+
+      const ipKey = ipHash ? `ip_${ipHash}` : null;
+      const devKey = deviceHash ? `dev_${deviceHash}` : null;
+      const ipGuard = ipKey ? this.starterGuards.get(ipKey) : null;
+      const devGuard = devKey ? this.starterGuards.get(devKey) : null;
+
+      let grantCoins = starterCoins;
+      let starterBonusGranted = true;
+      let starterBonusReason = null;
+
+      if (devGuard) {
+        grantCoins = 0;
+        starterBonusGranted = false;
+        starterBonusReason = 'DEVICE_ALREADY_CLAIMED';
+      }
+
+      let nextIpCount = 1;
+      let nextIpWindowStartMs = nowMs;
+      if (ipGuard) {
+        if (nowMs - ipGuard.windowStartMs < ipWindowMs) {
+          nextIpWindowStartMs = ipGuard.windowStartMs;
+          if (ipGuard.count >= maxPerIpWindow && starterBonusGranted) {
+            grantCoins = 0;
+            starterBonusGranted = false;
+            starterBonusReason = 'IP_QUOTA_REACHED';
+          }
+          nextIpCount = starterBonusGranted ? ipGuard.count + 1 : ipGuard.count;
+        }
+      }
+
+      const nowIso = new Date(nowMs).toISOString();
+      this.users.set(uid, {
+        coins: grantCoins,
+        starterCoins: grantCoins,
+        starterCoinsGranted: starterBonusGranted,
+        starterBonusReason,
+        email: userEmail || null,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+
+      if (starterBonusGranted) {
+        if (ipKey) {
+          this.starterGuards.set(ipKey, {
+            count: nextIpCount,
+            windowStartMs: nextIpWindowStartMs,
+            lastUid: uid,
+            updatedAt: nowIso,
+          });
+        }
+        if (devKey && !devGuard) {
+          this.starterGuards.set(devKey, {
+            claimedByUid: uid,
+            claimedAt: nowIso,
+          });
+        }
+      }
+
+      return {
+        coins: grantCoins,
+        created: true,
+        starterBonusGranted,
+        starterBonusReason,
+      };
+    });
   }
 
   async createGiftcode(codeId, data) {
@@ -137,8 +231,8 @@ class AtomicInMemoryStore {
         throw new StoreError('Giftcode đã hết lượt sử dụng.', 'CODE_EXHAUSTED', 400);
       }
 
-      const existingUser = this.users.get(uid) || { coins: 0, displayName: 'Tester' };
-      const previousCoins = Number(existingUser.coins) || 0;
+      const existingUser = this.users.get(uid);
+      const previousCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
       const newCoins = previousCoins + giftcode.reward;
       const nowIso = new Date(nowMs).toISOString();
 
@@ -157,7 +251,7 @@ class AtomicInMemoryStore {
       });
 
       this.users.set(uid, {
-        ...existingUser,
+        ...(existingUser || { starterCoins: 0, starterCoinsGranted: false }),
         coins: newCoins,
         updatedAt: nowIso,
       });
@@ -214,9 +308,10 @@ function createHarness() {
     ADMIN_UID,
   };
 
-  async function callApi(path, { method = 'GET', token = null, body = null, ip = '127.0.0.1', nowMs } = {}) {
+  async function callApi(path, { method = 'GET', token = null, body = null, ip = '127.0.0.1', deviceId = null, nowMs } = {}) {
     const headers = { 'x-forwarded-for': ip };
     if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (deviceId) headers['X-Device-Id'] = deviceId;
     if (body !== null) headers['Content-Type'] = 'application/json';
 
     const req = new Request(`https://beos.example${path}`, {
@@ -415,7 +510,7 @@ test('5. Personal giftcode allows only targetUid and blocks other users', async 
   assert.equal(wrongUserRes.data.code, 'CODE_NOT_FOR_USER');
   assert.equal(await store.getUserCoins(USER_A_UID), 50);
 
-  // User B redeems successfully (even starting with no prior users/{uid} doc)
+  // User B redeems directly without initializing starter bonus first -> receives exact 300 reward (no guard bypass)
   const rightUserRes = await callApi('/api/giftcode/redeem', {
     method: 'POST',
     token: userBToken,
@@ -535,8 +630,9 @@ test('8. /api/giftcode/me identifies Admin vs regular user accurately', async ()
 
 test('9. /api/giftcode/enter-exam deducts 5 coins atomically and blocks insufficient/concurrent double-spend', async () => {
   const { store, callApi } = createHarness();
-  // Set USER_A_UID balance to exactly 5 coins
+  // Set USER_A_UID balance to exactly 5 coins and USER_B_UID to 0 coins
   store.users.set(USER_A_UID, { coins: 5, nickname: 'BeoPlayerA' });
+  store.users.set(USER_B_UID, { coins: 0, nickname: 'BeoPlayerB' });
   const userAToken = await signTestIdToken({ uid: USER_A_UID });
   const userBToken = await signTestIdToken({ uid: USER_B_UID });
 
@@ -582,4 +678,138 @@ test('9. /api/giftcode/enter-exam deducts 5 coins atomically and blocks insuffic
   assert.equal(successes[0].data.coins, 0);
   assert.equal(await store.getUserCoins(USER_A_UID), 0);
   assert.equal(store.users.get(USER_A_UID).nickname, 'BeoPlayerA');
+});
+
+test('10. Brand-new users receive 25 starter coins exactly once (race-safe & no re-grant at 0 coins)', async () => {
+  const { store, callApi } = createHarness();
+  const brandNewUid = 'brand-new-user-999';
+  const newToken = await signTestIdToken({ uid: brandNewUid });
+
+  // Simulate concurrent initializations right after registration (/me + /balance)
+  const [meRes, balRes1, balRes2] = await Promise.all([
+    callApi('/api/giftcode/me', { token: newToken, ip: '10.0.3.1', deviceId: 'device-uuid-0000-1111' }),
+    callApi('/api/giftcode/balance', { token: newToken, ip: '10.0.3.1', deviceId: 'device-uuid-0000-1111' }),
+    callApi('/api/giftcode/balance', { token: newToken, ip: '10.0.3.1', deviceId: 'device-uuid-0000-1111' }),
+  ]);
+
+  assert.equal(meRes.status, 200);
+  assert.equal(balRes1.status, 200);
+  assert.equal(balRes2.status, 200);
+  assert.equal(meRes.data.coins, 25);
+  assert.equal(balRes1.data.coins, 25);
+  assert.equal(balRes2.data.coins, 25);
+
+  const createdCount = [meRes, balRes1, balRes2].filter((r) => r.data.starterBonusGranted === true).length;
+  assert.equal(createdCount, 1, 'Only 1 initialization request may report starterBonusGranted=true');
+  assert.equal(await store.getUserCoins(brandNewUid), 25);
+
+  // Spend all 25 coins (5 exam entries * 5 coins) down to 0
+  for (let i = 0; i < 5; i++) {
+    const enterRes = await callApi('/api/giftcode/enter-exam', {
+      method: 'POST',
+      token: newToken,
+      body: { subject: 'tinhoc_hk1' },
+      ip: `10.0.4.${i + 1}`,
+    });
+    assert.equal(enterRes.status, 200);
+    assert.equal(enterRes.data.coins, 25 - (i + 1) * 5);
+  }
+  assert.equal(await store.getUserCoins(brandNewUid), 0);
+
+  // Re-checking /me or /balance when at 0 coins must NOT re-grant 25 coins
+  const afterZeroMe = await callApi('/api/giftcode/me', {
+    token: newToken,
+    ip: '10.0.3.1',
+    deviceId: 'device-uuid-0000-1111',
+  });
+  assert.equal(afterZeroMe.status, 200);
+  assert.equal(afterZeroMe.data.coins, 0);
+  assert.equal(afterZeroMe.data.starterBonusGranted, false);
+});
+
+test('11. Anti-farming guards block same-device and >2/24h IP starter coin claims', async () => {
+  const { store, callApi } = createHarness();
+  const baseMs = Date.now();
+  const sharedIp = '203.0.113.50';
+
+  const t1 = await signTestIdToken({ uid: 'alt-user-1' });
+  const t2 = await signTestIdToken({ uid: 'alt-user-2' });
+  const t3 = await signTestIdToken({ uid: 'alt-user-3' });
+  const t4 = await signTestIdToken({ uid: 'alt-user-4' });
+  const tBypass = await signTestIdToken({ uid: 'alt-user-bypass' });
+
+  // Direct /enter-exam on fresh uninitialized account cannot bypass starter guards
+  const bypassRes = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: tBypass,
+    body: { subject: 'tinhoc_hk1' },
+    ip: sharedIp,
+    nowMs: baseMs,
+  });
+  assert.equal(bypassRes.status, 400);
+  assert.equal(bypassRes.data.code, 'INSUFFICIENT_COINS');
+
+  // Account 1 on device-A gets 25 coins
+  const r1 = await callApi('/api/giftcode/balance', {
+    token: t1,
+    ip: sharedIp,
+    deviceId: 'device-alpha-1111-aaaa',
+    nowMs: baseMs,
+  });
+  assert.equal(r1.status, 200);
+  assert.equal(r1.data.coins, 25);
+  assert.equal(r1.data.starterBonusGranted, true);
+
+  // Account 2 on SAME device-A (even from a DIFFERENT IP) gets 0 coins
+  const r2SameDevice = await callApi('/api/giftcode/balance', {
+    token: t2,
+    ip: '198.51.100.77',
+    deviceId: 'device-alpha-1111-aaaa',
+    nowMs: baseMs + 1000,
+  });
+  assert.equal(r2SameDevice.status, 200);
+  assert.equal(r2SameDevice.data.coins, 0);
+  assert.equal(r2SameDevice.data.starterBonusGranted, false);
+  assert.equal(r2SameDevice.data.starterBonusReason, 'DEVICE_ALREADY_CLAIMED');
+
+  // Account 3 on device-B from SAME shared IP gets 25 coins (2nd grant within 24h on that IP)
+  const r3 = await callApi('/api/giftcode/balance', {
+    token: t3,
+    ip: sharedIp,
+    deviceId: 'device-bravo-2222-bbbb',
+    nowMs: baseMs + 2000,
+  });
+  assert.equal(r3.status, 200);
+  assert.equal(r3.data.coins, 25);
+  assert.equal(r3.data.starterBonusGranted, true);
+
+  // Account 4 on device-C (Incognito/new device) from SAME shared IP within 24h gets 0 coins
+  const r4Quota = await callApi('/api/giftcode/balance', {
+    token: t4,
+    ip: sharedIp,
+    deviceId: 'device-charlie-3333-cccc',
+    nowMs: baseMs + 3000,
+  });
+  assert.equal(r4Quota.status, 200);
+  assert.equal(r4Quota.data.coins, 0);
+  assert.equal(r4Quota.data.starterBonusGranted, false);
+  assert.equal(r4Quota.data.starterBonusReason, 'IP_QUOTA_REACHED');
+
+  // After 24h window resets, a brand-new user on a new device from that IP can receive 25 coins again
+  const t5 = await signTestIdToken({
+    uid: 'alt-user-5',
+    expOffsetSec: Math.floor(STARTER_IP_WINDOW_MS / 1000) + 3600,
+  });
+  const r5NextDay = await callApi('/api/giftcode/balance', {
+    token: t5,
+    ip: sharedIp,
+    deviceId: 'device-delta-4444-dddd',
+    nowMs: baseMs + STARTER_IP_WINDOW_MS + 1000,
+  });
+  assert.equal(r5NextDay.status, 200);
+  assert.equal(r5NextDay.data.coins, 25);
+  assert.equal(r5NextDay.data.starterBonusGranted, true);
+
+  // Existing account 1 keeps its real balance and is never overwritten
+  assert.equal(await store.getUserCoins('alt-user-1'), 25);
 });

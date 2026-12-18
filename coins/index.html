@@ -441,9 +441,40 @@
         const loginCta = document.getElementById("login-cta");
         const homeCta = document.getElementById("home-cta");
 
-        async function loadUserCoins(uid) {
+        function getDeviceId() {
             try {
-                const snap = await getDoc(doc(db, "users", uid));
+                const key = "beos_device_id_v1";
+                let id = localStorage.getItem(key);
+                if (!id || !/^[a-zA-Z0-9_-]{16,64}$/.test(id)) {
+                    id = (typeof crypto !== "undefined" && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 18)}`;
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return "";
+            }
+        }
+
+        async function loadUserCoins(user) {
+            try {
+                const token = await user.getIdToken();
+                const headers = { "Authorization": `Bearer ${token}` };
+                const deviceId = getDeviceId();
+                if (deviceId) headers["X-Device-Id"] = deviceId;
+                const res = await fetch("/api/giftcode/balance", { headers });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok && typeof data.coins === "number") {
+                    coinsBalance.textContent = data.coins.toLocaleString("vi-VN");
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không đồng bộ được coins từ API:", err);
+            }
+
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
                 if (snap.exists() && snap.data().coins !== undefined) {
                     const val = Number.isFinite(Number(snap.data().coins)) ? Number(snap.data().coins) : 0;
                     coinsBalance.textContent = val.toLocaleString("vi-VN");
@@ -465,7 +496,7 @@
                     loginNotice.classList.add("hidden");
                     loginCta.classList.add("hidden");
                     homeCta.classList.remove("hidden");
-                    loadUserCoins(user.uid);
+                    loadUserCoins(user);
                 } else {
                     balancePanel.classList.add("hidden");
                     loginNotice.classList.remove("hidden");

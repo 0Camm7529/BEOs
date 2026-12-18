@@ -1436,15 +1436,39 @@
             if (e.target === examFeeBackdrop) closeExamFeeModal();
         });
 
+        function getDeviceId() {
+            try {
+                const key = "beos_device_id_v1";
+                let id = localStorage.getItem(key);
+                if (!id || !/^[a-zA-Z0-9_-]{16,64}$/.test(id)) {
+                    id = (typeof crypto !== "undefined" && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 18)}`;
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch {
+                return "";
+            }
+        }
+
         async function checkAdminAccess(user) {
             try {
                 const token = await user.getIdToken();
-                const res = await fetch("/api/giftcode/me", {
-                    headers: { "Authorization": `Bearer ${token}` }
-                });
+                const headers = { "Authorization": `Bearer ${token}` };
+                const deviceId = getDeviceId();
+                if (deviceId) headers["X-Device-Id"] = deviceId;
+                const res = await fetch("/api/giftcode/me", { headers });
                 const data = await res.json().catch(() => ({}));
-                if (res.ok && data.ok && data.isAdmin === true) {
-                    adminDrawerBox.classList.remove("hidden");
+                if (res.ok && data.ok) {
+                    if (typeof data.coins === "number") {
+                        updateCoinsUI(data.coins);
+                    }
+                    if (data.isAdmin === true) {
+                        adminDrawerBox.classList.remove("hidden");
+                    } else {
+                        adminDrawerBox.classList.add("hidden");
+                    }
                     return;
                 }
             } catch (err) {

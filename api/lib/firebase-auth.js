@@ -174,5 +174,10 @@ export async function verifyFirebaseIdToken(token, projectId, options = {}) {
     uid: payload.sub,
     email: typeof payload.email === 'string' ? payload.email : null,
     name: typeof payload.name === 'string' ? payload.name : null,
+    emailVerified: payload.email_verified === true,
+    signInProvider:
+      payload.firebase && typeof payload.firebase.sign_in_provider === 'string'
+        ? payload.firebase.sign_in_provider
+        : null,
   };
 }
