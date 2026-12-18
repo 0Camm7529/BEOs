@@ -535,7 +535,7 @@
             <div class="gate-icon"><i class="fa-solid fa-lock"></i></div>
             <h2>Yêu cầu đăng nhập</h2>
             <p style="font-size: 0.86rem; color: var(--text-muted);">Vui lòng đăng nhập bằng tài khoản quản trị để truy cập trang quản lý Giftcode.</p>
-            <a href="../../index.html" class="btn btn-primary">
+            <a href="../../index.html?next=/giftcode/admin/" class="btn btn-primary">
                 <i class="fa-solid fa-right-to-bracket"></i>
                 <span>Đăng nhập ngay</span>
             </a>
@@ -543,15 +543,21 @@
 
         <section id="gate-denied" class="gate-card hidden">
             <div class="gate-icon"><i class="fa-solid fa-ban"></i></div>
-            <h2>Không có quyền truy cập</h2>
+            <h2 id="denied-title">Không có quyền truy cập</h2>
             <p id="denied-message" style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
                 Tài khoản hiện tại không phải quản trị viên được cấu hình trên máy chủ.
             </p>
             <div class="uid-box" id="current-uid-box"></div>
-            <a href="../../home/index.html" class="btn">
-                <i class="fa-solid fa-house"></i>
-                <span>Quay về Trang chủ</span>
-            </a>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                <a href="../../index.html?next=/giftcode/admin/" class="btn btn-primary">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đổi tài khoản</span>
+                </a>
+                <a href="../../home/index.html" class="btn">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Quay về Trang chủ</span>
+                </a>
+            </div>
         </section>
 
         <!-- Admin Dashboard -->
@@ -803,6 +809,7 @@
         const gateLoading = document.getElementById("gate-loading");
         const gateLogin = document.getElementById("gate-login");
         const gateDenied = document.getElementById("gate-denied");
+        const deniedTitle = document.getElementById("denied-title");
         const deniedMessage = document.getElementById("denied-message");
         const currentUidBox = document.getElementById("current-uid-box");
         const adminApp = document.getElementById("admin-app");
@@ -1269,7 +1276,8 @@
                 if (res.status === 403) {
                     adminApp.classList.add("hidden");
                     gateDenied.classList.remove("hidden");
-                    deniedMessage.textContent = data.error || "Bạn không có quyền truy cập trang quản trị.";
+                    deniedTitle.textContent = "Không có quyền truy cập";
+                    deniedMessage.textContent = data.error || "Tài khoản hiện tại không khớp với ADMIN_UID trên máy chủ.";
                     currentUidBox.textContent = `UID hiện tại của bạn: ${user.uid}`;
                     return;
                 }
@@ -1277,7 +1285,16 @@
                 if (!res.ok) {
                     adminApp.classList.add("hidden");
                     gateDenied.classList.remove("hidden");
-                    deniedMessage.textContent = data.error || "Máy chủ chưa sẵn sàng (kiểm tra cấu hình Secret).";
+                    if (res.status === 404) {
+                        deniedTitle.textContent = "Chưa kết nối API máy chủ";
+                        deniedMessage.textContent = "Đường dẫn /api/giftcode/list trả về 404. Hãy kiểm tra lại deploy Worker/Pages Functions.";
+                    } else if (res.status === 401) {
+                        deniedTitle.textContent = "Phiên đăng nhập không hợp lệ";
+                        deniedMessage.textContent = data.error || "Vui lòng đăng nhập lại bằng tài khoản quản trị.";
+                    } else {
+                        deniedTitle.textContent = "Máy chủ chưa hoàn tất cấu hình";
+                        deniedMessage.textContent = `${data.error || "Thiếu cấu hình Secret trên máy chủ."} (HTTP ${res.status}${data.code ? ` - ${data.code}` : ""})`;
+                    }
                     currentUidBox.textContent = `UID hiện tại của bạn: ${user.uid}`;
                     return;
                 }

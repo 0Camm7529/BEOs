@@ -1,4 +1,5 @@
 api/
+functions/
 tests/
 node_modules/
 server.js

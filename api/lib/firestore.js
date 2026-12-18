@@ -85,6 +85,9 @@ function extractDocId(name) {
 
 function pemToArrayBuffer(pem) {
   const normalized = String(pem || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/\\r\\n/g, '\n')
     .replace(/\\n/g, '\n')
     .replace(/-----BEGIN PRIVATE KEY-----/g, '')
     .replace(/-----END PRIVATE KEY-----/g, '')
@@ -102,8 +105,11 @@ const tokenCache = new Map();
 
 async function getServiceAccountAccessToken(clientEmail, privateKeyPem) {
   if (!clientEmail || !privateKeyPem) {
+    const missing = [];
+    if (!clientEmail) missing.push('FIREBASE_CLIENT_EMAIL');
+    if (!privateKeyPem) missing.push('FIREBASE_PRIVATE_KEY');
     throw new StoreError(
-      'Database credentials are not configured on the server',
+      `Thiếu Secret trên máy chủ: ${missing.join(', ')} (hoặc FIREBASE_SERVICE_ACCOUNT).`,
       'SERVER_CONFIG_ERROR',
       503
     );
@@ -166,7 +172,13 @@ async function getServiceAccountAccessToken(clientEmail, privateKeyPem) {
   });
 
   if (!res.ok) {
-    throw new StoreError('Failed to authenticate server with Firestore', 'FIRESTORE_AUTH_ERROR', 502);
+    const errBody = await res.json().catch(() => ({}));
+    const oauthErr = typeof errBody.error === 'string' ? errBody.error : `HTTP_${res.status}`;
+    throw new StoreError(
+      `Không thể xác thực Service Account với Firestore (${oauthErr}).`,
+      'FIRESTORE_AUTH_ERROR',
+      502
+    );
   }
 
   const data = await res.json();
@@ -293,7 +305,7 @@ export class FirestoreRestStore {
       const res = await this.request(`/${collectionName}?${qs.toString()}`, { method: 'GET' });
       if (res.status === 404) break;
       if (!res.ok) {
-        throw new StoreError(`Failed to list ${collectionName}`, 'FIRESTORE_ERROR', 502);
+        throw new StoreError(`Không đọc được dữ liệu ${collectionName} (HTTP ${res.status}).`, 'FIRESTORE_ERROR', 502);
       }
       const data = await res.json();
       if (Array.isArray(data.documents)) {

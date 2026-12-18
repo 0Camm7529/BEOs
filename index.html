@@ -479,7 +479,10 @@
         const persistenceReady = setPersistence(auth, browserSessionPersistence);
 
         const EMAIL_DOMAIN = "@beosstudio.app";
-        const REDIRECT_URL = "home/index.html";
+        const nextParam = new URLSearchParams(window.location.search).get("next") || "";
+        const REDIRECT_URL = nextParam.startsWith("/") && !nextParam.startsWith("//")
+            ? nextParam
+            : "home/index.html";
 
         let mode = "login";
         const tabLogin = document.getElementById("tab-login");

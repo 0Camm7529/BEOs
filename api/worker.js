@@ -2,6 +2,7 @@ import { handleGiftcodeRequest } from './lib/giftcode-service.js';
 
 const BLOCKED_STATIC_PREFIXES = [
   '/api/',
+  '/functions/',
   '/tests/',
   '/wrangler.toml',
   '/firestore.rules',

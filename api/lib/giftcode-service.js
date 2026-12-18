@@ -97,18 +97,46 @@ function parseOptionalExpiresAt(raw) {
   return new Date(ms).toISOString();
 }
 
+function stripQuotes(val) {
+  return String(val || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 function getStore(env, options) {
   if (options.store) return options.store;
+
+  let clientEmail = stripQuotes(env.FIREBASE_CLIENT_EMAIL);
+  let privateKey = String(env.FIREBASE_PRIVATE_KEY || '').trim();
+  let projectId = stripQuotes(env.FIREBASE_PROJECT_ID) || 'beos-34c67';
+
+  if ((!clientEmail || !privateKey) && env.FIREBASE_SERVICE_ACCOUNT) {
+    try {
+      const parsed =
+        typeof env.FIREBASE_SERVICE_ACCOUNT === 'string'
+          ? JSON.parse(env.FIREBASE_SERVICE_ACCOUNT)
+          : env.FIREBASE_SERVICE_ACCOUNT;
+      if (parsed && typeof parsed === 'object') {
+        clientEmail = clientEmail || stripQuotes(parsed.client_email);
+        privateKey = privateKey || String(parsed.private_key || '').trim();
+        projectId = stripQuotes(parsed.project_id) || projectId;
+      }
+    } catch {
+      // Invalid JSON will fall through to clear configuration error
+    }
+  }
+
   return new FirestoreRestStore({
-    projectId: env.FIREBASE_PROJECT_ID || 'beos-34c67',
-    clientEmail: env.FIREBASE_CLIENT_EMAIL || '',
-    privateKey: env.FIREBASE_PRIVATE_KEY || '',
+    projectId,
+    clientEmail,
+    privateKey,
   });
 }
 
 function assertAdmin(user, env) {
   const adminUid = String(env.ADMIN_UID || '').trim();
-  if (!adminUid || user.uid !== adminUid) {
+  if (!adminUid) {
+    throw new AuthError('Chưa cấu hình biến ADMIN_UID trên máy chủ.', 'ADMIN_NOT_CONFIGURED', 503);
+  }
+  if (user.uid !== adminUid) {
     throw new AuthError('Bạn không có quyền truy cập chức năng quản trị.', 'FORBIDDEN', 403);
   }
 }

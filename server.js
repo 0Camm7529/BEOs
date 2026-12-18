@@ -26,6 +26,7 @@ app.use((req, res, next) => {
     BLOCKED_STATIC_PATHS.includes(lower) ||
     lower.startsWith('/api/lib/') ||
     lower === '/api/worker.js' ||
+    lower.startsWith('/functions/') ||
     lower.startsWith('/tests/')
   ) {
     return res.status(404).send('Not found');
@@ -60,6 +61,7 @@ app.use('/api/giftcode', express.raw({ type: '*/*', limit: '64kb' }), async (req
       FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID || 'beos-34c67',
       FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL || '',
       FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY || '',
+      FIREBASE_SERVICE_ACCOUNT: process.env.FIREBASE_SERVICE_ACCOUNT || '',
       ADMIN_UID: process.env.ADMIN_UID || '',
     };
 
