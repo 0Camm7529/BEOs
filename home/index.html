@@ -402,6 +402,12 @@
             font-size: 0.8rem;
         }
 
+        .drawer-pinned-box {
+            flex-shrink: 0;
+            padding: 10px 12px 12px;
+            background-color: var(--bg-surface);
+        }
+
         /* Drawer Footer: Logout */
         .drawer-footer {
             padding: 14px 12px 18px;
@@ -635,6 +641,292 @@
             color: var(--text-muted);
         }
 
+
+        .topbar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .coins-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background-color: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            color: #fde68a;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .coins-pill:hover {
+            background-color: rgba(245, 158, 11, 0.2);
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .coins-pill i {
+            color: #fbbf24;
+            font-size: 0.82rem;
+        }
+
+        .vip-btn-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fef3c7;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: filter 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
+        }
+
+        .vip-btn-top:hover {
+            filter: brightness(1.12);
+            border-color: rgba(251, 191, 36, 0.65);
+        }
+
+        .vip-btn-top:active {
+            transform: scale(0.96);
+        }
+
+        .vip-btn-top i {
+            color: #fbbf24;
+            font-size: 0.78rem;
+        }
+
+        .user-coins {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #fde68a;
+        }
+
+        .user-coins i {
+            color: #fbbf24;
+            font-size: 0.72rem;
+        }
+
+        /* Two boxed sections inside drawer */
+        .drawer-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px;
+            border-radius: 14px;
+            background-color: rgba(6, 12, 24, 0.52);
+            border: 1px solid var(--border);
+        }
+
+        .drawer-box-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 6px 4px;
+        }
+
+        .drawer-link.vip-link {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08));
+            border-color: rgba(251, 191, 36, 0.28);
+            color: #fef3c7;
+        }
+
+        .drawer-link.vip-link:hover {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .drawer-link.vip-link .drawer-link-left i {
+            color: #fbbf24;
+        }
+
+        .drawer-link.coins-link .drawer-link-left i {
+            color: #fbbf24;
+        }
+
+        .drawer-link.code-link .drawer-link-left i {
+            color: #34d399;
+        }
+
+        .badge-vip {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 99px;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            letter-spacing: 0.3px;
+        }
+
+        /* VIP Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .vip-modal {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--bg-surface);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 20px;
+            padding: 22px 20px 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            transform: translateY(10px) scale(0.97);
+            transition: transform 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-backdrop.open .vip-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .vip-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .vip-modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vip-modal-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fbbf24;
+            font-size: 1.05rem;
+        }
+
+        .vip-modal-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .vip-modal-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .vip-feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .vip-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 13px;
+            background-color: var(--bg-inner);
+            border: 1px solid rgba(59, 130, 246, 0.14);
+        }
+
+        .vip-feature-item i {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: rgba(251, 191, 36, 0.14);
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .vip-feature-text strong {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .vip-feature-text span {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .vip-modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .vip-action-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background-color: var(--bg-inner);
+            color: var(--text-main);
+            transition: background-color 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+        }
+
+        .vip-action-btn.primary {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #05080f;
+        }
+
+        .vip-action-btn:hover {
+            filter: brightness(1.08);
+            border-color: var(--border-hover);
+        }
+
         /* Footer */
         .footer {
             position: relative;
@@ -646,11 +938,22 @@
         }
 
         @media (min-width: 640px) {
-            .topbar-inner { padding: 14px 20px; }
-            .container { padding: 48px 20px 44px; gap: 26px; }
+            .topbar-inner { max-width: 960px; padding: 16px 24px; }
+            .brand { font-size: 1.02rem; gap: 10px; }
+            .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
+            .coins-pill { padding: 8px 14px; font-size: 0.88rem; }
+            .vip-btn-top { padding: 8px 14px; font-size: 0.85rem; }
+            .menu-toggle-btn { width: 42px; height: 42px; font-size: 1.08rem; }
+            .container { max-width: 960px; padding: 48px 24px 44px; gap: 26px; }
             .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
             .subject-card { padding: 22px; }
-            .drawer { width: 320px; }
+            .drawer { width: 360px; }
+            .drawer-header { padding: 20px 20px 18px; }
+            .user-avatar { width: 46px; height: 46px; font-size: 1.08rem; }
+            .user-name { font-size: 0.98rem; }
+            .drawer-link { padding: 12px 14px; font-size: 0.92rem; }
+            .drawer-pinned-box { padding: 12px 14px 14px; }
+            .drawer-footer { padding: 14px 14px 20px; }
         }
     </style>
 </head>
@@ -662,9 +965,19 @@
                 <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
             </a>
-            <button type="button" class="menu-toggle-btn" id="menu-open-btn" aria-label="Mở menu" aria-controls="side-drawer" aria-expanded="false">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <div class="topbar-actions">
+                <a href="../coins/index.html" class="coins-pill" title="Coins của bạn">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="topbar-coins">0</span>
+                </a>
+                <button type="button" class="vip-btn-top" id="vip-open-top" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>VIP</span>
+                </button>
+                <button type="button" class="menu-toggle-btn" id="menu-open-btn" aria-label="Mở menu" aria-controls="side-drawer" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -679,6 +992,7 @@
                 </div>
                 <div class="user-meta">
                     <span class="user-name" id="nav-username">Đang tải...</span>
+                    <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
                 </div>
             </div>
             <button type="button" class="drawer-close" id="menu-close-btn" aria-label="Đóng menu">
@@ -687,43 +1001,69 @@
         </div>
 
         <nav class="drawer-body">
-            <a href="index.html" class="drawer-link active">
-                <span class="drawer-link-left">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Trang chủ</span>
-                </span>
-            </a>
-
-            <div class="drawer-group open" id="subject-group">
-                <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+            <!-- Ô trên: Điều hướng & chọn môn -->
+            <div class="drawer-box">
+                <div class="drawer-box-label">Học tập</div>
+                <a href="index.html" class="drawer-link active">
                     <span class="drawer-link-left">
-                        <i class="fa-solid fa-book-open"></i>
-                        <span>Môn học</span>
+                        <i class="fa-solid fa-house"></i>
+                        <span>Trang chủ</span>
                     </span>
-                    <i class="fa-solid fa-chevron-down chevron"></i>
-                </button>
-                <div class="drawer-submenu">
-                    <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link">
-                        <i class="fa-solid fa-code"></i>
-                        <span>Tin học 12 – HK1</span>
-                    </a>
-                    <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link">
-                        <i class="fa-solid fa-landmark"></i>
-                        <span>Lịch sử 12 – HK1</span>
-                    </a>
-                    <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
+                </a>
+
+                <div class="drawer-group open" id="subject-group">
+                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+                        <span class="drawer-link-left">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Môn học</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="drawer-submenu">
+                        <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link">
+                            <i class="fa-solid fa-code"></i>
+                            <span>Tin học 12 – HK1</span>
+                        </a>
+                        <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link">
+                            <i class="fa-solid fa-landmark"></i>
+                            <span>Lịch sử 12 – HK1</span>
+                        </a>
+                        <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="drawer-spacer"></div>
-
-            <div class="drawer-divider"></div>
-
-            <div class="drawer-placeholder" aria-disabled="true">
-                <i class="fa-solid fa-ellipsis"></i>
-                <span>Tính năng khác (sắp ra mắt)</span>
-            </div>
         </nav>
+
+        <!-- Ô tính năng -->
+        <div class="drawer-pinned-box">
+            <div class="drawer-box">
+                <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
+                <button type="button" class="drawer-link vip-link" id="vip-open-drawer" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
+                    <span class="drawer-link-left">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>Tính năng VIP</span>
+                    </span>
+                    <span class="badge-vip">VIP</span>
+                </button>
+
+                <a href="../coins/index.html" class="drawer-link coins-link subject-link">
+                    <span class="drawer-link-left">
+                        <i class="fa-solid fa-coins"></i>
+                        <span>Kiếm coins</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right chevron"></i>
+                </a>
+
+                <a href="../code/index.html" class="drawer-link code-link subject-link">
+                    <span class="drawer-link-left">
+                        <i class="fa-solid fa-ticket"></i>
+                        <span>Nhập mã</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right chevron"></i>
+                </a>
+            </div>
+        </div>
 
         <div class="drawer-footer">
             <button type="button" class="drawer-logout" id="logout-btn">
@@ -757,8 +1097,9 @@
                     <div class="card-body">
                         <div class="subject-title">Tin học 12 – HK1</div>
                         <div class="tag-row">
-                            <span class="mini-tag"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
-                            <span class="mini-tag"><i class="fa-regular fa-clock"></i> 45 phút</span>
+                            <span class="mini-tag" title="Ngân hàng đề"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
+                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 24 TN + 4 Đ/S </span>
+                            <span class="mini-tag" title="Thời gian làm bài"><i class="fa-regular fa-clock"></i> 45 phút</span>
                         </div>
                     </div>
                 </a>
@@ -774,8 +1115,9 @@
                     <div class="card-body">
                         <div class="subject-title">Lịch sử 12 – HK1</div>
                         <div class="tag-row">
-                            <span class="mini-tag"><i class="fa-solid fa-list-check"></i> 24 câu TN</span>
-                            <span class="mini-tag"><i class="fa-solid fa-circle-check"></i> 4 câu Đ/S</span>
+                            <span class="mini-tag" title="Ngân hàng đề"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
+                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 24 TN + 4 Đ/S</span>
+                            <span class="mini-tag" title="Thời gian làm bài"><i class="fa-regular fa-clock"></i> 45 phút</span>
                         </div>
                     </div>
                 </a>
@@ -790,6 +1132,52 @@
             </div>
         </section>
     </main>
+
+    <!-- VIP Features Modal -->
+    <div class="modal-backdrop" id="vip-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vip-modal-title" aria-hidden="true">
+        <div class="vip-modal">
+            <div class="vip-modal-head">
+                <div class="vip-modal-title-wrap">
+                    <div class="vip-modal-icon">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div>
+                        <div class="vip-modal-title" id="vip-modal-title">Đặc quyền VIP</div>
+                        <div class="vip-modal-sub">Trải nghiệm ôn tập tốt hơn</div>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close" id="vip-close-btn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="vip-feature-list">
+                <div class="vip-feature-item">
+                    <i class="fa-solid fa-infinity"></i>
+                    <div class="vip-feature-text">
+                        <strong>Làm bài vô hạn</strong>
+                        <span>Không giới hạn số lượt làm bài ôn tập mỗi ngày.</span>
+                    </div>
+                </div>
+                <div class="vip-feature-item">
+                    <i class="fa-solid fa-ban"></i>
+                    <div class="vip-feature-text">
+                        <strong>Không quảng cáo</strong>
+                        <span>Loại bỏ hoàn toàn quảng cáo khi sử dụng.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vip-modal-actions">
+                <a href="../code/index.html" class="vip-action-btn">
+                    <i class="fa-solid fa-ticket"></i> Nhập mã VIP
+                </a>
+                <a href="../coins/index.html" class="vip-action-btn primary">
+                    <i class="fa-solid fa-coins"></i> Kiếm coins
+                </a>
+            </div>
+        </div>
+    </div>
 
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
@@ -817,9 +1205,33 @@
             closeBtn.addEventListener('click', () => setMenuOpen(false));
             backdrop.addEventListener('click', () => setMenuOpen(false));
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && drawer.classList.contains('open')) {
+            const vipBackdrop = document.getElementById('vip-modal-backdrop');
+            const vipOpenTop = document.getElementById('vip-open-top');
+            const vipOpenDrawer = document.getElementById('vip-open-drawer');
+            const vipCloseBtn = document.getElementById('vip-close-btn');
+
+            function setVipModalOpen(isOpen) {
+                vipBackdrop.classList.toggle('open', isOpen);
+                vipBackdrop.setAttribute('aria-hidden', String(!isOpen));
+                if (isOpen && drawer.classList.contains('open')) {
                     setMenuOpen(false);
+                }
+            }
+
+            vipOpenTop.addEventListener('click', () => setVipModalOpen(true));
+            vipOpenDrawer.addEventListener('click', () => setVipModalOpen(true));
+            vipCloseBtn.addEventListener('click', () => setVipModalOpen(false));
+            vipBackdrop.addEventListener('click', (e) => {
+                if (e.target === vipBackdrop) setVipModalOpen(false);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (vipBackdrop.classList.contains('open')) {
+                        setVipModalOpen(false);
+                    } else if (drawer.classList.contains('open')) {
+                        setMenuOpen(false);
+                    }
                 }
             });
 
@@ -880,6 +1292,29 @@
             avatarEl.textContent = initial;
         }
 
+        const topbarCoinsEl = document.getElementById("topbar-coins");
+        const drawerCoinsEl = document.getElementById("drawer-coins");
+
+        function updateCoinsUI(amount) {
+            const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+            const formatted = val.toLocaleString("vi-VN");
+            topbarCoinsEl.textContent = formatted;
+            drawerCoinsEl.textContent = formatted;
+        }
+
+        async function loadUserCoins(uid) {
+            try {
+                const snap = await getDoc(doc(db, "users", uid));
+                if (snap.exists() && snap.data().coins !== undefined) {
+                    updateCoinsUI(snap.data().coins);
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không đọc được coins từ Firestore:", err);
+            }
+            updateCoinsUI(0);
+        }
+
         async function syncTin12Progress(uid) {
             try {
                 const snap = await getDoc(doc(db, "users", uid, "progress", PROGRESS_DOC_ID));
@@ -901,6 +1336,7 @@
                     usernameEl.textContent = name;
                     renderAvatar(user, name);
                     syncTin12Progress(user.uid);
+                    loadUserCoins(user.uid);
                 } else {
                     window.location.replace(LOGIN_URL);
                 }
