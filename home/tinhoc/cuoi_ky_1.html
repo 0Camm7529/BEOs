@@ -632,7 +632,6 @@
                         <div class="card-title">Đề ôn tập HK1 – Tin học 12</div>
                     </div>
                 </div>
-                <span class="status-pill" id="status-pill"></span>
             </div>
 
             <div class="info-grid">
@@ -654,23 +653,10 @@
                 </div>
             </div>
 
-            <div class="saved-box" id="saved-box">
-                <div class="saved-row">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span id="saved-note-text"></span>
-                </div>
-                <div class="mini-progress-track">
-                    <div class="mini-progress-fill" id="saved-progress-fill"></div>
-                </div>
-            </div>
-
             <div class="actions">
                 <a href="testck1.html" class="btn-primary" id="start-btn">
                     <i class="fa-solid fa-play"></i> Bắt đầu làm bài
                 </a>
-                <button type="button" class="btn-secondary" id="new-exam-btn">
-                    <i class="fa-solid fa-shuffle"></i> Làm đề mới
-                </button>
             </div>
         </section>
 
@@ -693,26 +679,17 @@
     </main>
 
     <footer class="footer">
-        © BEOs Studio
+        BEOs Studio • Đề cương ôn tập HKI Tin học 12 – Trường THPT Phạm Hùng
     </footer>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-        import {
-            getAuth,
-            setPersistence,
-            browserSessionPersistence,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import {
             getFirestore,
-            doc,
-            getDoc,
-            deleteDoc,
             collection,
             getDocs
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
@@ -725,32 +702,17 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        getAnalytics(app);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        const EXAM_ID = 'tin12_hk1';
         const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
         const HISTORY_KEY = 'beos_tin12_hk1_history_v1';
-        const PROGRESS_DOC_ID = 'tin12_hk1';
         const LOGIN_URL = '../../index.html';
 
-        let currentUid = null;
-
-        const pill = document.getElementById('status-pill');
-        const box = document.getElementById('saved-box');
-        const noteText = document.getElementById('saved-note-text');
-        const fill = document.getElementById('saved-progress-fill');
         const startBtn = document.getElementById('start-btn');
-        const newBtn = document.getElementById('new-exam-btn');
         const historyList = document.getElementById('history-list');
         const historyCount = document.getElementById('history-count');
-
-        function formatTime(sec) {
-            const safe = Math.max(0, Math.round(Number(sec) || 0));
-            const m = String(Math.floor(safe / 60)).padStart(2, '0');
-            const s = String(safe % 60).padStart(2, '0');
-            return `${m}:${s}`;
-        }
 
         function formatDurationText(sec) {
             const safe = Math.max(0, Math.round(Number(sec) || 0));
@@ -792,53 +754,21 @@
         }
 
         function formatCorrectCount(item) {
-            if (typeof item.correctCount === 'number') {
-                return item.correctCount;
+            if (typeof item.mcqRight === 'number' || typeof item.tfRightSubs === 'number') {
+                const mcqR = item.mcqRight ?? 0;
+                const mcqT = item.mcqTotal ?? 24;
+                const tfR = item.tfRightSubs ?? 0;
+                const tfT = item.tfTotalSubs ?? 16;
+                return `P.I: ${mcqR}/${mcqT} • P.II: ${tfR}/${tfT} ý`;
             }
-            const mcq = typeof item.mcqCorrect === 'number' ? item.mcqCorrect : 0;
-            const tf = typeof item.tfCorrect === 'number' ? item.tfCorrect : 0;
-            if (typeof item.mcqCorrect === 'number' || typeof item.tfCorrect === 'number') {
-                return mcq + tf;
-            }
-            if (typeof item.correctText === 'string' && item.correctText.trim()) {
-                return item.correctText;
-            }
+            if (typeof item.correctCount === 'number') return item.correctCount;
             return 0;
         }
 
-        function renderSavedState(s) {
-            if (!s || !Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) {
-                pill.className = 'status-pill';
-                box.classList.remove('show');
-                newBtn.classList.remove('show');
-                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Bắt đầu làm bài';
-                return;
-            }
-
-            const mcqDone = s.ansMcq.filter(v => v !== null).length;
-            const tfDone = s.ansTf.filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
-            const tfSubDone = s.ansTf.flat().filter(v => v !== null).length;
-            const pct = Math.min(100, Math.round(((mcqDone + tfSubDone) / (24 + 16)) * 100));
-
-            if (s.isSubmitted) {
-                pill.className = 'status-pill done';
-                pill.innerHTML = '<i class="fa-solid fa-check"></i> Đã nộp bài';
-                noteText.textContent = `Bạn đã hoàn thành một đề trước đó (${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai).`;
-                startBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Xem lại bài làm';
-            } else {
-                pill.className = 'status-pill in-progress';
-                pill.innerHTML = '<i class="fa-solid fa-clock"></i> Đang làm dở';
-                noteText.textContent = `Tiến trình đã lưu: ${mcqDone}/24 câu TN • ${tfDone}/4 câu Đ/S • Còn lại ${formatTime(s.timeLeft)}.`;
-                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm bài';
-            }
-
-            fill.style.width = `${pct}%`;
-            box.classList.add('show');
-            newBtn.classList.add('show');
-        }
-
         function renderHistory(items) {
-            const sorted = [...items].sort((a, b) => toMillis(b.submittedAt) - toMillis(a.submittedAt));
+            const sorted = [...items].sort((a, b) =>
+                toMillis(b.createdAt || b.submittedAt) - toMillis(a.createdAt || a.submittedAt)
+            );
             historyCount.textContent = `${sorted.length} lượt`;
 
             if (sorted.length === 0) {
@@ -852,9 +782,9 @@
             }
 
             historyList.innerHTML = sorted.map((item) => {
-                const scoreNum = Number(item.score) || 0;
-                const duration = formatDurationText(item.durationSec);
-                const submitted = formatSubmittedAt(item.submittedAt);
+                const scoreNum = Number(item.totalScore ?? item.score ?? 0);
+                const duration = formatDurationText(item.timeSpentSeconds ?? item.durationSec);
+                const submitted = formatSubmittedAt(item.createdAt || item.submittedAt);
                 const correctVal = formatCorrectCount(item);
 
                 return `
@@ -881,7 +811,7 @@
                             <div class="history-row">
                                 <span class="history-row-label">
                                     <i class="fa-regular fa-circle-check"></i>
-                                    <span>Số lượng đúng</span>
+                                    <span>Số lượng đúng:</span>
                                 </span>
                                 <span class="history-row-value correct">${correctVal}</span>
                             </div>
@@ -889,15 +819,6 @@
                     </article>
                 `;
             }).join('');
-        }
-
-        function loadLocalState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
         }
 
         function loadLocalHistory() {
@@ -910,78 +831,46 @@
             }
         }
 
-        async function checkSavedExam(uid) {
-            try {
-                const snap = await getDoc(doc(db, 'users', uid, 'progress', PROGRESS_DOC_ID));
-                if (snap.exists()) {
-                    const cloudState = snap.data();
-                    try {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudState));
-                    } catch (e) {}
-                    renderSavedState(cloudState);
-                    return;
-                }
-            } catch (err) {
-                console.warn('Không đọc được tiến trình từ Firestore:', err);
-            }
-            renderSavedState(loadLocalState());
-        }
-
         async function loadExamHistory(uid) {
             try {
-                const colRef = collection(db, 'users', uid, 'progress', PROGRESS_DOC_ID, 'history');
+                const colRef = collection(db, 'users', uid, 'exam_results');
                 const snap = await getDocs(colRef);
-                if (!snap.empty) {
-                    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    try {
-                        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.map(it => ({
-                            ...it,
-                            submittedAt: toMillis(it.submittedAt)
-                        }))));
-                    } catch (e) {}
-                    renderHistory(items);
-                    return;
-                }
+                const items = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .filter(it => !it.examId || it.examId === EXAM_ID);
+
+                try {
+                    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.map(it => ({
+                        ...it,
+                        createdAt: toMillis(it.createdAt || it.submittedAt)
+                    }))));
+                } catch (e) {}
+
+                renderHistory(items);
+                return;
             } catch (err) {
                 console.warn('Không đọc được lịch sử từ Firestore:', err);
             }
             renderHistory(loadLocalHistory());
         }
 
-        setPersistence(auth, browserSessionPersistence).then(() => {
-            onAuthStateChanged(auth, (user) => {
-                if (!user) {
-                    window.location.replace(LOGIN_URL);
-                    return;
-                }
-                currentUid = user.uid;
-                checkSavedExam(currentUid);
-                loadExamHistory(currentUid);
-            });
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.replace(LOGIN_URL);
+                return;
+            }
+            loadExamHistory(user.uid);
         });
 
         startBtn.addEventListener('click', (e) => {
             if (!auth.currentUser) {
                 e.preventDefault();
                 window.location.replace(LOGIN_URL);
-            }
-        });
-
-        newBtn.addEventListener('click', async () => {
-            if (!auth.currentUser) {
-                window.location.replace(LOGIN_URL);
                 return;
             }
-            newBtn.disabled = true;
             try {
                 localStorage.removeItem(STORAGE_KEY);
-                if (currentUid) {
-                    await deleteDoc(doc(db, 'users', currentUid, 'progress', PROGRESS_DOC_ID));
-                }
-            } catch (err) {
-                console.warn('Không xóa được tiến trình cũ trên Firestore:', err);
-            }
-            window.location.href = 'testck1.html';
+            } catch (err) {}
         });
     </script>
 </body>
