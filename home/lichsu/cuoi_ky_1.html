@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Ôn tập HK1 - Lịch sử 12 | BEOs Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #05080f;
+            --bg-navy: #091224;
+            --bg-blue-mid: #0e1e3a;
+            --card-surface: rgba(11, 20, 38, 0.84);
+            --card-inner: rgba(5, 10, 20, 0.62);
+            --card-hover: rgba(18, 34, 64, 0.92);
+            --border: rgba(59, 130, 246, 0.16);
+            --border-hover: rgba(96, 165, 250, 0.42);
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #60a5fa;
+            --accent-soft: #93c5fd;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --success: #34d399;
+            --success-bright: #4ade80;
+            --success-bg: rgba(16, 185, 129, 0.13);
+            --success-border: rgba(52, 211, 153, 0.38);
+            --warning: #fbbf24;
+            --warning-bg: rgba(245, 158, 11, 0.13);
+            --warning-border: rgba(251, 191, 36, 0.36);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-black);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse 65% 45% at 50% -10%, rgba(37, 99, 235, 0.28) 0%, transparent 70%),
+                radial-gradient(circle at 88% 92%, rgba(29, 78, 216, 0.22) 0%, transparent 50%),
+                linear-gradient(160deg, var(--bg-black) 0%, var(--bg-navy) 55%, var(--bg-blue-mid) 100%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Subtle background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(96, 165, 250, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(96, 165, 250, 0.035) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 30%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top Navigation Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background: rgba(5, 9, 18, 0.72);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .topbar-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            background: rgba(15, 28, 54, 0.72);
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+        }
+
+        .home-btn:hover {
+            background: rgba(29, 78, 216, 0.22);
+            border-color: var(--border-hover);
+            color: #ffffff;
+        }
+
+        .home-btn:active {
+            transform: scale(0.97);
+        }
+
+        .brand-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+        }
+
+        .brand-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.85);
+        }
+
+        /* Main Layout */
+        .container {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 32px 16px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: rgba(29, 78, 216, 0.16);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            color: #bfdbfe;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.25px;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.75rem, 5vw, 2.35rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 35%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Exam Card & History Card */
+        .menu-card,
+        .history-card {
+            position: relative;
+            background: var(--card-surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px 18px;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+            overflow: hidden;
+        }
+
+        .history-card {
+            gap: 0;
+        }
+
+        .menu-card::before,
+        .history-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.65), transparent);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(30, 58, 138, 0.24));
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-soft);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .card-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .status-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pill.in-progress {
+            display: inline-flex;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+        }
+
+        .status-pill.done {
+            display: inline-flex;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success);
+        }
+
+        /* Info Grid (2 columns: Phần I & Phần II) */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            background: var(--card-inner);
+            border: 1px solid rgba(59, 130, 246, 0.12);
+            border-radius: 14px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .info-item:hover {
+            border-color: rgba(96, 165, 250, 0.34);
+            transform: translateY(-1px);
+        }
+
+        .info-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .info-icon {
+            font-size: 0.75rem;
+            color: rgba(96, 165, 250, 0.65);
+        }
+
+        .info-value {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #e2e8f0;
+        }
+
+        .info-note {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* Saved Progress Box */
+        .saved-box {
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+            padding: 13px 15px;
+            border-radius: 14px;
+            background: rgba(29, 78, 216, 0.12);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+        }
+
+        .saved-box.show {
+            display: flex;
+        }
+
+        .saved-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #dbeafe;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .saved-row i {
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .mini-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            transition: width 0.35s ease;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: filter 0.18s ease, transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn-primary {
+            border: 1px solid rgba(96, 165, 250, 0.38);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.44);
+        }
+
+        .btn-secondary {
+            display: none;
+            border: 1px solid var(--border);
+            background: rgba(5, 10, 20, 0.65);
+            color: var(--text-main);
+        }
+
+        .btn-secondary.show {
+            display: inline-flex;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-hover);
+            background: var(--card-hover);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-primary:active, .btn-secondary:active {
+            transform: scale(0.985);
+        }
+
+        /* History Section (Collapsible) */
+        .history-header {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: inherit;
+        }
+
+        .history-header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-chevron {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: transform 0.25s ease, color 0.2s ease;
+        }
+
+        .history-header:hover .history-chevron {
+            color: var(--accent-soft);
+        }
+
+        .history-card.open .history-chevron {
+            transform: rotate(180deg);
+            color: var(--accent-soft);
+        }
+
+        .history-collapse {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .history-card.open .history-collapse {
+            display: block;
+        }
+
+        .history-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-title-wrap i {
+            color: var(--accent-soft);
+            font-size: 1rem;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .history-count {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-soft);
+            background: rgba(29, 78, 216, 0.16);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            padding: 3px 9px;
+            border-radius: 99px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* History Card Item (matching reference layout) */
+        .history-item {
+            background: var(--card-inner);
+            border: 1px solid rgba(59, 130, 246, 0.16);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .history-item:hover {
+            border-color: rgba(96, 165, 250, 0.36);
+            background: rgba(11, 20, 38, 0.72);
+        }
+
+        .history-score-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px 18px 16px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+        }
+
+        .history-score-label {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .history-score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .history-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 16px 18px 18px;
+        }
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.94rem;
+        }
+
+        .history-row-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .history-row-label i {
+            width: 18px;
+            text-align: center;
+            font-size: 1rem;
+            color: var(--accent-soft);
+            flex-shrink: 0;
+        }
+
+        .history-row-value {
+            color: var(--text-main);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .history-row-value.correct {
+            color: var(--success-bright);
+            font-weight: 800;
+        }
+
+        .history-empty {
+            background: var(--card-inner);
+            border: 1px dashed rgba(96, 165, 250, 0.22);
+            border-radius: 14px;
+            padding: 24px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: 0.84rem;
+        }
+
+        .history-empty i {
+            font-size: 1.3rem;
+            color: rgba(96, 165, 250, 0.45);
+        }
+
+        .footer {
+            position: relative;
+            z-index: 1;
+            padding: 10px 16px 26px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.74rem;
+        }
+
+        @media (min-width: 640px) {
+            .topbar-inner { padding: 13px 20px; }
+            .container { padding: 40px 20px 36px; gap: 22px; }
+            .menu-card { padding: 26px; gap: 20px; }
+            .history-card { padding: 26px; gap: 0; }
+            .actions { flex-direction: row; }
+            .actions .btn-primary { flex: 1.4; }
+            .actions .btn-secondary { flex: 1; }
+            .history-score-head { padding: 20px 24px 18px; }
+            .history-rows { padding: 18px 24px 20px; gap: 15px; }
+            .history-row { font-size: 0.96rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="../index.html" class="home-btn" title="Quay về trang chủ">
+                <i class="fa-solid fa-house"></i>
+                <span>Trang chủ</span>
+            </a>
+            <div class="brand-tag">
+                <span class="brand-dot"></span>
+                <span>BEOs Studio</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <header class="hero">
+            <span class="badge">
+                <i class="fa-solid fa-graduation-cap"></i> THPT Phạm Hùng • HK1 (2026–2027)
+            </span>
+            <h1>Ôn tập Lịch sử 12</h1>
+        </header>
+
+        <section class="menu-card">
+            <div class="card-top">
+                <div class="card-title-wrap">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Đề ôn tập HK1 – Lịch sử 12</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Phần I</span>
+                        <i class="fa-solid fa-list-check info-icon"></i>
+                    </div>
+                    <span class="info-value">24 câu TN</span>
+                    <span class="info-note">0,25 đ/câu (6,0 đ)</span>
+                </div>
+                <div class="info-item">
+                    <div class="info-head">
+                        <span class="info-label">Phần II</span>
+                        <i class="fa-solid fa-circle-check info-icon"></i>
+                    </div>
+                    <span class="info-value">4 câu Đ/S</span>
+                    <span class="info-note">Tối đa 1,0 đ/câu (4,0 đ)</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="testck1.html" class="btn-primary" id="start-btn">
+                    <i class="fa-solid fa-play"></i> Bắt đầu làm bài
+                </a>
+            </div>
+        </section>
+
+        <section class="history-card" id="history-card" aria-labelledby="history-heading">
+            <button type="button" class="history-header" id="history-toggle" aria-expanded="false" aria-controls="history-collapse">
+                <div class="history-title-wrap">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h2 class="history-title" id="history-heading">Lịch sử bài đã làm</h2>
+                </div>
+                <div class="history-header-right">
+                    <span class="history-count" id="history-count">0 lượt</span>
+                    <i class="fa-solid fa-chevron-down history-chevron" aria-hidden="true"></i>
+                </div>
+            </button>
+
+            <div class="history-collapse" id="history-collapse">
+                <div class="history-list" id="history-list">
+                    <div class="history-empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <span>Đang tải lịch sử làm bài...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        BEOs Studio • Đề cương ôn tập HKI Lịch sử 12 – Trường THPT Phạm Hùng
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const EXAM_ID = 'su12_hk1';
+        const STORAGE_KEY = 'beos_su12_hk1_state_v1';
+        const HISTORY_KEY = 'beos_su12_hk1_history_v1';
+        const LOGIN_URL = '../../index.html';
+
+        const startBtn = document.getElementById('start-btn');
+        const historyList = document.getElementById('history-list');
+        const historyCount = document.getElementById('history-count');
+        const historyCard = document.getElementById('history-card');
+        const historyToggle = document.getElementById('history-toggle');
+
+        historyToggle.addEventListener('click', () => {
+            const isOpen = historyCard.classList.toggle('open');
+            historyToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        function formatDurationText(sec) {
+            const safe = Math.max(0, Math.round(Number(sec) || 0));
+            const m = Math.floor(safe / 60);
+            const s = safe % 60;
+            if (m === 0) return `${s} giây`;
+            if (s === 0) return `${m} phút`;
+            return `${m} phút ${s} giây`;
+        }
+
+        function toMillis(val) {
+            if (!val) return 0;
+            if (typeof val === 'number') return val;
+            if (typeof val === 'string') {
+                const parsed = Date.parse(val);
+                return Number.isNaN(parsed) ? 0 : parsed;
+            }
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (typeof val.seconds === 'number') return val.seconds * 1000;
+            return 0;
+        }
+
+        function formatSubmittedAt(val) {
+            const ms = toMillis(val);
+            if (!ms) return 'Không rõ thời gian';
+            const d = new Date(ms);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+
+        function formatScore(score) {
+            const n = Number(score);
+            if (Number.isNaN(n)) return '0';
+            return Number(n.toFixed(2)).toString();
+        }
+
+        function formatCorrectCount(item) {
+            if (typeof item.mcqRight === 'number' || typeof item.tfRightSubs === 'number') {
+                const mcqR = item.mcqRight ?? 0;
+                const mcqT = item.mcqTotal ?? 24;
+                const tfR = item.tfRightSubs ?? 0;
+                const tfT = item.tfTotalSubs ?? 16;
+                return `P.I: ${mcqR}/${mcqT} • P.II: ${tfR}/${tfT} ý`;
+            }
+            if (typeof item.correctCount === 'number') return item.correctCount;
+            return 0;
+        }
+
+        function renderHistory(items) {
+            const sorted = [...items].sort((a, b) =>
+                toMillis(b.createdAt || b.submittedAt) - toMillis(a.createdAt || a.submittedAt)
+            );
+            historyCount.textContent = `${sorted.length} lượt`;
+
+            if (sorted.length === 0) {
+                historyList.innerHTML = `
+                    <div class="history-empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <span>Chưa có bài làm nào được nộp.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = sorted.map((item) => {
+                const scoreNum = Number(item.totalScore ?? item.score ?? 0);
+                const duration = formatDurationText(item.timeSpentSeconds ?? item.durationSec);
+                const submitted = formatSubmittedAt(item.createdAt || item.submittedAt);
+                const correctVal = formatCorrectCount(item);
+
+                return `
+                    <article class="history-item">
+                        <div class="history-score-head">
+                            <span class="history-score-label">Điểm của bạn:</span>
+                            <span class="history-score-value">${formatScore(scoreNum)}</span>
+                        </div>
+                        <div class="history-rows">
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>Thời gian làm bài:</span>
+                                </span>
+                                <span class="history-row-value">${duration}</span>
+                            </div>
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-bell"></i>
+                                    <span>Thời gian nộp bài:</span>
+                                </span>
+                                <span class="history-row-value">${submitted}</span>
+                            </div>
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-circle-check"></i>
+                                    <span>Số lượng đúng:</span>
+                                </span>
+                                <span class="history-row-value correct">${correctVal}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function loadLocalHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        async function loadExamHistory(uid) {
+            try {
+                const colRef = collection(db, 'users', uid, 'exam_results');
+                const snap = await getDocs(colRef);
+                const items = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .filter(it => it.examId === EXAM_ID);
+
+                try {
+                    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.map(it => ({
+                        ...it,
+                        createdAt: toMillis(it.createdAt || it.submittedAt)
+                    }))));
+                } catch (e) {}
+
+                renderHistory(items);
+                return;
+            } catch (err) {
+                console.warn('Không đọc được lịch sử từ Firestore:', err);
+            }
+            renderHistory(loadLocalHistory());
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.replace(LOGIN_URL);
+                return;
+            }
+            loadExamHistory(user.uid);
+        });
+
+        startBtn.addEventListener('click', (e) => {
+            if (!auth.currentUser) {
+                e.preventDefault();
+                window.location.replace(LOGIN_URL);
+                return;
+            }
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {}
+        });
+    </script>
+</body>
+</html>
