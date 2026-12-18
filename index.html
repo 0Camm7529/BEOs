@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chọn Môn Ôn Tập - BEOs Studio</title>
+    <title>Đăng nhập - BEOs Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,22 +11,16 @@
     <style>
         :root {
             --bg-black: #05080f;
-            --bg-navy: #091224;
             --bg-surface: #0b1426;
-            --bg-surface-hover: #101e38;
             --bg-inner: #060c18;
             --border: rgba(59, 130, 246, 0.16);
-            --border-hover: rgba(96, 165, 250, 0.45);
+            --border-focus: rgba(96, 165, 250, 0.55);
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --accent: #60a5fa;
             --accent-soft: #93c5fd;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
-            --danger: #f87171;
-            --danger-bg: rgba(239, 68, 68, 0.12);
-            --danger-border: rgba(248, 113, 113, 0.32);
         }
 
         *, *::before, *::after {
@@ -42,23 +36,20 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             color: var(--text-main);
             background-color: var(--bg-black);
-            overflow-x: hidden;
         }
 
         body {
             display: flex;
             flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
             background:
                 radial-gradient(ellipse 70% 45% at 50% -10%, rgba(37, 99, 235, 0.22) 0%, transparent 70%),
                 linear-gradient(180deg, #060b16 0%, #05080f 100%);
             position: relative;
         }
 
-        body.menu-open {
-            overflow: hidden;
-        }
-
-        /* Subtle grid overlay */
         body::before {
             content: '';
             position: fixed;
@@ -67,470 +58,28 @@
                 linear-gradient(rgba(96, 165, 250, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(96, 165, 250, 0.03) 1px, transparent 1px);
             background-size: 40px 40px;
-            mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, #000 20%, transparent 100%);
-            -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, #000 20%, transparent 100%);
+            mask-image: radial-gradient(ellipse 80% 55% at 50% 25%, #000 20%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 25%, #000 20%, transparent 100%);
             pointer-events: none;
             z-index: 0;
         }
 
-        /* Topbar */
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            width: 100%;
-            background-color: rgba(6, 11, 22, 0.92);
-            border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-
-        .topbar-inner {
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 13px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            font-size: 0.94rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            color: var(--text-main);
-            text-decoration: none;
-        }
-
-        .brand-mark {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background-color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 0.78rem;
-        }
-
-        /* Hamburger Button */
-        .menu-toggle-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
-        }
-
-        .menu-toggle-btn:hover {
-            background-color: var(--bg-surface-hover);
-            border-color: var(--border-hover);
-            color: var(--accent-soft);
-        }
-
-        .menu-toggle-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Drawer Overlay */
-        .drawer-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 14, 0.72);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.22s ease;
-            z-index: 100;
-        }
-
-        .drawer-backdrop.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* Slide-over Menu Drawer */
-        .drawer {
-            position: fixed;
-            top: 0;
-            right: 0;
-            width: min(320px, 86vw);
-            height: 100dvh;
-            background-color: var(--bg-surface);
-            border-left: 1px solid var(--border);
-            box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
-            display: flex;
-            flex-direction: column;
-            transform: translateX(100%);
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 110;
-            overflow: hidden;
-        }
-
-        .drawer.open {
-            transform: translateX(0);
-        }
-
-        /* Drawer Header: Avatar + Username + Close */
-        .drawer-header {
-            padding: 18px 18px 16px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            background-color: rgba(6, 12, 24, 0.55);
-        }
-
-        .drawer-user {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-        }
-
-        .user-avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            border: 1px solid rgba(96, 165, 250, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 1rem;
-            font-weight: 800;
-            flex-shrink: 0;
-            overflow: hidden;
-        }
-
-        .user-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .user-meta {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .user-name {
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #ffffff;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .drawer-close {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-        }
-
-        .drawer-close:hover {
-            background-color: var(--bg-surface-hover);
-            border-color: var(--border-hover);
-            color: #ffffff;
-        }
-
-        /* Drawer Navigation */
-        .drawer-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 14px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .drawer-link {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 11px 12px;
-            border-radius: 12px;
-            border: 1px solid transparent;
-            background: transparent;
-            color: var(--text-main);
-            text-decoration: none;
-            font-family: inherit;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-        }
-
-        .drawer-link:hover {
-            background-color: var(--bg-surface-hover);
-            border-color: var(--border);
-        }
-
-        .drawer-link.active {
-            background-color: rgba(37, 99, 235, 0.18);
-            border-color: rgba(96, 165, 250, 0.28);
-            color: #dbeafe;
-        }
-
-        .drawer-link-left {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .drawer-link-left i {
-            width: 18px;
-            text-align: center;
-            color: var(--accent-soft);
-            font-size: 0.9rem;
-        }
-
-        .chevron {
-            font-size: 0.72rem;
-            color: var(--text-dim);
-            transition: transform 0.2s ease;
-        }
-
-        .drawer-group.open .chevron {
-            transform: rotate(180deg);
-            color: var(--accent-soft);
-        }
-
-        /* Submenu for Subjects */
-        .drawer-submenu {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            margin: 4px 0 2px 18px;
-            padding-left: 12px;
-            border-left: 1px solid rgba(96, 165, 250, 0.22);
-        }
-
-        .drawer-group.open .drawer-submenu {
-            display: flex;
-        }
-
-        .submenu-item {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            padding: 9px 11px;
-            border-radius: 10px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.84rem;
-            font-weight: 600;
-            transition: background-color 0.16s ease, color 0.16s ease;
-        }
-
-        .submenu-item:hover {
-            background-color: var(--bg-surface-hover);
-            color: #ffffff;
-        }
-
-        .submenu-item i {
-            color: var(--accent);
-            font-size: 0.8rem;
-            width: 16px;
-            text-align: center;
-        }
-
-        .submenu-placeholder {
-            padding: 8px 11px;
-            font-size: 0.78rem;
-            color: var(--text-dim);
-        }
-
-        /* Spacer for future features */
-        .drawer-spacer {
-            flex: 1;
-            min-height: 24px;
-        }
-
-        .drawer-divider {
-            height: 1px;
-            background-color: var(--border);
-            margin: 8px 4px;
-        }
-
-        .drawer-placeholder {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px dashed rgba(96, 165, 250, 0.2);
-            color: var(--text-dim);
-            font-size: 0.82rem;
-            font-weight: 600;
-        }
-
-        .drawer-placeholder i {
-            width: 18px;
-            text-align: center;
-            font-size: 0.8rem;
-        }
-
-        .drawer-pinned-box {
-            flex-shrink: 0;
-            padding: 10px 12px 12px;
-            background-color: var(--bg-surface);
-        }
-
-        /* Drawer Footer: Logout */
-        .drawer-footer {
-            padding: 14px 12px 18px;
-            border-top: 1px solid var(--border);
-            background-color: rgba(6, 12, 24, 0.45);
-        }
-
-        .drawer-logout {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            background-color: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            color: #fecaca;
-            font-family: inherit;
-            font-size: 0.88rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.16s ease, transform 0.12s ease;
-        }
-
-        .drawer-logout:hover {
-            background-color: rgba(239, 68, 68, 0.24);
-        }
-
-        .drawer-logout:active {
-            transform: scale(0.985);
-        }
-
-        /* Main Container */
-        .container {
+        .login-card {
             position: relative;
             z-index: 1;
-            flex: 1;
             width: 100%;
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 36px 16px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 22px;
-        }
-
-        /* Hero */
-        .hero {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .hero-kicker {
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .hero h1 {
-            font-size: clamp(1.65rem, 4.8vw, 2.2rem);
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-        }
-
-        /* Section Label */
-        .section-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(59, 130, 246, 0.12);
-        }
-
-        .section-title {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.45px;
-        }
-
-        .section-count {
-            font-size: 0.74rem;
-            font-weight: 700;
-            color: var(--accent-soft);
-            background: rgba(29, 78, 216, 0.16);
-            border: 1px solid rgba(96, 165, 250, 0.2);
-            padding: 3px 9px;
-            border-radius: 99px;
-        }
-
-        /* Grid */
-        .subject-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 14px;
-        }
-
-        /* Subject Card */
-        .subject-card {
-            position: relative;
+            max-width: 400px;
             background-color: var(--bg-surface);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 20px;
-            text-decoration: none;
-            color: inherit;
+            border-radius: 20px;
+            padding: 28px 22px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
+            gap: 20px;
             overflow: hidden;
         }
 
-        .subject-card::before {
+        .login-card::before {
             content: '';
             position: absolute;
             top: 0;
@@ -540,827 +89,187 @@
             background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.55), transparent);
         }
 
-        .subject-card:hover {
-            background-color: var(--bg-surface-hover);
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-
-        .subject-card:active {
-            transform: scale(0.99);
-        }
-
-        .card-head {
+        .brand-row {
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            gap: 12px;
-        }
-
-        .icon-box {
-            width: 48px;
-            height: 48px;
-            border-radius: 13px;
-            background-color: rgba(37, 99, 235, 0.18);
-            border: 1px solid rgba(96, 165, 250, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-soft);
-            font-size: 1.25rem;
-            flex-shrink: 0;
-        }
-
-        .card-body {
-            display: flex;
-            flex-direction: column;
             gap: 10px;
         }
 
-        .subject-title {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.3;
-        }
-
-        .tag-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 7px;
-        }
-
-        .mini-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 9px;
-            border-radius: 8px;
-            background-color: var(--bg-inner);
-            border: 1px solid rgba(59, 130, 246, 0.12);
-            color: #cbd5e1;
-            font-size: 0.73rem;
-            font-weight: 600;
-        }
-
-        .mini-tag i {
-            color: var(--accent);
-            font-size: 0.68rem;
-        }
-
-        /* Placeholder Card */
-        .placeholder-card {
-            border: 1px dashed rgba(96, 165, 250, 0.22);
-            border-radius: 18px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            gap: 10px;
-            color: var(--text-dim);
-            background: rgba(11, 20, 38, 0.35);
-            min-height: 150px;
-        }
-
-        .placeholder-icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            border: 1px dashed rgba(96, 165, 250, 0.24);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            color: rgba(148, 163, 184, 0.55);
-        }
-
-        .placeholder-card strong {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-        }
-
-
-        .topbar-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .coins-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 11px;
+        .brand-mark {
+            width: 34px;
+            height: 34px;
             border-radius: 10px;
-            background-color: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            color: #fde68a;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color 0.16s ease, border-color 0.16s ease;
-        }
-
-        .coins-pill:hover {
-            background-color: rgba(245, 158, 11, 0.2);
-            border-color: rgba(251, 191, 36, 0.5);
-        }
-
-        .coins-pill i {
-            color: #fbbf24;
-            font-size: 0.82rem;
-        }
-
-        .vip-btn-top {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 7px 11px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16));
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            color: #fef3c7;
-            font-family: inherit;
-            font-size: 0.8rem;
-            font-weight: 800;
-            letter-spacing: 0.3px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: filter 0.16s ease, transform 0.12s ease, border-color 0.16s ease;
-        }
-
-        .vip-btn-top:hover {
-            filter: brightness(1.12);
-            border-color: rgba(251, 191, 36, 0.65);
-        }
-
-        .vip-btn-top:active {
-            transform: scale(0.96);
-        }
-
-        .vip-btn-top i {
-            color: #fbbf24;
-            font-size: 0.78rem;
-        }
-
-        .user-coins {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: #fde68a;
-        }
-
-        .user-coins i {
-            color: #fbbf24;
-            font-size: 0.72rem;
-        }
-
-        /* Two boxed sections inside drawer */
-        .drawer-box {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 10px;
-            border-radius: 14px;
-            background-color: rgba(6, 12, 24, 0.52);
-            border: 1px solid var(--border);
-        }
-
-        .drawer-box-label {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 2px 6px 4px;
-        }
-
-        .drawer-link.vip-link {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08));
-            border-color: rgba(251, 191, 36, 0.28);
-            color: #fef3c7;
-        }
-
-        .drawer-link.vip-link:hover {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
-            border-color: rgba(251, 191, 36, 0.5);
-        }
-
-        .drawer-link.vip-link .drawer-link-left i {
-            color: #fbbf24;
-        }
-
-        .drawer-link.coins-link .drawer-link-left i {
-            color: #fbbf24;
-        }
-
-        .drawer-link.code-link .drawer-link-left i {
-            color: #34d399;
-        }
-
-        .badge-vip {
-            font-size: 0.65rem;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 99px;
-            background: rgba(251, 191, 36, 0.2);
-            color: #fde68a;
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            letter-spacing: 0.3px;
-        }
-
-        /* VIP Modal */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 14, 0.78);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background-color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-            z-index: 200;
-        }
-
-        .modal-backdrop.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .vip-modal {
-            width: 100%;
-            max-width: 400px;
-            background-color: var(--bg-surface);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            border-radius: 20px;
-            padding: 22px 20px 20px;
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-            transform: translateY(10px) scale(0.97);
-            transition: transform 0.2s ease;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .modal-backdrop.open .vip-modal {
-            transform: translateY(0) scale(1);
-        }
-
-        .vip-modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .vip-modal-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .vip-modal-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
-            border: 1px solid rgba(251, 191, 36, 0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fbbf24;
-            font-size: 1.05rem;
-        }
-
-        .vip-modal-title {
-            font-size: 1.08rem;
-            font-weight: 800;
             color: #ffffff;
-        }
-
-        .vip-modal-sub {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-
-        .vip-feature-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .vip-feature-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 13px;
-            background-color: var(--bg-inner);
-            border: 1px solid rgba(59, 130, 246, 0.14);
-        }
-
-        .vip-feature-item i {
-            width: 28px;
-            height: 28px;
-            border-radius: 9px;
-            background: rgba(251, 191, 36, 0.14);
-            color: #fbbf24;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
-
-        .vip-feature-text strong {
-            display: block;
             font-size: 0.9rem;
-            color: var(--text-main);
         }
 
-        .vip-feature-text span {
-            font-size: 0.76rem;
+        .brand-name {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+
+        .head h1 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .head p {
+            font-size: 0.85rem;
             color: var(--text-muted);
+            line-height: 1.45;
         }
 
-        .vip-modal-actions {
+        .form {
             display: flex;
-            gap: 10px;
+            flex-direction: column;
+            gap: 14px;
         }
 
-        .vip-action-btn {
-            flex: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            padding: 11px 14px;
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 11px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.16s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--border-focus);
+        }
+
+        .btn-primary, .btn-ghost {
+            width: 100%;
+            padding: 13px 16px;
             border-radius: 12px;
             font-family: inherit;
-            font-size: 0.84rem;
+            font-size: 0.92rem;
             font-weight: 700;
             text-decoration: none;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-ghost {
+            background-color: transparent;
             border: 1px solid var(--border);
-            background-color: var(--bg-inner);
-            color: var(--text-main);
-            transition: background-color 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+            color: var(--accent-soft);
         }
 
-        .vip-action-btn.primary {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-            border-color: rgba(251, 191, 36, 0.45);
-            color: #05080f;
+        .btn-ghost:hover {
+            background-color: rgba(37, 99, 235, 0.12);
+            border-color: var(--border-focus);
         }
 
-        .vip-action-btn:hover {
-            filter: brightness(1.08);
-            border-color: var(--border-hover);
+        .btn-primary:active, .btn-ghost:active {
+            transform: scale(0.985);
         }
 
-        /* Footer */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.74rem;
+            color: var(--text-dim);
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: rgba(59, 130, 246, 0.14);
+        }
+
         .footer {
             position: relative;
             z-index: 1;
-            padding: 16px 16px 26px;
-            text-align: center;
-            color: var(--text-dim);
+            margin-top: 18px;
             font-size: 0.73rem;
-        }
-
-        @media (min-width: 640px) {
-            .topbar-inner { max-width: 960px; padding: 16px 24px; }
-            .brand { font-size: 1.02rem; gap: 10px; }
-            .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
-            .coins-pill { padding: 8px 14px; font-size: 0.88rem; }
-            .vip-btn-top { padding: 8px 14px; font-size: 0.85rem; }
-            .menu-toggle-btn { width: 42px; height: 42px; font-size: 1.08rem; }
-            .container { max-width: 960px; padding: 48px 24px 44px; gap: 26px; }
-            .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-            .subject-card { padding: 22px; }
-            .drawer { width: 360px; }
-            .drawer-header { padding: 20px 20px 18px; }
-            .user-avatar { width: 46px; height: 46px; font-size: 1.08rem; }
-            .user-name { font-size: 0.98rem; }
-            .drawer-link { padding: 12px 14px; font-size: 0.92rem; }
-            .drawer-pinned-box { padding: 12px 14px 14px; }
-            .drawer-footer { padding: 14px 14px 20px; }
+            color: var(--text-dim);
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a href="index.html" class="brand">
-                <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
-                <span>BEOs Studio</span>
-            </a>
-            <div class="topbar-actions">
-                <a href="../coins/index.html" class="coins-pill" title="Coins của bạn">
-                    <i class="fa-solid fa-coins"></i>
-                    <span id="topbar-coins">0</span>
-                </a>
-                <button type="button" class="vip-btn-top" id="vip-open-top" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
-                    <i class="fa-solid fa-crown"></i>
-                    <span>VIP</span>
-                </button>
-                <button type="button" class="menu-toggle-btn" id="menu-open-btn" aria-label="Mở menu" aria-controls="side-drawer" aria-expanded="false">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-            </div>
+    <main class="login-card">
+        <div class="brand-row">
+            <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
+            <span class="brand-name">BEOs Studio</span>
         </div>
-    </header>
 
-    <!-- Backdrop & Slide-over Menu -->
-    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+        <div class="head">
+            <h1>Đăng nhập</h1>
+            <p>Truy cập cổng ôn tập trắc nghiệm để làm đề và theo dõi kết quả.</p>
+        </div>
 
-    <aside class="drawer" id="side-drawer" aria-label="Menu điều hướng" aria-hidden="true">
-        <div class="drawer-header">
-            <div class="drawer-user">
-                <div class="user-avatar" id="drawer-avatar">
-                    <i class="fa-solid fa-user"></i>
-                </div>
-                <div class="user-meta">
-                    <span class="user-name" id="nav-username">Đang tải...</span>
-                    <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
-                </div>
+        <form class="form" id="login-form">
+            <div class="field">
+                <label for="email">Email / Tài khoản</label>
+                <input type="text" id="email" placeholder="Nhập email của bạn" autocomplete="username">
             </div>
-            <button type="button" class="drawer-close" id="menu-close-btn" aria-label="Đóng menu">
-                <i class="fa-solid fa-xmark"></i>
+            <div class="field">
+                <label for="password">Mật khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn-primary">
+                <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
             </button>
-        </div>
+        </form>
 
-        <nav class="drawer-body">
-            <!-- Ô trên: Điều hướng & chọn môn -->
-            <div class="drawer-box">
-                <div class="drawer-box-label">Học tập</div>
-                <a href="index.html" class="drawer-link active">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-house"></i>
-                        <span>Trang chủ</span>
-                    </span>
-                </a>
+        <div class="divider">hoặc</div>
 
-                <div class="drawer-group open" id="subject-group">
-                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
-                        <span class="drawer-link-left">
-                            <i class="fa-solid fa-book-open"></i>
-                            <span>Môn học</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-down chevron"></i>
-                    </button>
-                    <div class="drawer-submenu">
-                        <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link">
-                            <i class="fa-solid fa-code"></i>
-                            <span>Tin học 12 – HK1</span>
-                        </a>
-                        <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link">
-                            <i class="fa-solid fa-landmark"></i>
-                            <span>Lịch sử 12 – HK1</span>
-                        </a>
-                        <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
-                    </div>
-                </div>
-            </div>
-
-        </nav>
-
-        <!-- Ô dưới ghim cố định trên nút đăng xuất -->
-        <div class="drawer-pinned-box">
-            <div class="drawer-box">
-                <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
-                <button type="button" class="drawer-link vip-link" id="vip-open-drawer" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-crown"></i>
-                        <span>Tính năng VIP</span>
-                    </span>
-                    <span class="badge-vip">VIP</span>
-                </button>
-
-                <a href="../coins/index.html" class="drawer-link coins-link subject-link">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-coins"></i>
-                        <span>Kiếm coins</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
-
-                <a href="../code/index.html" class="drawer-link code-link subject-link">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Nhập mã</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
-            </div>
-        </div>
-
-        <div class="drawer-footer">
-            <button type="button" class="drawer-logout" id="logout-btn">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Đăng xuất</span>
-            </button>
-        </div>
-    </aside>
-
-    <main class="container">
-        <header class="hero">
-            <span class="hero-kicker">Cổng ôn tập trắc nghiệm</span>
-            <h1>Chọn Môn Ôn Tập</h1>
-        </header>
-
-        <section>
-            <div class="section-bar" style="margin-bottom: 14px;">
-                <span class="section-title">Danh sách môn hiện có</span>
-                <span class="section-count">2 môn</span>
-            </div>
-
-            <div class="subject-grid">
-                <!-- Môn 1: Tin Học 12 HK1 -->
-                <a href="tinhoc/cuoi_ky_1.html" class="subject-card subject-link" id="card-tin12">
-                    <div class="card-head">
-                        <div class="icon-box">
-                            <i class="fa-solid fa-code"></i>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="subject-title">Tin học 12 – HK1</div>
-                        <div class="tag-row">
-                            <span class="mini-tag" title="Ngân hàng đề"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
-                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 24 TN + 4 Đ/S</span>
-                            <span class="mini-tag" title="Thời gian làm bài"><i class="fa-regular fa-clock"></i> 45 phút</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Môn 2: Lịch Sử 12 HK1 -->
-                <a href="lichsu/cuoi_ky_1.html" class="subject-card subject-link" id="card-su12">
-                    <div class="card-head">
-                        <div class="icon-box">
-                            <i class="fa-solid fa-landmark"></i>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="subject-title">Lịch sử 12 – HK1</div>
-                        <div class="tag-row">
-                            <span class="mini-tag" title="Ngân hàng đề"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
-                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 24 TN + 4 Đ/S</span>
-                            <span class="mini-tag" title="Thời gian làm bài"><i class="fa-regular fa-clock"></i> 45 phút</span>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Ô chờ thêm môn mới sau này -->
-                <div class="placeholder-card">
-                    <div class="placeholder-icon">
-                        <i class="fa-solid fa-plus"></i>
-                    </div>
-                    <strong>Môn học tiếp theo</strong>
-                </div>
-            </div>
-        </section>
+        <a href="home/index.html" class="btn-ghost">
+            <i class="fa-solid fa-arrow-right"></i> Tiếp tục không cần tài khoản
+        </a>
     </main>
-
-    <!-- VIP Features Modal -->
-    <div class="modal-backdrop" id="vip-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vip-modal-title" aria-hidden="true">
-        <div class="vip-modal">
-            <div class="vip-modal-head">
-                <div class="vip-modal-title-wrap">
-                    <div class="vip-modal-icon">
-                        <i class="fa-solid fa-crown"></i>
-                    </div>
-                    <div>
-                        <div class="vip-modal-title" id="vip-modal-title">Đặc quyền VIP</div>
-                        <div class="vip-modal-sub">Trải nghiệm ôn tập tốt hơn</div>
-                    </div>
-                </div>
-                <button type="button" class="drawer-close" id="vip-close-btn" aria-label="Đóng">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="vip-feature-list">
-                <div class="vip-feature-item">
-                    <i class="fa-solid fa-infinity"></i>
-                    <div class="vip-feature-text">
-                        <strong>Làm bài vô hạn</strong>
-                        <span>Không giới hạn số lượt làm bài ôn tập mỗi ngày.</span>
-                    </div>
-                </div>
-                <div class="vip-feature-item">
-                    <i class="fa-solid fa-ban"></i>
-                    <div class="vip-feature-text">
-                        <strong>Không quảng cáo</strong>
-                        <span>Loại bỏ hoàn toàn quảng cáo khi sử dụng.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="vip-modal-actions">
-                <a href="../code/index.html" class="vip-action-btn">
-                    <i class="fa-solid fa-ticket"></i> Nhập mã VIP
-                </a>
-                <a href="../coins/index.html" class="vip-action-btn primary">
-                    <i class="fa-solid fa-coins"></i> Kiếm coins
-                </a>
-            </div>
-        </div>
-    </div>
 
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
 
     <script>
-        // Menu drawer & submenu controls
-        (function setupMenu() {
-            const openBtn = document.getElementById('menu-open-btn');
-            const closeBtn = document.getElementById('menu-close-btn');
-            const drawer = document.getElementById('side-drawer');
-            const backdrop = document.getElementById('drawer-backdrop');
-            const subjectGroup = document.getElementById('subject-group');
-            const subjectToggle = document.getElementById('subject-toggle-btn');
-
-            function setMenuOpen(isOpen) {
-                drawer.classList.toggle('open', isOpen);
-                backdrop.classList.toggle('open', isOpen);
-                document.body.classList.toggle('menu-open', isOpen);
-                openBtn.setAttribute('aria-expanded', String(isOpen));
-                drawer.setAttribute('aria-hidden', String(!isOpen));
-            }
-
-            openBtn.addEventListener('click', () => setMenuOpen(true));
-            closeBtn.addEventListener('click', () => setMenuOpen(false));
-            backdrop.addEventListener('click', () => setMenuOpen(false));
-
-            const vipBackdrop = document.getElementById('vip-modal-backdrop');
-            const vipOpenTop = document.getElementById('vip-open-top');
-            const vipOpenDrawer = document.getElementById('vip-open-drawer');
-            const vipCloseBtn = document.getElementById('vip-close-btn');
-
-            function setVipModalOpen(isOpen) {
-                vipBackdrop.classList.toggle('open', isOpen);
-                vipBackdrop.setAttribute('aria-hidden', String(!isOpen));
-                if (isOpen && drawer.classList.contains('open')) {
-                    setMenuOpen(false);
-                }
-            }
-
-            vipOpenTop.addEventListener('click', () => setVipModalOpen(true));
-            vipOpenDrawer.addEventListener('click', () => setVipModalOpen(true));
-            vipCloseBtn.addEventListener('click', () => setVipModalOpen(false));
-            vipBackdrop.addEventListener('click', (e) => {
-                if (e.target === vipBackdrop) setVipModalOpen(false);
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (vipBackdrop.classList.contains('open')) {
-                        setVipModalOpen(false);
-                    } else if (drawer.classList.contains('open')) {
-                        setMenuOpen(false);
-                    }
-                }
-            });
-
-            subjectToggle.addEventListener('click', () => {
-                const isOpen = subjectGroup.classList.toggle('open');
-                subjectToggle.setAttribute('aria-expanded', String(isOpen));
-            });
-        })();
-    </script>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-        import {
-            getAuth,
-            setPersistence,
-            browserSessionPersistence,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            getDoc
-        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
-            authDomain: "beos-34c67.firebaseapp.com",
-            projectId: "beos-34c67",
-            storageBucket: "beos-34c67.firebasestorage.app",
-            messagingSenderId: "189164399322",
-            appId: "1:189164399322:web:ac83d4c779820e668293e3",
-            measurementId: "G-FH14Z9T85N"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        getAnalytics(app);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        const EMAIL_DOMAIN = "@beosstudio.app";
-        const LOGIN_URL = "../index.html";
-        const LOCAL_KEY = "beos_tin12_hk1_state_v1";
-        const PROGRESS_DOC_ID = "tin12_hk1";
-
-        const usernameEl = document.getElementById("nav-username");
-        const avatarEl = document.getElementById("drawer-avatar");
-        const logoutBtn = document.getElementById("logout-btn");
-        const subjectLinks = document.querySelectorAll(".subject-link");
-
-        function renderAvatar(user, displayName) {
-            if (user.photoURL) {
-                avatarEl.innerHTML = `<img src="${user.photoURL}" alt="Avatar" referrerpolicy="no-referrer">`;
-                return;
-            }
-            const initial = (displayName || "U").trim().charAt(0).toUpperCase();
-            avatarEl.textContent = initial;
-        }
-
-        const topbarCoinsEl = document.getElementById("topbar-coins");
-        const drawerCoinsEl = document.getElementById("drawer-coins");
-
-        function updateCoinsUI(amount) {
-            const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
-            const formatted = val.toLocaleString("vi-VN");
-            topbarCoinsEl.textContent = formatted;
-            drawerCoinsEl.textContent = formatted;
-        }
-
-        async function loadUserCoins(uid) {
-            try {
-                const snap = await getDoc(doc(db, "users", uid));
-                if (snap.exists() && snap.data().coins !== undefined) {
-                    updateCoinsUI(snap.data().coins);
-                    return;
-                }
-            } catch (err) {
-                console.warn("Không đọc được coins từ Firestore:", err);
-            }
-            updateCoinsUI(0);
-        }
-
-        async function syncTin12Progress(uid) {
-            try {
-                const snap = await getDoc(doc(db, "users", uid, "progress", PROGRESS_DOC_ID));
-                if (snap.exists()) {
-                    try {
-                        localStorage.setItem(LOCAL_KEY, JSON.stringify(snap.data()));
-                    } catch (e) {}
-                }
-            } catch (err) {
-                console.warn("Không đọc được tiến trình từ Firestore:", err);
-            }
-        }
-
-        setPersistence(auth, browserSessionPersistence).then(() => {
-            onAuthStateChanged(auth, (user) => {
-                if (user) {
-                    const name = user.displayName
-                        || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
-                    usernameEl.textContent = name;
-                    renderAvatar(user, name);
-                    syncTin12Progress(user.uid);
-                    loadUserCoins(user.uid);
-                } else {
-                    window.location.replace(LOGIN_URL);
-                }
-            });
-        });
-
-        // Chặn bấm vào môn khi chưa đăng nhập
-        subjectLinks.forEach((link) => {
-            link.addEventListener("click", (e) => {
-                if (!auth.currentUser) {
-                    e.preventDefault();
-                    window.location.replace(LOGIN_URL);
-                }
-            });
-        });
-
-        // Nút đăng xuất
-        logoutBtn.addEventListener("click", async () => {
-            try {
-                await signOut(auth);
-                window.location.replace(LOGIN_URL);
-            } catch (err) {
-                console.error("Lỗi đăng xuất:", err);
-            }
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            // Chưa kết nối Firebase Auth: tạm chuyển thẳng vào trang chọn môn
+            window.location.href = 'home/index.html';
         });
     </script>
 </body>
