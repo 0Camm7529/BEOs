@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection: signed-in owner can read their own profile and coins,
+    // and update profile fields EXCEPT coins (only backend Service Account can modify coins).
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && (!('coins' in request.resource.data) || request.resource.data.coins == 0);
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coins']);
+      allow delete: if false;
+
+      // Preserve existing exam results and progress subcollections
+      match /exam_results/{resultId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      match /progress/{progressId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Giftcodes & redemption history: strictly blocked from client SDK.
+    // All reads/writes go through the authenticated Cloudflare Worker using Service Account.
+    match /giftcodes/{codeId} {
+      allow read, write: if false;
+    }
+
+    match /giftcode_redemptions/{redemptionId} {
+      allow read, write: if false;
+    }
+  }
+}

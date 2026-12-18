@@ -22,6 +22,13 @@
             --accent-soft: #a7f3d0;
             --accent-bg: rgba(16, 185, 129, 0.14);
             --accent-border: rgba(52, 211, 153, 0.35);
+            --gold: #fbbf24;
+            --gold-soft: #fde68a;
+            --gold-bg: rgba(245, 158, 11, 0.12);
+            --gold-border: rgba(251, 191, 36, 0.28);
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(248, 113, 113, 0.35);
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
@@ -112,6 +119,38 @@
             font-size: 0.78rem;
         }
 
+        .topbar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .coins-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            background-color: var(--gold-bg);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-soft);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .coins-pill:hover {
+            background-color: rgba(245, 158, 11, 0.2);
+            border-color: rgba(251, 191, 36, 0.5);
+        }
+
+        .coins-pill i {
+            color: var(--gold);
+            font-size: 0.82rem;
+        }
+
         .back-pill {
             display: inline-flex;
             align-items: center;
@@ -144,29 +183,27 @@
             width: 100%;
             max-width: 560px;
             margin: 0 auto;
-            padding: 36px 16px 40px;
+            padding: 32px 16px 40px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
-        .status-card {
+        .gift-card {
             position: relative;
             width: 100%;
             background-color: var(--bg-surface);
             border: 1px solid var(--accent-border);
             border-radius: 22px;
-            padding: 36px 24px 30px;
-            text-align: center;
+            padding: 30px 22px 26px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: 16px;
+            gap: 18px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
             overflow: hidden;
         }
 
-        .status-card::before {
+        .gift-card::before {
             content: '';
             position: absolute;
             top: 0;
@@ -176,68 +213,272 @@
             background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
         }
 
+        .card-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+        }
+
         .icon-circle {
-            width: 72px;
-            height: 72px;
-            border-radius: 20px;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
             background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.14));
             border: 1px solid var(--accent-border);
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--accent);
-            font-size: 1.9rem;
+            font-size: 1.65rem;
         }
 
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 5px 12px;
-            border-radius: 99px;
-            background-color: var(--accent-bg);
-            border: 1px solid var(--accent-border);
-            color: var(--accent-soft);
-            font-size: 0.74rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-        }
-
-        .status-badge .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background-color: var(--accent);
-            animation: pulse 1.6s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.8); }
-        }
-
-        .status-title {
-            font-size: clamp(1.45rem, 4.5vw, 1.85rem);
+        .title {
+            font-size: clamp(1.38rem, 4.5vw, 1.75rem);
             font-weight: 800;
             color: #ffffff;
             letter-spacing: -0.02em;
             line-height: 1.25;
         }
 
-        .status-desc {
-            font-size: 0.94rem;
+        .subtitle {
+            font-size: 0.88rem;
             color: var(--text-muted);
-            line-height: 1.6;
-            max-width: 380px;
+            line-height: 1.5;
+            max-width: 400px;
         }
 
-        .home-btn {
-            margin-top: 8px;
+        .user-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .user-label {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .balance-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background-color: var(--gold-bg);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-soft);
+            font-size: 0.84rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .balance-badge i {
+            color: var(--gold);
+        }
+
+        .redeem-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .input-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .code-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .code-input-wrap i {
+            position: absolute;
+            left: 14px;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 14px 14px 14px 42px;
+            border-radius: 13px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .code-input::placeholder {
+            color: var(--text-dim);
+            letter-spacing: 0.02em;
+            text-transform: none;
+            font-weight: 500;
+        }
+
+        .code-input:focus {
+            border-color: var(--accent-border);
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #04130d;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
+            gap: 8px;
+            transition: filter 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .result-box {
+            display: none;
+            padding: 14px 15px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .result-box.success {
+            display: flex;
+            background-color: var(--accent-bg);
+            border: 1px solid var(--accent-border);
+            color: #d1fae5;
+        }
+
+        .result-box.error {
+            display: flex;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #fecaca;
+        }
+
+        .result-box i {
+            font-size: 1.05rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .result-box.success i { color: var(--accent); }
+        .result-box.error i { color: var(--danger); }
+
+        .result-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .result-title {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: #ffffff;
+        }
+
+        .reward-highlight {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background-color: var(--gold-bg);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-soft);
+            font-weight: 800;
+            font-size: 0.84rem;
+            width: fit-content;
+        }
+
+        .auth-prompt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            padding: 14px 6px 4px;
+        }
+
+        .auth-prompt p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .login-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             padding: 12px 22px;
             border-radius: 13px;
             background-color: var(--primary);
@@ -249,12 +490,36 @@
             transition: background-color 0.16s ease, transform 0.12s ease;
         }
 
-        .home-btn:hover {
+        .login-btn:hover {
             background-color: var(--primary-dark);
         }
 
-        .home-btn:active {
-            transform: scale(0.97);
+        .quick-links {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        .quick-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.16s ease;
+        }
+
+        .quick-links a:hover {
+            color: #ffffff;
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .footer {
@@ -270,7 +535,7 @@
             .topbar-inner { max-width: 960px; padding: 16px 24px; }
             .brand { font-size: 1.02rem; gap: 10px; }
             .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
-            .status-card { padding: 44px 36px 38px; }
+            .gift-card { padding: 36px 32px 30px; }
         }
     </style>
 </head>
@@ -281,33 +546,295 @@
                 <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
             </a>
-            <a href="../home/index.html" class="back-pill">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Trang chủ</span>
-            </a>
+            <div class="topbar-actions">
+                <a href="../coins/index.html" class="coins-pill" title="Số dư Coins của bạn">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="topbar-coins">0</span>
+                </a>
+                <a href="../home/index.html" class="back-pill">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Trang chủ</span>
+                </a>
+            </div>
         </div>
     </header>
 
     <main class="container">
-        <section class="status-card" aria-live="polite">
-            <div class="icon-circle">
-                <i class="fa-solid fa-ticket"></i>
+        <section class="gift-card">
+            <div class="card-top">
+                <div class="icon-circle">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <h1 class="title">Nhập Mã Nhận Thưởng</h1>
+                <p class="subtitle">Nhập mã Giftcode hợp lệ để nhận ngay BEOs Coins vào tài khoản của bạn.</p>
             </div>
-            <span class="status-badge">
-                <span class="dot"></span>
-                <span>Đang update</span>
-            </span>
-            <h1 class="status-title">Nhập Mã Nhận Thưởng</h1>
-            <p class="status-desc">Tính năng sẽ sớm được ra mắt. Vui lòng quay lại sau nhé!</p>
-            <a href="../home/index.html" class="home-btn">
-                <i class="fa-solid fa-house"></i>
-                <span>Quay về Trang chủ</span>
-            </a>
+
+            <!-- Loading auth state -->
+            <div id="auth-loading" class="auth-prompt">
+                <p><i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra trạng thái đăng nhập...</p>
+            </div>
+
+            <!-- Unauthenticated prompt -->
+            <div id="auth-required" class="auth-prompt hidden">
+                <p>Bạn cần đăng nhập bằng tài khoản BEOs hiện có để kiểm tra và nhận thưởng Giftcode.</p>
+                <a href="../index.html" class="login-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đăng nhập ngay</span>
+                </a>
+            </div>
+
+            <!-- Authenticated redeem UI -->
+            <div id="redeem-section" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="user-strip">
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <div style="min-width: 0;">
+                            <div class="user-label">Tài khoản đang nhận</div>
+                            <div class="user-name" id="user-display">Đang tải...</div>
+                        </div>
+                    </div>
+                    <div class="balance-badge" title="Số dư Coins hiện tại">
+                        <i class="fa-solid fa-coins"></i>
+                        <span id="current-coins">0</span>
+                    </div>
+                </div>
+
+                <form id="redeem-form" class="redeem-form" novalidate>
+                    <label for="giftcode-input" class="input-label">Mã Giftcode</label>
+                    <div class="code-input-wrap">
+                        <i class="fa-solid fa-gift"></i>
+                        <input
+                            type="text"
+                            id="giftcode-input"
+                            class="code-input"
+                            placeholder="Nhập mã của bạn (VD: BEOS2026)"
+                            maxlength="32"
+                            autocomplete="off"
+                            spellcheck="false"
+                            required
+                        >
+                    </div>
+                    <button type="submit" id="redeem-btn" class="submit-btn">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span id="redeem-btn-text">Xác nhận đổi mã</span>
+                    </button>
+                </form>
+
+                <div id="result-box" class="result-box" role="status" aria-live="polite">
+                    <i id="result-icon" class="fa-solid fa-circle-check"></i>
+                    <div class="result-content">
+                        <div id="result-title" class="result-title"></div>
+                        <div id="result-message"></div>
+                        <div id="result-reward" class="reward-highlight hidden"></div>
+                    </div>
+                </div>
+
+                <div class="quick-links">
+                    <a href="../coins/index.html"><i class="fa-solid fa-wallet"></i> Xem số dư Coins</a>
+                    <a href="../home/index.html"><i class="fa-solid fa-house"></i> Về Trang chủ</a>
+                </div>
+            </div>
         </section>
     </main>
 
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const EMAIL_DOMAIN = "@beosstudio.app";
+        const authLoading = document.getElementById("auth-loading");
+        const authRequired = document.getElementById("auth-required");
+        const redeemSection = document.getElementById("redeem-section");
+        const userAvatar = document.getElementById("user-avatar");
+        const userDisplay = document.getElementById("user-display");
+        const topbarCoins = document.getElementById("topbar-coins");
+        const currentCoinsEl = document.getElementById("current-coins");
+        const redeemForm = document.getElementById("redeem-form");
+        const codeInput = document.getElementById("giftcode-input");
+        const redeemBtn = document.getElementById("redeem-btn");
+        const redeemBtnText = document.getElementById("redeem-btn-text");
+        const resultBox = document.getElementById("result-box");
+        const resultIcon = document.getElementById("result-icon");
+        const resultTitle = document.getElementById("result-title");
+        const resultMessage = document.getElementById("result-message");
+        const resultReward = document.getElementById("result-reward");
+
+        let currentUser = null;
+        let isSubmitting = false;
+
+        function updateCoinsUI(amount) {
+            const val = Number.isFinite(Number(amount)) ? Number(amount) : 0;
+            const formatted = val.toLocaleString("vi-VN");
+            topbarCoins.textContent = formatted;
+            currentCoinsEl.textContent = formatted;
+        }
+
+        async function loadUserCoins(uid) {
+            try {
+                const snap = await getDoc(doc(db, "users", uid));
+                if (snap.exists() && snap.data().coins !== undefined) {
+                    updateCoinsUI(snap.data().coins);
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không đọc được coins từ Firestore:", err);
+            }
+            updateCoinsUI(0);
+        }
+
+        function showResult(type, title, message, rewardCoins = null) {
+            resultBox.className = `result-box ${type}`;
+            resultIcon.className = type === "success"
+                ? "fa-solid fa-circle-check"
+                : "fa-solid fa-circle-exclamation";
+            resultTitle.textContent = title;
+            resultMessage.textContent = message;
+
+            if (rewardCoins !== null && Number(rewardCoins) > 0) {
+                resultReward.textContent = `+${Number(rewardCoins).toLocaleString("vi-VN")} Coins`;
+                resultReward.classList.remove("hidden");
+            } else {
+                resultReward.textContent = "";
+                resultReward.classList.add("hidden");
+            }
+        }
+
+        function clearResult() {
+            resultBox.className = "result-box";
+            resultTitle.textContent = "";
+            resultMessage.textContent = "";
+            resultReward.classList.add("hidden");
+        }
+
+        function setLoading(loading) {
+            isSubmitting = loading;
+            redeemBtn.disabled = loading;
+            codeInput.disabled = loading;
+            const btnIcon = redeemBtn.querySelector("i");
+            if (btnIcon) {
+                btnIcon.className = loading
+                    ? "fa-solid fa-spinner fa-spin"
+                    : "fa-solid fa-check-circle";
+            }
+            redeemBtnText.textContent = loading ? "Đang xử lý..." : "Xác nhận đổi mã";
+        }
+
+        codeInput.addEventListener("input", () => {
+            const start = codeInput.selectionStart;
+            const end = codeInput.selectionEnd;
+            codeInput.value = codeInput.value.toUpperCase();
+            if (typeof start === "number" && typeof end === "number") {
+                codeInput.setSelectionRange(start, end);
+            }
+        });
+
+        setPersistence(auth, browserSessionPersistence).then(() => {
+            onAuthStateChanged(auth, (user) => {
+                authLoading.classList.add("hidden");
+                currentUser = user;
+
+                if (user) {
+                    authRequired.classList.add("hidden");
+                    redeemSection.classList.remove("hidden");
+                    const name = user.displayName
+                        || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
+                    userDisplay.textContent = name;
+                    userAvatar.textContent = name.trim().charAt(0).toUpperCase() || "U";
+                    loadUserCoins(user.uid);
+                } else {
+                    redeemSection.classList.add("hidden");
+                    authRequired.classList.remove("hidden");
+                    updateCoinsUI(0);
+                }
+            });
+        });
+
+        redeemForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isSubmitting) return;
+            clearResult();
+
+            if (!currentUser) {
+                showResult("error", "Chưa đăng nhập", "Vui lòng đăng nhập để đổi Giftcode.");
+                return;
+            }
+
+            const rawCode = codeInput.value.trim().toUpperCase();
+            if (!rawCode) {
+                showResult("error", "Thiếu mã Giftcode", "Vui lòng nhập mã Giftcode trước khi xác nhận.");
+                codeInput.focus();
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const idToken = await currentUser.getIdToken();
+                const res = await fetch("/api/giftcode/redeem", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${idToken}`
+                    },
+                    body: JSON.stringify({ code: rawCode })
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    showResult(
+                        "error",
+                        "Đổi mã không thành công",
+                        data.error || "Không thể đổi Giftcode này. Vui lòng kiểm tra lại."
+                    );
+                    return;
+                }
+
+                updateCoinsUI(data.coins);
+                codeInput.value = "";
+                showResult(
+                    "success",
+                    "Đổi Giftcode thành công!",
+                    `Số dư hiện tại của bạn là ${Number(data.coins).toLocaleString("vi-VN")} Coins.`,
+                    data.reward
+                );
+            } catch (err) {
+                console.error("Redeem error:", err);
+                showResult(
+                    "error",
+                    "Lỗi kết nối",
+                    "Không thể kết nối tới máy chủ xử lý. Vui lòng thử lại sau."
+                );
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
 </body>
 </html>

@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Giftcode - BEOs Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #05080f;
+            --bg-surface: #0b1426;
+            --bg-surface-hover: #101e38;
+            --bg-inner: #060c18;
+            --border: rgba(59, 130, 246, 0.16);
+            --border-hover: rgba(96, 165, 250, 0.45);
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #60a5fa;
+            --accent-soft: #93c5fd;
+            --emerald: #34d399;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(52, 211, 153, 0.35);
+            --gold: #fbbf24;
+            --gold-soft: #fde68a;
+            --gold-bg: rgba(245, 158, 11, 0.14);
+            --gold-border: rgba(251, 191, 36, 0.35);
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(248, 113, 113, 0.35);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-black);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse 70% 45% at 50% -10%, rgba(37, 99, 235, 0.2) 0%, transparent 70%),
+                linear-gradient(180deg, #060b16 0%, #05080f 100%);
+            position: relative;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background-color: rgba(6, 11, 22, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .topbar-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.82rem;
+        }
+
+        .topbar-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .nav-pill:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 26px 16px 48px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .gate-card {
+            max-width: 480px;
+            margin: 40px auto;
+            width: 100%;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .gate-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .gate-icon.loading {
+            background-color: rgba(37, 99, 235, 0.16);
+            border-color: var(--border-hover);
+            color: var(--accent);
+        }
+
+        .uid-box {
+            padding: 8px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--accent-soft);
+            word-break: break-all;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .page-header p {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .stat-value.gold { color: var(--gold-soft); }
+        .stat-value.emerald { color: var(--emerald); }
+
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title i {
+            color: var(--accent);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .input, .select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 11px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .input:focus, .select:focus {
+            border-color: var(--border-hover);
+        }
+
+        .input-inline {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-inner);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: rgba(96, 165, 250, 0.35);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.76rem;
+            border-radius: 9px;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: #fecaca;
+        }
+
+        .btn-emerald {
+            background-color: var(--emerald-bg);
+            border-color: var(--emerald-border);
+            color: #a7f3d0;
+        }
+
+        .alert {
+            display: none;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .alert.success {
+            display: block;
+            background-color: var(--emerald-bg);
+            border: 1px solid var(--emerald-border);
+            color: #d1fae5;
+        }
+
+        .alert.error {
+            display: block;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #fecaca;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 11px 10px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+            font-size: 0.83rem;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-dim);
+            font-weight: 700;
+        }
+
+        .code-chip {
+            font-family: monospace;
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: #ffffff;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge.shared { background: rgba(37, 99, 235, 0.18); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.3); }
+        .badge.personal { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.32); }
+        .badge.active { background: var(--emerald-bg); color: #a7f3d0; border: 1px solid var(--emerald-border); }
+        .badge.locked { background: var(--danger-bg); color: #fecaca; border: 1px solid var(--danger-border); }
+        .badge.expired, .badge.exhausted { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.28); }
+
+        .actions-cell {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px 12px;
+            color: var(--text-dim);
+            font-size: 0.86rem;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.78);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-hover);
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (min-width: 640px) {
+            .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-bar { grid-template-columns: 2fr 1fr 1fr auto; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="../../home/index.html" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+                <span>BEOs Admin</span>
+            </a>
+            <div class="topbar-links">
+                <a href="../index.html" class="nav-pill">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Trang đổi mã</span>
+                </a>
+                <a href="../../home/index.html" class="nav-pill">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Auth / Permission Gate -->
+        <section id="gate-loading" class="gate-card">
+            <div class="gate-icon loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+            <h2>Đang xác minh quyền quản trị...</h2>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Hệ thống đang kiểm tra phiên đăng nhập và xác thực với máy chủ.</p>
+        </section>
+
+        <section id="gate-login" class="gate-card hidden">
+            <div class="gate-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>Yêu cầu đăng nhập</h2>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Vui lòng đăng nhập bằng tài khoản quản trị để truy cập trang quản lý Giftcode.</p>
+            <a href="../../index.html" class="btn btn-primary">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Đăng nhập ngay</span>
+            </a>
+        </section>
+
+        <section id="gate-denied" class="gate-card hidden">
+            <div class="gate-icon"><i class="fa-solid fa-ban"></i></div>
+            <h2>Không có quyền truy cập</h2>
+            <p id="denied-message" style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
+                Tài khoản hiện tại không phải quản trị viên được cấu hình trên máy chủ.
+            </p>
+            <div class="uid-box" id="current-uid-box"></div>
+            <a href="../../home/index.html" class="btn">
+                <i class="fa-solid fa-house"></i>
+                <span>Quay về Trang chủ</span>
+            </a>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-app" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="page-header">
+                <div>
+                    <h1>Quản Trị Giftcode</h1>
+                    <p>Tạo, theo dõi và kiểm soát Giftcode dùng chung &amp; cá nhân cho hệ thống BEOs.</p>
+                </div>
+                <button type="button" id="refresh-all-btn" class="btn">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Làm mới dữ liệu</span>
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Tổng số mã</span>
+                    <span class="stat-value" id="stat-total-codes">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Đang hoạt động</span>
+                    <span class="stat-value emerald" id="stat-active-codes">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Tổng lượt đổi</span>
+                    <span class="stat-value" id="stat-total-redemptions">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Coins đã phát</span>
+                    <span class="stat-value gold" id="stat-total-coins">0</span>
+                </div>
+            </section>
+
+            <!-- Create Giftcode -->
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title"><i class="fa-solid fa-plus-circle"></i> Tạo Giftcode mới</h2>
+                </div>
+                <div id="create-alert" class="alert" role="alert"></div>
+                <form id="create-form">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="c-code">Mã Giftcode</label>
+                            <div class="input-inline">
+                                <input type="text" id="c-code" class="input" placeholder="VD: BEOS2026" maxlength="32" required style="text-transform: uppercase;">
+                                <button type="button" id="gen-code-btn" class="btn" title="Tạo mã ngẫu nhiên">
+                                    <i class="fa-solid fa-dice"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="c-type">Loại Giftcode</label>
+                            <select id="c-type" class="select">
+                                <option value="shared">Dùng chung (Shared)</option>
+                                <option value="personal">Cá nhân (Personal)</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="c-reward">Phần thưởng (Coins)</label>
+                            <input type="number" id="c-reward" class="input" min="1" max="1000000" value="100" required>
+                        </div>
+
+                        <div class="field" id="c-max-uses-field">
+                            <label for="c-max-uses">Số lượt tối đa (để trống = không giới hạn)</label>
+                            <input type="number" id="c-max-uses" class="input" min="1" max="1000000" placeholder="VD: 50">
+                        </div>
+
+                        <div class="field hidden" id="c-target-uid-field">
+                            <label for="c-target-uid">Firebase UID người nhận</label>
+                            <input type="text" id="c-target-uid" class="input" placeholder="Nhập chính xác Firebase UID">
+                        </div>
+
+                        <div class="field">
+                            <label for="c-expires">Thời hạn hết hạn (tùy chọn)</label>
+                            <input type="datetime-local" id="c-expires" class="input">
+                        </div>
+
+                        <div class="field">
+                            <label for="c-active">Trạng thái ban đầu</label>
+                            <select id="c-active" class="select">
+                                <option value="true">Hoạt động ngay</option>
+                                <option value="false">Khóa (chưa mở)</option>
+                            </select>
+                        </div>
+
+                        <div class="field" style="grid-column: 1 / -1;">
+                            <label for="c-note">Ghi chú nội bộ (tùy chọn)</label>
+                            <input type="text" id="c-note" class="input" maxlength="200" placeholder="VD: Quà sự kiện cuối kỳ">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+                        <button type="submit" id="create-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Tạo Giftcode</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Giftcode List -->
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title"><i class="fa-solid fa-list"></i> Danh sách Giftcode</h2>
+                </div>
+
+                <div class="filter-bar">
+                    <input type="text" id="f-search" class="input" placeholder="Tìm theo mã, UID người nhận hoặc ghi chú...">
+                    <select id="f-type" class="select">
+                        <option value="all">Tất cả loại</option>
+                        <option value="shared">Dùng chung</option>
+                        <option value="personal">Cá nhân</option>
+                    </select>
+                    <select id="f-status" class="select">
+                        <option value="all">Tất cả trạng thái</option>
+                        <option value="active">Hoạt động</option>
+                        <option value="locked">Đã khóa</option>
+                        <option value="expired">Hết hạn</option>
+                        <option value="exhausted">Hết lượt</option>
+                    </select>
+                    <button type="button" id="apply-filter-btn" class="btn btn-primary">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Lọc</span>
+                    </button>
+                </div>
+
+                <div id="list-alert" class="alert" role="alert"></div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Loại</th>
+                                <th>Thưởng</th>
+                                <th>Lượt dùng</th>
+                                <th>Người nhận / Ghi chú</th>
+                                <th>Hết hạn</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="codes-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Redemption History -->
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử đổi mã</h2>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="h-uid-filter" class="input" placeholder="Lọc theo UID..." style="width: 180px;">
+                        <button type="button" id="h-clear-btn" class="btn btn-sm">Tất cả</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Mã</th>
+                                <th>Loại</th>
+                                <th>UID người nhận</th>
+                                <th>Email</th>
+                                <th>Coins nhận</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="edit-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.05rem; font-weight: 800;">Chỉnh sửa Giftcode</h3>
+                <button type="button" id="edit-close-btn" class="btn btn-sm"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="code-chip" id="e-code-label"></div>
+            <form id="edit-form" style="display: flex; flex-direction: column; gap: 12px;">
+                <input type="hidden" id="e-code-id">
+                <input type="hidden" id="e-type">
+                <div class="field">
+                    <label for="e-reward">Phần thưởng (Coins)</label>
+                    <input type="number" id="e-reward" class="input" min="1" max="1000000" required>
+                </div>
+                <div class="field" id="e-max-uses-field">
+                    <label for="e-max-uses">Số lượt tối đa (trống = không giới hạn)</label>
+                    <input type="number" id="e-max-uses" class="input" min="1" max="1000000">
+                </div>
+                <div class="field hidden" id="e-target-uid-field">
+                    <label for="e-target-uid">UID người nhận</label>
+                    <input type="text" id="e-target-uid" class="input">
+                </div>
+                <div class="field">
+                    <label for="e-expires">Thời hạn hết hạn (để trống = không giới hạn)</label>
+                    <input type="datetime-local" id="e-expires" class="input">
+                </div>
+                <div class="field">
+                    <label for="e-active">Trạng thái</label>
+                    <select id="e-active" class="select">
+                        <option value="true">Hoạt động</option>
+                        <option value="false">Khóa</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="e-note">Ghi chú</label>
+                    <input type="text" id="e-note" class="input" maxlength="200">
+                </div>
+                <div id="edit-alert" class="alert" role="alert"></div>
+                <button type="submit" id="edit-save-btn" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Lưu thay đổi</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const gateLoading = document.getElementById("gate-loading");
+        const gateLogin = document.getElementById("gate-login");
+        const gateDenied = document.getElementById("gate-denied");
+        const deniedMessage = document.getElementById("denied-message");
+        const currentUidBox = document.getElementById("current-uid-box");
+        const adminApp = document.getElementById("admin-app");
+
+        const createForm = document.getElementById("create-form");
+        const createAlert = document.getElementById("create-alert");
+        const cCode = document.getElementById("c-code");
+        const cType = document.getElementById("c-type");
+        const cReward = document.getElementById("c-reward");
+        const cMaxUses = document.getElementById("c-max-uses");
+        const cMaxUsesField = document.getElementById("c-max-uses-field");
+        const cTargetUid = document.getElementById("c-target-uid");
+        const cTargetUidField = document.getElementById("c-target-uid-field");
+        const cExpires = document.getElementById("c-expires");
+        const cActive = document.getElementById("c-active");
+        const cNote = document.getElementById("c-note");
+        const createBtn = document.getElementById("create-btn");
+
+        const fSearch = document.getElementById("f-search");
+        const fType = document.getElementById("f-type");
+        const fStatus = document.getElementById("f-status");
+        const listAlert = document.getElementById("list-alert");
+        const codesTbody = document.getElementById("codes-tbody");
+        const historyTbody = document.getElementById("history-tbody");
+        const hUidFilter = document.getElementById("h-uid-filter");
+
+        const editBackdrop = document.getElementById("edit-backdrop");
+        const editForm = document.getElementById("edit-form");
+        const editAlert = document.getElementById("edit-alert");
+        const eCodeLabel = document.getElementById("e-code-label");
+        const eCodeId = document.getElementById("e-code-id");
+        const eType = document.getElementById("e-type");
+        const eReward = document.getElementById("e-reward");
+        const eMaxUses = document.getElementById("e-max-uses");
+        const eMaxUsesField = document.getElementById("e-max-uses-field");
+        const eTargetUid = document.getElementById("e-target-uid");
+        const eTargetUidField = document.getElementById("e-target-uid-field");
+        const eExpires = document.getElementById("e-expires");
+        const eActive = document.getElementById("e-active");
+        const eNote = document.getElementById("e-note");
+        const editSaveBtn = document.getElementById("edit-save-btn");
+
+        let currentUser = null;
+        let selectedHistoryCodeId = "";
+
+        function showAlert(el, type, msg) {
+            el.className = `alert ${type}`;
+            el.textContent = msg;
+        }
+
+        function clearAlert(el) {
+            el.className = "alert";
+            el.textContent = "";
+        }
+
+        function formatDateTime(iso) {
+            if (!iso) return "Không giới hạn";
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return "—";
+            return d.toLocaleString("vi-VN");
+        }
+
+        function toLocalInputValue(iso) {
+            if (!iso) return "";
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return "";
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        async function apiCall(path, options = {}) {
+            const token = await currentUser.getIdToken();
+            const res = await fetch(path, {
+                ...options,
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    ...(options.body ? { "Content-Type": "application/json" } : {}),
+                    ...(options.headers || {})
+                }
+            });
+            const data = await res.json().catch(() => ({}));
+            return { res, data };
+        }
+
+        function statusLabel(status) {
+            switch (status) {
+                case "active": return "Hoạt động";
+                case "locked": return "Đã khóa";
+                case "expired": return "Hết hạn";
+                case "exhausted": return "Hết lượt";
+                default: return status;
+            }
+        }
+
+        function renderCodesTable(codes) {
+            codesTbody.textContent = "";
+            if (!codes.length) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 8;
+                td.className = "empty-state";
+                td.textContent = "Chưa có Giftcode nào phù hợp.";
+                tr.appendChild(td);
+                codesTbody.appendChild(tr);
+                return;
+            }
+
+            for (const item of codes) {
+                const tr = document.createElement("tr");
+
+                // Code
+                const tdCode = document.createElement("td");
+                const chip = document.createElement("span");
+                chip.className = "code-chip";
+                chip.textContent = item.code || item.id;
+                tdCode.appendChild(chip);
+
+                // Type
+                const tdType = document.createElement("td");
+                const typeBadge = document.createElement("span");
+                typeBadge.className = `badge ${item.type === "personal" ? "personal" : "shared"}`;
+                typeBadge.textContent = item.type === "personal" ? "Cá nhân" : "Dùng chung";
+                tdType.appendChild(typeBadge);
+
+                // Reward
+                const tdReward = document.createElement("td");
+                tdReward.style.fontWeight = "800";
+                tdReward.style.color = "var(--gold-soft)";
+                tdReward.textContent = `+${Number(item.reward || 0).toLocaleString("vi-VN")}`;
+
+                // Usage
+                const tdUses = document.createElement("td");
+                const maxLabel = item.type === "personal"
+                    ? "1"
+                    : item.maxUses ? Number(item.maxUses).toLocaleString("vi-VN") : "∞";
+                tdUses.textContent = `${Number(item.usedCount || 0).toLocaleString("vi-VN")} / ${maxLabel}`;
+
+                // Target / Note
+                const tdNote = document.createElement("td");
+                tdNote.style.maxWidth = "200px";
+                if (item.targetUid) {
+                    const uidDiv = document.createElement("div");
+                    uidDiv.style.fontFamily = "monospace";
+                    uidDiv.style.fontSize = "0.75rem";
+                    uidDiv.style.color = "var(--gold-soft)";
+                    uidDiv.textContent = `UID: ${item.targetUid}`;
+                    tdNote.appendChild(uidDiv);
+                }
+                if (item.note) {
+                    const noteDiv = document.createElement("div");
+                    noteDiv.style.color = "var(--text-muted)";
+                    noteDiv.style.fontSize = "0.76rem";
+                    noteDiv.textContent = item.note;
+                    tdNote.appendChild(noteDiv);
+                }
+                if (!item.targetUid && !item.note) {
+                    tdNote.textContent = "—";
+                    tdNote.style.color = "var(--text-dim)";
+                }
+
+                // Expires
+                const tdExp = document.createElement("td");
+                tdExp.style.fontSize = "0.78rem";
+                tdExp.style.color = "var(--text-muted)";
+                tdExp.textContent = formatDateTime(item.expiresAt);
+
+                // Status
+                const tdStatus = document.createElement("td");
+                const stBadge = document.createElement("span");
+                stBadge.className = `badge ${item.status || "active"}`;
+                stBadge.textContent = statusLabel(item.status);
+                tdStatus.appendChild(stBadge);
+
+                // Actions
+                const tdActions = document.createElement("td");
+                const actionsWrap = document.createElement("div");
+                actionsWrap.className = "actions-cell";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-sm";
+                editBtn.textContent = "Sửa";
+                editBtn.addEventListener("click", () => openEditModal(item));
+
+                const toggleBtn = document.createElement("button");
+                toggleBtn.type = "button";
+                const isActive = item.active === true;
+                toggleBtn.className = `btn btn-sm ${isActive ? "btn-danger" : "btn-emerald"}`;
+                toggleBtn.textContent = isActive ? "Khóa" : "Mở";
+                toggleBtn.addEventListener("click", () => toggleCodeActive(item));
+
+                const histBtn = document.createElement("button");
+                histBtn.type = "button";
+                histBtn.className = "btn btn-sm";
+                histBtn.textContent = "Lịch sử";
+                histBtn.addEventListener("click", () => {
+                    selectedHistoryCodeId = item.id;
+                    loadHistory();
+                });
+
+                actionsWrap.append(editBtn, toggleBtn, histBtn);
+                tdActions.appendChild(actionsWrap);
+
+                tr.append(tdCode, tdType, tdReward, tdUses, tdNote, tdExp, tdStatus, tdActions);
+                codesTbody.appendChild(tr);
+            }
+        }
+
+        function renderHistoryTable(history) {
+            historyTbody.textContent = "";
+            if (!history.length) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 6;
+                td.className = "empty-state";
+                td.textContent = "Chưa có lượt đổi Giftcode nào.";
+                tr.appendChild(td);
+                historyTbody.appendChild(tr);
+                return;
+            }
+
+            for (const row of history) {
+                const tr = document.createElement("tr");
+
+                const tdTime = document.createElement("td");
+                tdTime.textContent = formatDateTime(row.redeemedAt);
+
+                const tdCode = document.createElement("td");
+                const chip = document.createElement("span");
+                chip.className = "code-chip";
+                chip.textContent = row.code || row.codeId;
+                tdCode.appendChild(chip);
+
+                const tdType = document.createElement("td");
+                const typeBadge = document.createElement("span");
+                typeBadge.className = `badge ${row.type === "personal" ? "personal" : "shared"}`;
+                typeBadge.textContent = row.type === "personal" ? "Cá nhân" : "Dùng chung";
+                tdType.appendChild(typeBadge);
+
+                const tdUid = document.createElement("td");
+                tdUid.style.fontFamily = "monospace";
+                tdUid.style.fontSize = "0.78rem";
+                tdUid.textContent = row.uid || "—";
+
+                const tdEmail = document.createElement("td");
+                tdEmail.style.color = "var(--text-muted)";
+                tdEmail.textContent = row.userEmail || "—";
+
+                const tdReward = document.createElement("td");
+                tdReward.style.fontWeight = "800";
+                tdReward.style.color = "var(--emerald)";
+                tdReward.textContent = `+${Number(row.reward || 0).toLocaleString("vi-VN")}`;
+
+                tr.append(tdTime, tdCode, tdType, tdUid, tdEmail, tdReward);
+                historyTbody.appendChild(tr);
+            }
+        }
+
+        async function loadList() {
+            const qs = new URLSearchParams({
+                search: fSearch.value.trim(),
+                type: fType.value,
+                status: fStatus.value
+            });
+            const { res, data } = await apiCall(`/api/giftcode/list?${qs.toString()}`);
+            if (!res.ok || !data.ok) {
+                return { res, data };
+            }
+
+            document.getElementById("stat-total-codes").textContent =
+                Number(data.stats.totalCodes || 0).toLocaleString("vi-VN");
+            document.getElementById("stat-active-codes").textContent =
+                Number(data.stats.activeCodes || 0).toLocaleString("vi-VN");
+            document.getElementById("stat-total-redemptions").textContent =
+                Number(data.stats.totalRedemptions || 0).toLocaleString("vi-VN");
+            document.getElementById("stat-total-coins").textContent =
+                Number(data.stats.totalCoinsDistributed || 0).toLocaleString("vi-VN");
+
+            renderCodesTable(data.giftcodes || []);
+            return { res, data };
+        }
+
+        async function loadHistory() {
+            const qs = new URLSearchParams({ limit: "100" });
+            if (selectedHistoryCodeId) qs.set("codeId", selectedHistoryCodeId);
+            if (hUidFilter.value.trim()) qs.set("uid", hUidFilter.value.trim());
+
+            const { res, data } = await apiCall(`/api/giftcode/history?${qs.toString()}`);
+            if (res.ok && data.ok) {
+                renderHistoryTable(data.history || []);
+            }
+        }
+
+        async function toggleCodeActive(item) {
+            clearAlert(listAlert);
+            const nextActive = !(item.active === true);
+            const endpoint = nextActive ? "/api/giftcode/update" : "/api/giftcode/disable";
+            const { res, data } = await apiCall(endpoint, {
+                method: "POST",
+                body: JSON.stringify({ codeId: item.id, active: nextActive })
+            });
+
+            if (!res.ok || !data.ok) {
+                showAlert(listAlert, "error", data.error || "Không thể cập nhật trạng thái mã.");
+                return;
+            }
+            showAlert(
+                listAlert,
+                "success",
+                `Đã ${nextActive ? "mở khóa" : "khóa"} Giftcode ${item.code}.`
+            );
+            await loadList();
+        }
+
+        function openEditModal(item) {
+            clearAlert(editAlert);
+            eCodeId.value = item.id;
+            eType.value = item.type;
+            eCodeLabel.textContent = item.code || item.id;
+            eReward.value = item.reward || 1;
+            eMaxUses.value = item.maxUses ?? "";
+            eTargetUid.value = item.targetUid || "";
+            eExpires.value = toLocalInputValue(item.expiresAt);
+            eActive.value = item.active === true ? "true" : "false";
+            eNote.value = item.note || "";
+
+            const isPersonal = item.type === "personal";
+            eMaxUsesField.classList.toggle("hidden", isPersonal);
+            eTargetUidField.classList.toggle("hidden", !isPersonal);
+            editBackdrop.classList.add("open");
+        }
+
+        document.getElementById("edit-close-btn").addEventListener("click", () => {
+            editBackdrop.classList.remove("open");
+        });
+
+        editBackdrop.addEventListener("click", (e) => {
+            if (e.target === editBackdrop) editBackdrop.classList.remove("open");
+        });
+
+        editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearAlert(editAlert);
+            editSaveBtn.disabled = true;
+
+            try {
+                const payload = {
+                    codeId: eCodeId.value,
+                    reward: Number(eReward.value),
+                    expiresAt: eExpires.value ? new Date(eExpires.value).toISOString() : null,
+                    active: eActive.value === "true",
+                    note: eNote.value.trim()
+                };
+
+                if (eType.value === "personal") {
+                    payload.targetUid = eTargetUid.value.trim();
+                } else {
+                    payload.maxUses = eMaxUses.value ? Number(eMaxUses.value) : null;
+                }
+
+                const { res, data } = await apiCall("/api/giftcode/update", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok || !data.ok) {
+                    showAlert(editAlert, "error", data.error || "Không thể lưu thay đổi.");
+                    return;
+                }
+
+                editBackdrop.classList.remove("open");
+                showAlert(listAlert, "success", `Đã cập nhật Giftcode ${eCodeLabel.textContent}.`);
+                await loadList();
+            } finally {
+                editSaveBtn.disabled = false;
+            }
+        });
+
+        cType.addEventListener("change", () => {
+            const isPersonal = cType.value === "personal";
+            cMaxUsesField.classList.toggle("hidden", isPersonal);
+            cTargetUidField.classList.toggle("hidden", !isPersonal);
+            cTargetUid.required = isPersonal;
+        });
+
+        document.getElementById("gen-code-btn").addEventListener("click", () => {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let suffix = "";
+            const arr = new Uint32Array(6);
+            crypto.getRandomValues(arr);
+            for (let i = 0; i < arr.length; i++) {
+                suffix += chars[arr[i] % chars.length];
+            }
+            cCode.value = `BEOS-${suffix}`;
+        });
+
+        createForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearAlert(createAlert);
+            createBtn.disabled = true;
+
+            try {
+                const payload = {
+                    code: cCode.value.trim().toUpperCase(),
+                    type: cType.value,
+                    reward: Number(cReward.value),
+                    expiresAt: cExpires.value ? new Date(cExpires.value).toISOString() : null,
+                    active: cActive.value === "true",
+                    note: cNote.value.trim()
+                };
+
+                if (cType.value === "personal") {
+                    payload.targetUid = cTargetUid.value.trim();
+                } else if (cMaxUses.value) {
+                    payload.maxUses = Number(cMaxUses.value);
+                }
+
+                const { res, data } = await apiCall("/api/giftcode/create", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok || !data.ok) {
+                    showAlert(createAlert, "error", data.error || "Không thể tạo Giftcode.");
+                    return;
+                }
+
+                showAlert(createAlert, "success", `Đã tạo Giftcode ${data.giftcode.code} thành công!`);
+                cCode.value = "";
+                cTargetUid.value = "";
+                cNote.value = "";
+                await loadList();
+            } finally {
+                createBtn.disabled = false;
+            }
+        });
+
+        document.getElementById("apply-filter-btn").addEventListener("click", loadList);
+        document.getElementById("refresh-all-btn").addEventListener("click", async () => {
+            await Promise.all([loadList(), loadHistory()]);
+        });
+        hUidFilter.addEventListener("change", loadHistory);
+        document.getElementById("h-clear-btn").addEventListener("click", () => {
+            selectedHistoryCodeId = "";
+            hUidFilter.value = "";
+            loadHistory();
+        });
+
+        setPersistence(auth, browserSessionPersistence).then(() => {
+            onAuthStateChanged(auth, async (user) => {
+                gateLoading.classList.add("hidden");
+                currentUser = user;
+
+                if (!user) {
+                    adminApp.classList.add("hidden");
+                    gateDenied.classList.add("hidden");
+                    gateLogin.classList.remove("hidden");
+                    return;
+                }
+
+                gateLogin.classList.add("hidden");
+                const { res, data } = await loadList();
+
+                if (res.status === 403) {
+                    adminApp.classList.add("hidden");
+                    gateDenied.classList.remove("hidden");
+                    deniedMessage.textContent = data.error || "Bạn không có quyền truy cập trang quản trị.";
+                    currentUidBox.textContent = `UID hiện tại của bạn: ${user.uid}`;
+                    return;
+                }
+
+                if (!res.ok) {
+                    adminApp.classList.add("hidden");
+                    gateDenied.classList.remove("hidden");
+                    deniedMessage.textContent = data.error || "Máy chủ chưa sẵn sàng (kiểm tra cấu hình Secret).";
+                    currentUidBox.textContent = `UID hiện tại của bạn: ${user.uid}`;
+                    return;
+                }
+
+                gateDenied.classList.add("hidden");
+                adminApp.classList.remove("hidden");
+                await loadHistory();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "beos-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check api/worker.js && node --check api/lib/giftcode-service.js",
+    "start": "node server.js",
+    "lint": "node --check server.js && node --check api/worker.js && node --check api/lib/firebase-auth.js && node --check api/lib/firestore.js && node --check api/lib/giftcode-service.js && node --check api/lib/rate-limit.js",
+    "test": "node tests/giftcode.test.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

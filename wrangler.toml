@@ -1,0 +1,11 @@
+name = "beos"
+main = "api/worker.js"
+compatibility_date = "2025-04-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "beos-34c67"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]

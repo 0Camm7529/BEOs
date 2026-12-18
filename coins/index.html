@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kiếm Coins - BEOs Studio</title>
+    <title>Coins - BEOs Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,6 +22,9 @@
             --accent-soft: #fde68a;
             --accent-bg: rgba(245, 158, 11, 0.14);
             --accent-border: rgba(251, 191, 36, 0.35);
+            --emerald: #34d399;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(52, 211, 153, 0.35);
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
@@ -156,7 +159,7 @@
             background-color: var(--bg-surface);
             border: 1px solid var(--accent-border);
             border-radius: 22px;
-            padding: 36px 24px 30px;
+            padding: 34px 24px 28px;
             text-align: center;
             display: flex;
             flex-direction: column;
@@ -177,8 +180,8 @@
         }
 
         .icon-circle {
-            width: 72px;
-            height: 72px;
+            width: 68px;
+            height: 68px;
             border-radius: 20px;
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.14));
             border: 1px solid var(--accent-border);
@@ -186,7 +189,54 @@
             align-items: center;
             justify-content: center;
             color: var(--accent);
-            font-size: 1.9rem;
+            font-size: 1.8rem;
+        }
+
+        .status-title {
+            font-size: clamp(1.4rem, 4.5vw, 1.8rem);
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+
+        .balance-panel {
+            width: 100%;
+            padding: 18px 16px;
+            border-radius: 16px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .balance-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .balance-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .balance-value i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .balance-owner {
+            font-size: 0.8rem;
+            color: var(--text-dim);
         }
 
         .status-badge {
@@ -198,7 +248,7 @@
             background-color: var(--accent-bg);
             border: 1px solid var(--accent-border);
             color: var(--accent-soft);
-            font-size: 0.74rem;
+            font-size: 0.72rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.6px;
@@ -217,44 +267,64 @@
             50% { opacity: 0.4; transform: scale(0.8); }
         }
 
-        .status-title {
-            font-size: clamp(1.45rem, 4.5vw, 1.85rem);
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.02em;
-            line-height: 1.25;
-        }
-
         .status-desc {
-            font-size: 0.94rem;
+            font-size: 0.9rem;
             color: var(--text-muted);
-            line-height: 1.6;
+            line-height: 1.55;
             max-width: 380px;
         }
 
-        .home-btn {
-            margin-top: 8px;
+        .actions-row {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .action-btn {
+            flex: 1;
+            min-width: 150px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            padding: 12px 22px;
+            gap: 8px;
+            padding: 12px 16px;
             border-radius: 13px;
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .action-btn.giftcode {
+            background-color: var(--emerald-bg);
+            border: 1px solid var(--emerald-border);
+            color: #a7f3d0;
+        }
+
+        .action-btn.giftcode:hover {
+            filter: brightness(1.12);
+        }
+
+        .action-btn.primary {
             background-color: var(--primary);
             border: 1px solid rgba(96, 165, 250, 0.35);
             color: #ffffff;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 700;
-            transition: background-color 0.16s ease, transform 0.12s ease;
         }
 
-        .home-btn:hover {
+        .action-btn.primary:hover {
             background-color: var(--primary-dark);
         }
 
-        .home-btn:active {
+        .action-btn:active {
             transform: scale(0.97);
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .footer {
@@ -270,7 +340,7 @@
             .topbar-inner { max-width: 960px; padding: 16px 24px; }
             .brand { font-size: 1.02rem; gap: 10px; }
             .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
-            .status-card { padding: 44px 36px 38px; }
+            .status-card { padding: 40px 34px 34px; }
         }
     </style>
 </head>
@@ -293,21 +363,117 @@
             <div class="icon-circle">
                 <i class="fa-solid fa-coins"></i>
             </div>
+            <h1 class="status-title">Ví BEOs Coins</h1>
+
+            <div id="balance-panel" class="balance-panel hidden">
+                <span class="balance-label">Số dư hiện tại</span>
+                <div class="balance-value">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="coins-balance">0</span>
+                </div>
+                <span class="balance-owner" id="coins-owner">Đang tải...</span>
+            </div>
+
+            <div id="login-notice" class="status-desc hidden">
+                Vui lòng đăng nhập bằng tài khoản BEOs để xem số dư Coins của bạn.
+            </div>
+
             <span class="status-badge">
                 <span class="dot"></span>
-                <span>Đang update</span>
+                <span>Nhiệm vụ kiếm Coins đang update</span>
             </span>
-            <h1 class="status-title">Kiếm Coins</h1>
-            <p class="status-desc">Tính năng sẽ sớm được ra mắt. Vui lòng quay lại sau nhé!</p>
-            <a href="../home/index.html" class="home-btn">
-                <i class="fa-solid fa-house"></i>
-                <span>Quay về Trang chủ</span>
-            </a>
+            <p class="status-desc">Bạn có thể nhận thêm Coins bằng cách nhập mã Giftcode từ sự kiện hoặc quản trị viên.</p>
+
+            <div class="actions-row">
+                <a href="../giftcode/index.html" class="action-btn giftcode" id="giftcode-cta">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Nhập Giftcode</span>
+                </a>
+                <a href="../index.html" class="action-btn primary hidden" id="login-cta">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đăng nhập</span>
+                </a>
+                <a href="../home/index.html" class="action-btn primary" id="home-cta">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Trang chủ</span>
+                </a>
+            </div>
         </section>
     </main>
 
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const EMAIL_DOMAIN = "@beosstudio.app";
+        const balancePanel = document.getElementById("balance-panel");
+        const coinsBalance = document.getElementById("coins-balance");
+        const coinsOwner = document.getElementById("coins-owner");
+        const loginNotice = document.getElementById("login-notice");
+        const loginCta = document.getElementById("login-cta");
+        const homeCta = document.getElementById("home-cta");
+
+        async function loadUserCoins(uid) {
+            try {
+                const snap = await getDoc(doc(db, "users", uid));
+                if (snap.exists() && snap.data().coins !== undefined) {
+                    const val = Number.isFinite(Number(snap.data().coins)) ? Number(snap.data().coins) : 0;
+                    coinsBalance.textContent = val.toLocaleString("vi-VN");
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không đọc được coins từ Firestore:", err);
+            }
+            coinsBalance.textContent = "0";
+        }
+
+        setPersistence(auth, browserSessionPersistence).then(() => {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    const name = user.displayName
+                        || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
+                    coinsOwner.textContent = `Tài khoản: ${name}`;
+                    balancePanel.classList.remove("hidden");
+                    loginNotice.classList.add("hidden");
+                    loginCta.classList.add("hidden");
+                    homeCta.classList.remove("hidden");
+                    loadUserCoins(user.uid);
+                } else {
+                    balancePanel.classList.add("hidden");
+                    loginNotice.classList.remove("hidden");
+                    loginCta.classList.remove("hidden");
+                    homeCta.classList.add("hidden");
+                }
+            });
+        });
+    </script>
 </body>
 </html>

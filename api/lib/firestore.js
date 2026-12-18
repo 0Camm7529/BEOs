@@ -1,0 +1,507 @@
+import { base64UrlToUint8Array, uint8ArrayToBase64Url } from './firebase-auth.js';
+
+const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const FIRESTORE_SCOPE = 'https://www.googleapis.com/auth/datastore';
+
+export class StoreError extends Error {
+  constructor(message, code = 'STORE_ERROR', status = 500) {
+    super(message);
+    this.name = 'StoreError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+// --- Firestore REST value encoding/decoding ---
+
+export function toFirestoreValue(val) {
+  if (val === null || val === undefined) {
+    return { nullValue: null };
+  }
+  if (val instanceof Date) {
+    return { timestampValue: val.toISOString() };
+  }
+  if (typeof val === 'boolean') {
+    return { booleanValue: val };
+  }
+  if (typeof val === 'number') {
+    if (Number.isInteger(val)) {
+      return { integerValue: String(val) };
+    }
+    return { doubleValue: val };
+  }
+  if (typeof val === 'string') {
+    return { stringValue: val };
+  }
+  if (Array.isArray(val)) {
+    return { arrayValue: { values: val.map((item) => toFirestoreValue(item)) } };
+  }
+  if (typeof val === 'object') {
+    return { mapValue: { fields: toFirestoreFields(val) } };
+  }
+  return { stringValue: String(val) };
+}
+
+export function toFirestoreFields(obj) {
+  const fields = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) {
+      fields[k] = toFirestoreValue(v);
+    }
+  }
+  return fields;
+}
+
+export function fromFirestoreValue(val) {
+  if (!val || typeof val !== 'object') return null;
+  if ('nullValue' in val) return null;
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('timestampValue' in val) return val.timestampValue;
+  if ('stringValue' in val) return val.stringValue;
+  if ('arrayValue' in val) {
+    const arr = val.arrayValue?.values || [];
+    return arr.map((item) => fromFirestoreValue(item));
+  }
+  if ('mapValue' in val) {
+    return fromFirestoreFields(val.mapValue?.fields || {});
+  }
+  return null;
+}
+
+export function fromFirestoreFields(fields = {}) {
+  const result = {};
+  for (const [k, v] of Object.entries(fields)) {
+    result[k] = fromFirestoreValue(v);
+  }
+  return result;
+}
+
+function extractDocId(name) {
+  const parts = String(name || '').split('/');
+  return parts[parts.length - 1] || '';
+}
+
+function pemToArrayBuffer(pem) {
+  const normalized = String(pem || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN PRIVATE KEY-----/g, '')
+    .replace(/-----END PRIVATE KEY-----/g, '')
+    .replace(/\s+/g, '');
+  const binary = atob(normalized);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+// Cached OAuth2 access token keyed by clientEmail
+const tokenCache = new Map();
+
+async function getServiceAccountAccessToken(clientEmail, privateKeyPem) {
+  if (!clientEmail || !privateKeyPem) {
+    throw new StoreError(
+      'Database credentials are not configured on the server',
+      'SERVER_CONFIG_ERROR',
+      503
+    );
+  }
+
+  const cached = tokenCache.get(clientEmail);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (cached && nowSec < cached.expiresAtSec - 300) {
+    return cached.accessToken;
+  }
+
+  const header = uint8ArrayToBase64Url(
+    new TextEncoder().encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))
+  );
+  const payload = uint8ArrayToBase64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        iss: clientEmail,
+        sub: clientEmail,
+        aud: GOOGLE_TOKEN_URL,
+        scope: FIRESTORE_SCOPE,
+        iat: nowSec,
+        exp: nowSec + 3600,
+      })
+    )
+  );
+
+  const signingInput = `${header}.${payload}`;
+  let privateKey;
+  try {
+    privateKey = await crypto.subtle.importKey(
+      'pkcs8',
+      pemToArrayBuffer(privateKeyPem),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign']
+    );
+  } catch {
+    throw new StoreError('Invalid server service account key configuration', 'SERVER_CONFIG_ERROR', 503);
+  }
+
+  const signature = new Uint8Array(
+    await crypto.subtle.sign(
+      'RSASSA-PKCS1-v1_5',
+      privateKey,
+      new TextEncoder().encode(signingInput)
+    )
+  );
+
+  const assertion = `${signingInput}.${uint8ArrayToBase64Url(signature)}`;
+  const body = new URLSearchParams({
+    grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    assertion,
+  });
+
+  const res = await fetch(GOOGLE_TOKEN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+
+  if (!res.ok) {
+    throw new StoreError('Failed to authenticate server with Firestore', 'FIRESTORE_AUTH_ERROR', 502);
+  }
+
+  const data = await res.json();
+  const expiresIn = Number(data.expires_in) || 3600;
+  tokenCache.set(clientEmail, {
+    accessToken: data.access_token,
+    expiresAtSec: nowSec + expiresIn,
+  });
+
+  return data.access_token;
+}
+
+/**
+ * Firestore REST API client supporting atomic readWrite transactions.
+ */
+export class FirestoreRestStore {
+  constructor({ projectId, clientEmail, privateKey }) {
+    this.projectId = projectId;
+    this.clientEmail = clientEmail;
+    this.privateKey = privateKey;
+    this.docRoot = `projects/${projectId}/databases/(default)/documents`;
+    this.baseUrl = `https://firestore.googleapis.com/v1/${this.docRoot}`;
+  }
+
+  async request(path, options = {}) {
+    const token = await getServiceAccountAccessToken(this.clientEmail, this.privateKey);
+    const res = await fetch(`${this.baseUrl}${path}`, {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+    });
+    return res;
+  }
+
+  docName(collection, id) {
+    return `${this.docRoot}/${collection}/${id}`;
+  }
+
+  async getUserCoins(uid) {
+    const res = await this.request(`/users/${encodeURIComponent(uid)}`, { method: 'GET' });
+    if (res.status === 404) return 0;
+    if (!res.ok) throw new StoreError('Unable to read user balance', 'FIRESTORE_ERROR', 502);
+    const doc = await res.json();
+    const data = fromFirestoreFields(doc.fields);
+    return Number.isFinite(Number(data.coins)) ? Number(data.coins) : 0;
+  }
+
+  async createGiftcode(codeId, data) {
+    const res = await this.request(':commit', {
+      method: 'POST',
+      body: JSON.stringify({
+        writes: [
+          {
+            update: {
+              name: this.docName('giftcodes', codeId),
+              fields: toFirestoreFields(data),
+            },
+            currentDocument: { exists: false },
+          },
+        ],
+      }),
+    });
+
+    if (res.status === 409 || res.status === 412) {
+      throw new StoreError('Giftcode already exists', 'CODE_ALREADY_EXISTS', 409);
+    }
+    if (!res.ok) {
+      throw new StoreError('Failed to create giftcode', 'FIRESTORE_ERROR', 502);
+    }
+    return { id: codeId, ...data };
+  }
+
+  async getGiftcode(codeId) {
+    const res = await this.request(`/giftcodes/${encodeURIComponent(codeId)}`, { method: 'GET' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new StoreError('Failed to read giftcode', 'FIRESTORE_ERROR', 502);
+    const doc = await res.json();
+    return { id: extractDocId(doc.name), ...fromFirestoreFields(doc.fields) };
+  }
+
+  async updateGiftcode(codeId, patchData) {
+    const fieldPaths = Object.keys(patchData);
+    const params = new URLSearchParams();
+    params.append('currentDocument.exists', 'true');
+    for (const field of fieldPaths) {
+      params.append('updateMask.fieldPaths', field);
+    }
+
+    const res = await this.request(`/giftcodes/${encodeURIComponent(codeId)}?${params.toString()}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        fields: toFirestoreFields(patchData),
+      }),
+    });
+
+    if (res.status === 404) {
+      throw new StoreError('Giftcode not found', 'CODE_NOT_FOUND', 404);
+    }
+    if (!res.ok) {
+      throw new StoreError('Failed to update giftcode', 'FIRESTORE_ERROR', 502);
+    }
+    const doc = await res.json();
+    return { id: extractDocId(doc.name), ...fromFirestoreFields(doc.fields) };
+  }
+
+  async listGiftcodes() {
+    return this.listAllCollection('giftcodes');
+  }
+
+  async listRedemptions() {
+    return this.listAllCollection('giftcode_redemptions');
+  }
+
+  async listAllCollection(collectionName) {
+    const docs = [];
+    let pageToken = null;
+
+    do {
+      const qs = new URLSearchParams({ pageSize: '300' });
+      if (pageToken) qs.set('pageToken', pageToken);
+      const res = await this.request(`/${collectionName}?${qs.toString()}`, { method: 'GET' });
+      if (res.status === 404) break;
+      if (!res.ok) {
+        throw new StoreError(`Failed to list ${collectionName}`, 'FIRESTORE_ERROR', 502);
+      }
+      const data = await res.json();
+      if (Array.isArray(data.documents)) {
+        for (const doc of data.documents) {
+          docs.push({ id: extractDocId(doc.name), ...fromFirestoreFields(doc.fields) });
+        }
+      }
+      pageToken = data.nextPageToken || null;
+    } while (pageToken);
+
+    return docs;
+  }
+
+  /**
+   * Executes an atomic Firestore readWrite transaction to validate and redeem a giftcode.
+   * Retries on optimistic concurrency contention (409 ABORTED) up to 2 times for shared codes.
+   */
+  async redeemGiftcodeTransaction({ codeId, normalizedCode, uid, userEmail, nowMs }) {
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Unable to start redemption transaction', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+
+      const giftcodeName = this.docName('giftcodes', codeId);
+      const redemptionId = `${codeId}_${uid}`;
+      const redemptionName = this.docName('giftcode_redemptions', redemptionId);
+      const userName = this.docName('users', uid);
+
+      try {
+        const batchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({
+            documents: [giftcodeName, redemptionName, userName],
+            transaction,
+          }),
+        });
+
+        if (!batchRes.ok) {
+          throw new StoreError('Unable to read giftcode state', 'FIRESTORE_ERROR', 502);
+        }
+
+        const batchItems = await batchRes.json();
+        const foundMap = new Map();
+        for (const item of batchItems) {
+          if (item.found) {
+            foundMap.set(item.found.name, item.found);
+          }
+        }
+
+        const giftcodeDoc = foundMap.get(giftcodeName);
+        if (!giftcodeDoc) {
+          await this.rollback(transaction);
+          throw new StoreError('Giftcode không tồn tại.', 'CODE_NOT_FOUND', 404);
+        }
+
+        const giftcode = fromFirestoreFields(giftcodeDoc.fields);
+
+        if (giftcode.active !== true) {
+          await this.rollback(transaction);
+          throw new StoreError('Giftcode hiện đang bị khóa hoặc vô hiệu hóa.', 'CODE_DISABLED', 400);
+        }
+
+        if (giftcode.expiresAt) {
+          const expMs = Date.parse(giftcode.expiresAt);
+          if (Number.isFinite(expMs) && expMs <= nowMs) {
+            await this.rollback(transaction);
+            throw new StoreError('Giftcode đã hết hạn sử dụng.', 'CODE_EXPIRED', 400);
+          }
+        }
+
+        if (giftcode.type === 'personal' && giftcode.targetUid !== uid) {
+          await this.rollback(transaction);
+          throw new StoreError('Giftcode này chỉ dành riêng cho tài khoản khác.', 'CODE_NOT_FOR_USER', 403);
+        }
+
+        const redemptionDoc = foundMap.get(redemptionName);
+        if (redemptionDoc) {
+          await this.rollback(transaction);
+          throw new StoreError('Bạn đã sử dụng Giftcode này rồi.', 'ALREADY_REDEEMED', 409);
+        }
+
+        const usedCount = Number(giftcode.usedCount) || 0;
+        const maxUses =
+          giftcode.type === 'personal'
+            ? 1
+            : giftcode.maxUses === null || giftcode.maxUses === undefined
+              ? null
+              : Number(giftcode.maxUses);
+
+        if (maxUses !== null && usedCount >= maxUses) {
+          await this.rollback(transaction);
+          throw new StoreError('Giftcode đã hết lượt sử dụng.', 'CODE_EXHAUSTED', 400);
+        }
+
+        const reward = Math.max(0, Math.floor(Number(giftcode.reward) || 0));
+        if (reward <= 0) {
+          await this.rollback(transaction);
+          throw new StoreError('Giftcode không hợp lệ.', 'INVALID_REWARD', 400);
+        }
+
+        const userDoc = foundMap.get(userName);
+        const currentCoins = userDoc
+          ? Number.isFinite(Number(fromFirestoreFields(userDoc.fields).coins))
+            ? Number(fromFirestoreFields(userDoc.fields).coins)
+            : 0
+          : 0;
+        const newCoins = currentCoins + reward;
+        const nowIso = new Date(nowMs).toISOString();
+
+        const userWrite = userDoc
+          ? {
+              update: {
+                name: userName,
+                fields: toFirestoreFields({ coins: newCoins, updatedAt: nowIso }),
+              },
+              updateMask: { fieldPaths: ['coins', 'updatedAt'] },
+              currentDocument: { updateTime: userDoc.updateTime },
+            }
+          : {
+              update: {
+                name: userName,
+                fields: toFirestoreFields({ coins: newCoins, updatedAt: nowIso }),
+              },
+              currentDocument: { exists: false },
+            };
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({
+            transaction,
+            writes: [
+              {
+                update: {
+                  name: giftcodeName,
+                  fields: toFirestoreFields({
+                    usedCount: usedCount + 1,
+                    updatedAt: nowIso,
+                  }),
+                },
+                updateMask: { fieldPaths: ['usedCount', 'updatedAt'] },
+                currentDocument: { updateTime: giftcodeDoc.updateTime },
+              },
+              {
+                update: {
+                  name: redemptionName,
+                  fields: toFirestoreFields({
+                    codeId,
+                    code: giftcode.code || normalizedCode,
+                    type: giftcode.type,
+                    uid,
+                    userEmail: userEmail || null,
+                    reward,
+                    redeemedAt: nowIso,
+                  }),
+                },
+                currentDocument: { exists: false },
+              },
+              userWrite,
+            ],
+          }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            reward,
+            coins: newCoins,
+            previousCoins: currentCoins,
+            code: giftcode.code || normalizedCode,
+            type: giftcode.type,
+            redeemedAt: nowIso,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          // Contention (concurrent request) — retry if attempts remain
+          if (attempt < maxAttempts) {
+            continue;
+          }
+          throw new StoreError(
+            'Giao dịch đang bận hoặc mã vừa được đổi, vui lòng thử lại.',
+            'CONCURRENT_CONFLICT',
+            409
+          );
+        }
+
+        throw new StoreError('Không thể hoàn tất giao dịch đổi mã.', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Lỗi hệ thống khi xử lý đổi mã.', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Không thể hoàn tất giao dịch đổi mã.', 'CONCURRENT_CONFLICT', 409);
+  }
+
+  async rollback(transaction) {
+    if (!transaction) return;
+    await this.request(':rollback', {
+      method: 'POST',
+      body: JSON.stringify({ transaction }),
+    }).catch(() => {});
+  }
+}

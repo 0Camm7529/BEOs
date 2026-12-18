@@ -1,0 +1,11 @@
+api/
+tests/
+node_modules/
+server.js
+package.json
+package-lock.json
+wrangler.toml
+firestore.rules
+.env*
+.git*
+README.md
