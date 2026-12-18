@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ôn tập HK1 - Tin học 12 | BEOs Studio</title>
+    <title>Menu Ôn tập HK1 - Tin học 12 | BEOs Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@
             --text-muted: #94a3b8;
             --text-dim: #64748b;
             --success: #34d399;
+            --success-bright: #4ade80;
             --success-bg: rgba(16, 185, 129, 0.13);
             --success-border: rgba(52, 211, 153, 0.38);
             --warning: #fbbf24;
@@ -161,7 +162,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
         }
 
         .badge {
@@ -188,15 +189,9 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .hero p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            max-width: 500px;
-            line-height: 1.55;
-        }
-
-        /* Main Exam Card */
-        .menu-card {
+        /* Main Exam Card & History Card */
+        .menu-card,
+        .history-card {
             position: relative;
             background: var(--card-surface);
             border: 1px solid var(--border);
@@ -211,8 +206,8 @@
             overflow: hidden;
         }
 
-        /* Subtle top blue sheen */
-        .menu-card::before {
+        .menu-card::before,
+        .history-card::before {
             content: '';
             position: absolute;
             top: 0;
@@ -258,12 +253,6 @@
             line-height: 1.3;
         }
 
-        .card-sub {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
         .status-pill {
             display: none;
             align-items: center;
@@ -289,7 +278,7 @@
             color: var(--success);
         }
 
-        /* Info Grid */
+        /* Info Grid (2 columns: Phần I & Phần II) */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -440,11 +429,155 @@
             background: var(--card-hover);
         }
 
+        .btn-secondary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
         .btn-primary:active, .btn-secondary:active {
             transform: scale(0.985);
         }
 
-.footer {
+        /* History Section */
+        .history-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .history-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-title-wrap i {
+            color: var(--accent-soft);
+            font-size: 1rem;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .history-count {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--accent-soft);
+            background: rgba(29, 78, 216, 0.16);
+            border: 1px solid rgba(96, 165, 250, 0.24);
+            padding: 3px 9px;
+            border-radius: 99px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* History Card Item (matching reference layout) */
+        .history-item {
+            background: var(--card-inner);
+            border: 1px solid rgba(59, 130, 246, 0.16);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .history-item:hover {
+            border-color: rgba(96, 165, 250, 0.36);
+            background: rgba(11, 20, 38, 0.72);
+        }
+
+        .history-score-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px 18px 16px;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+        }
+
+        .history-score-label {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .history-score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .history-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 16px 18px 18px;
+        }
+
+        .history-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.94rem;
+        }
+
+        .history-row-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .history-row-label i {
+            width: 18px;
+            text-align: center;
+            font-size: 1rem;
+            color: var(--accent-soft);
+            flex-shrink: 0;
+        }
+
+        .history-row-value {
+            color: var(--text-main);
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .history-row-value.correct {
+            color: var(--success-bright);
+            font-weight: 800;
+        }
+
+        .history-empty {
+            background: var(--card-inner);
+            border: 1px dashed rgba(96, 165, 250, 0.22);
+            border-radius: 14px;
+            padding: 24px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            font-size: 0.84rem;
+        }
+
+        .history-empty i {
+            font-size: 1.3rem;
+            color: rgba(96, 165, 250, 0.45);
+        }
+
+        .footer {
             position: relative;
             z-index: 1;
             padding: 10px 16px 26px;
@@ -455,12 +588,14 @@
 
         @media (min-width: 640px) {
             .topbar-inner { padding: 13px 20px; }
-            .container { padding: 40px 20px 36px; gap: 24px; }
-            .menu-card { padding: 28px 26px; gap: 20px; }
-            .info-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .container { padding: 40px 20px 36px; gap: 22px; }
+            .menu-card, .history-card { padding: 26px; gap: 20px; }
             .actions { flex-direction: row; }
             .actions .btn-primary { flex: 1.4; }
             .actions .btn-secondary { flex: 1; }
+            .history-score-head { padding: 20px 24px 18px; }
+            .history-rows { padding: 18px 24px 20px; gap: 15px; }
+            .history-row { font-size: 0.96rem; }
         }
     </style>
 </head>
@@ -485,7 +620,6 @@
                 <i class="fa-solid fa-graduation-cap"></i> THPT Phạm Hùng • HK1 (2026–2027)
             </span>
             <h1>Ôn tập Tin học 12</h1>
-            <p>Hệ thống tạo đề ngẫu nhiên từ đề cương chính thức. Tự động lưu tiến trình làm bài ngay trên trình duyệt.</p>
         </header>
 
         <section class="menu-card">
@@ -496,7 +630,6 @@
                     </div>
                     <div>
                         <div class="card-title">Đề ôn tập HK1 – Tin học 12</div>
-                        <div class="card-sub">Trộn ngẫu nhiên câu hỏi &amp; đáp án mỗi lượt thi</div>
                     </div>
                 </div>
                 <span class="status-pill" id="status-pill"></span>
@@ -519,22 +652,6 @@
                     <span class="info-value">4 câu Đ/S</span>
                     <span class="info-note">Tối đa 1,0 đ/câu (4,0 đ)</span>
                 </div>
-                <div class="info-item">
-                    <div class="info-head">
-                        <span class="info-label">Ngân hàng</span>
-                        <i class="fa-solid fa-layer-group info-icon"></i>
-                    </div>
-                    <span class="info-value">150 câu</span>
-                    <span class="info-note">100 TN &amp; 50 Đ/S</span>
-                </div>
-                <div class="info-item">
-                    <div class="info-head">
-                        <span class="info-label">Thời gian</span>
-                        <i class="fa-regular fa-clock info-icon"></i>
-                    </div>
-                    <span class="info-value">45 phút</span>
-                    <span class="info-note">Chấm điểm tự động</span>
-                </div>
             </div>
 
             <div class="saved-box" id="saved-box">
@@ -556,64 +673,316 @@
                 </button>
             </div>
         </section>
+
+        <section class="history-card" aria-labelledby="history-heading">
+            <div class="history-header">
+                <div class="history-title-wrap">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h2 class="history-title" id="history-heading">Lịch sử bài đã làm</h2>
+                </div>
+                <span class="history-count" id="history-count">0 lượt</span>
+            </div>
+
+            <div class="history-list" id="history-list">
+                <div class="history-empty">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <span>Đang tải lịch sử làm bài...</span>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="footer">
-        BEOs Studio • Đề cương ôn tập HKI Tin học 12 – Trường THPT Phạm Hùng
+        © BEOs Studio
     </footer>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            deleteDoc,
+            collection,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
         const STORAGE_KEY = 'beos_tin12_hk1_state_v1';
+        const HISTORY_KEY = 'beos_tin12_hk1_history_v1';
+        const PROGRESS_DOC_ID = 'tin12_hk1';
+        const LOGIN_URL = '../../index.html';
+
+        let currentUid = null;
+
+        const pill = document.getElementById('status-pill');
+        const box = document.getElementById('saved-box');
+        const noteText = document.getElementById('saved-note-text');
+        const fill = document.getElementById('saved-progress-fill');
+        const startBtn = document.getElementById('start-btn');
+        const newBtn = document.getElementById('new-exam-btn');
+        const historyList = document.getElementById('history-list');
+        const historyCount = document.getElementById('history-count');
 
         function formatTime(sec) {
-            const m = String(Math.floor(Math.max(0, sec) / 60)).padStart(2, '0');
-            const s = String(Math.max(0, sec) % 60).padStart(2, '0');
+            const safe = Math.max(0, Math.round(Number(sec) || 0));
+            const m = String(Math.floor(safe / 60)).padStart(2, '0');
+            const s = String(safe % 60).padStart(2, '0');
             return `${m}:${s}`;
         }
 
-        function checkSavedExam() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const s = JSON.parse(raw);
-                if (!Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) return;
-
-                const mcqDone = s.ansMcq.filter(v => v !== null).length;
-                const tfDone = s.ansTf.filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
-                const tfSubDone = s.ansTf.flat().filter(v => v !== null).length;
-                const pct = Math.min(100, Math.round(((mcqDone + tfSubDone) / (24 + 16)) * 100));
-
-                const pill = document.getElementById('status-pill');
-                const box = document.getElementById('saved-box');
-                const noteText = document.getElementById('saved-note-text');
-                const fill = document.getElementById('saved-progress-fill');
-                const startBtn = document.getElementById('start-btn');
-                const newBtn = document.getElementById('new-exam-btn');
-
-                if (s.isSubmitted) {
-                    pill.className = 'status-pill done';
-                    pill.innerHTML = '<i class="fa-solid fa-check"></i> Đã nộp bài';
-                    noteText.textContent = `Bạn đã hoàn thành một đề trước đó (${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai).`;
-                    startBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Xem lại bài làm';
-                } else {
-                    pill.className = 'status-pill in-progress';
-                    pill.innerHTML = '<i class="fa-solid fa-clock"></i> Đang làm dở';
-                    noteText.textContent = `Tiến trình đã lưu: ${mcqDone}/24 câu TN • ${tfDone}/4 câu Đ/S • Còn lại ${formatTime(s.timeLeft)}.`;
-                    startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm bài';
-                }
-
-                fill.style.width = `${pct}%`;
-                box.classList.add('show');
-                newBtn.classList.add('show');
-            } catch (e) {}
+        function formatDurationText(sec) {
+            const safe = Math.max(0, Math.round(Number(sec) || 0));
+            const m = Math.floor(safe / 60);
+            const s = safe % 60;
+            if (m === 0) return `${s} giây`;
+            if (s === 0) return `${m} phút`;
+            return `${m} phút ${s} giây`;
         }
 
-        document.getElementById('new-exam-btn').addEventListener('click', () => {
-            localStorage.removeItem(STORAGE_KEY);
-            window.location.href = 'testck1.html';
+        function toMillis(val) {
+            if (!val) return 0;
+            if (typeof val === 'number') return val;
+            if (typeof val === 'string') {
+                const parsed = Date.parse(val);
+                return Number.isNaN(parsed) ? 0 : parsed;
+            }
+            if (typeof val.toMillis === 'function') return val.toMillis();
+            if (typeof val.seconds === 'number') return val.seconds * 1000;
+            return 0;
+        }
+
+        function formatSubmittedAt(val) {
+            const ms = toMillis(val);
+            if (!ms) return 'Không rõ thời gian';
+            const d = new Date(ms);
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+
+        function formatScore(score) {
+            const n = Number(score);
+            if (Number.isNaN(n)) return '0';
+            return Number(n.toFixed(2)).toString();
+        }
+
+        function formatCorrectCount(item) {
+            if (typeof item.correctCount === 'number') {
+                return item.correctCount;
+            }
+            const mcq = typeof item.mcqCorrect === 'number' ? item.mcqCorrect : 0;
+            const tf = typeof item.tfCorrect === 'number' ? item.tfCorrect : 0;
+            if (typeof item.mcqCorrect === 'number' || typeof item.tfCorrect === 'number') {
+                return mcq + tf;
+            }
+            if (typeof item.correctText === 'string' && item.correctText.trim()) {
+                return item.correctText;
+            }
+            return 0;
+        }
+
+        function renderSavedState(s) {
+            if (!s || !Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) {
+                pill.className = 'status-pill';
+                box.classList.remove('show');
+                newBtn.classList.remove('show');
+                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Bắt đầu làm bài';
+                return;
+            }
+
+            const mcqDone = s.ansMcq.filter(v => v !== null).length;
+            const tfDone = s.ansTf.filter(arr => Array.isArray(arr) && arr.every(v => v !== null)).length;
+            const tfSubDone = s.ansTf.flat().filter(v => v !== null).length;
+            const pct = Math.min(100, Math.round(((mcqDone + tfSubDone) / (24 + 16)) * 100));
+
+            if (s.isSubmitted) {
+                pill.className = 'status-pill done';
+                pill.innerHTML = '<i class="fa-solid fa-check"></i> Đã nộp bài';
+                noteText.textContent = `Bạn đã hoàn thành một đề trước đó (${mcqDone}/24 câu trắc nghiệm • ${tfDone}/4 câu đúng/sai).`;
+                startBtn.innerHTML = '<i class="fa-solid fa-eye"></i> Xem lại bài làm';
+            } else {
+                pill.className = 'status-pill in-progress';
+                pill.innerHTML = '<i class="fa-solid fa-clock"></i> Đang làm dở';
+                noteText.textContent = `Tiến trình đã lưu: ${mcqDone}/24 câu TN • ${tfDone}/4 câu Đ/S • Còn lại ${formatTime(s.timeLeft)}.`;
+                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Tiếp tục làm bài';
+            }
+
+            fill.style.width = `${pct}%`;
+            box.classList.add('show');
+            newBtn.classList.add('show');
+        }
+
+        function renderHistory(items) {
+            const sorted = [...items].sort((a, b) => toMillis(b.submittedAt) - toMillis(a.submittedAt));
+            historyCount.textContent = `${sorted.length} lượt`;
+
+            if (sorted.length === 0) {
+                historyList.innerHTML = `
+                    <div class="history-empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <span>Chưa có bài làm nào được nộp.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = sorted.map((item) => {
+                const scoreNum = Number(item.score) || 0;
+                const duration = formatDurationText(item.durationSec);
+                const submitted = formatSubmittedAt(item.submittedAt);
+                const correctVal = formatCorrectCount(item);
+
+                return `
+                    <article class="history-item">
+                        <div class="history-score-head">
+                            <span class="history-score-label">Điểm của bạn:</span>
+                            <span class="history-score-value">${formatScore(scoreNum)}</span>
+                        </div>
+                        <div class="history-rows">
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>Thời gian làm bài:</span>
+                                </span>
+                                <span class="history-row-value">${duration}</span>
+                            </div>
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-bell"></i>
+                                    <span>Thời gian nộp bài:</span>
+                                </span>
+                                <span class="history-row-value">${submitted}</span>
+                            </div>
+                            <div class="history-row">
+                                <span class="history-row-label">
+                                    <i class="fa-regular fa-circle-check"></i>
+                                    <span>Số lượng đúng</span>
+                                </span>
+                                <span class="history-row-value correct">${correctVal}</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function loadLocalHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        async function checkSavedExam(uid) {
+            try {
+                const snap = await getDoc(doc(db, 'users', uid, 'progress', PROGRESS_DOC_ID));
+                if (snap.exists()) {
+                    const cloudState = snap.data();
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudState));
+                    } catch (e) {}
+                    renderSavedState(cloudState);
+                    return;
+                }
+            } catch (err) {
+                console.warn('Không đọc được tiến trình từ Firestore:', err);
+            }
+            renderSavedState(loadLocalState());
+        }
+
+        async function loadExamHistory(uid) {
+            try {
+                const colRef = collection(db, 'users', uid, 'progress', PROGRESS_DOC_ID, 'history');
+                const snap = await getDocs(colRef);
+                if (!snap.empty) {
+                    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    try {
+                        localStorage.setItem(HISTORY_KEY, JSON.stringify(items.map(it => ({
+                            ...it,
+                            submittedAt: toMillis(it.submittedAt)
+                        }))));
+                    } catch (e) {}
+                    renderHistory(items);
+                    return;
+                }
+            } catch (err) {
+                console.warn('Không đọc được lịch sử từ Firestore:', err);
+            }
+            renderHistory(loadLocalHistory());
+        }
+
+        setPersistence(auth, browserSessionPersistence).then(() => {
+            onAuthStateChanged(auth, (user) => {
+                if (!user) {
+                    window.location.replace(LOGIN_URL);
+                    return;
+                }
+                currentUid = user.uid;
+                checkSavedExam(currentUid);
+                loadExamHistory(currentUid);
+            });
         });
 
-        checkSavedExam();
+        startBtn.addEventListener('click', (e) => {
+            if (!auth.currentUser) {
+                e.preventDefault();
+                window.location.replace(LOGIN_URL);
+            }
+        });
+
+        newBtn.addEventListener('click', async () => {
+            if (!auth.currentUser) {
+                window.location.replace(LOGIN_URL);
+                return;
+            }
+            newBtn.disabled = true;
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                if (currentUid) {
+                    await deleteDoc(doc(db, 'users', currentUid, 'progress', PROGRESS_DOC_ID));
+                }
+            } catch (err) {
+                console.warn('Không xóa được tiến trình cũ trên Firestore:', err);
+            }
+            window.location.href = 'testck1.html';
+        });
     </script>
 </body>
 </html>
