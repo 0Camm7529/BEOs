@@ -762,6 +762,7 @@
                         <span class="breakdown-pill" id="res-mcq">Phần I: 0/24 (0.00 đ)</span>
                         <span class="breakdown-pill" id="res-tf">Phần II: 0/16 ý (0.00 đ)</span>
                     </div>
+                    <div id="save-status" style="font-size:0.78rem; color:#94a3b8; margin-top:6px;"></div>
                     <div style="margin-top:10px; display:flex; justify-content:center;">
                         <button type="button" class="btn-primary" id="new-exam-btn-top" style="flex:0 1 220px; padding:11px 18px;">
                             <i class="fa-solid fa-rotate-right"></i> Làm bài mới
@@ -1218,6 +1219,19 @@
             document.getElementById('submit-btn').style.display = 'none';
             document.getElementById('new-exam-btn-bottom').style.display = 'inline-flex';
             placePalette(true);
+
+            return {
+                examId: 'tin12_hk1',
+                examTitle: 'Đề ôn tập HK1 – Tin học 12',
+                totalScore: Number(total.toFixed(2)),
+                mcqRight,
+                mcqTotal: NUM_MCQ,
+                mcqScore: Number(mcqPts.toFixed(2)),
+                tfRightSubs,
+                tfTotalSubs: NUM_TF * 4,
+                tfScore: Number(tfPts.toFixed(2)),
+                timeSpentSeconds: EXAM_SECONDS - timeLeft
+            };
         }
 
         function submitExam() {
@@ -1257,8 +1271,11 @@
                 pBtn.className = qRight === 4 ? 'p-btn correct' : (qRight === 0 ? 'p-btn wrong' : 'p-btn partial');
             });
 
-            showGradeSummary();
+            const summary = showGradeSummary();
             saveState();
+            if (typeof window.saveResultToFirestore === 'function') {
+                window.saveResultToFirestore(summary);
+            }
             document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
@@ -1307,6 +1324,68 @@
         } else {
             generateExam();
         }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+        });
+
+        window.saveResultToFirestore = async function(summary) {
+            const statusEl = document.getElementById('save-status');
+            if (!currentUser) {
+                if (statusEl) {
+                    statusEl.style.color = '#fbbf24';
+                    statusEl.textContent = 'Bạn chưa đăng nhập nên chưa lưu được kết quả lên hệ thống.';
+                }
+                return;
+            }
+
+            if (statusEl) {
+                statusEl.style.color = '#93c5fd';
+                statusEl.textContent = 'Đang lưu kết quả lên hệ thống...';
+            }
+
+            try {
+                await addDoc(collection(db, 'users', currentUser.uid, 'exam_results'), {
+                    ...summary,
+                    uid: currentUser.uid,
+                    email: currentUser.email || null,
+                    displayName: currentUser.displayName || currentUser.email || 'Người dùng',
+                    createdAt: serverTimestamp()
+                });
+
+                if (statusEl) {
+                    statusEl.style.color = '#34d399';
+                    statusEl.textContent = '✓ Đã lưu kết quả thành công.';
+                }
+            } catch (err) {
+                console.error('Lỗi lưu Firestore:', err);
+                if (statusEl) {
+                    statusEl.style.color = '#f87171';
+                    statusEl.textContent = 'Không thể lưu kết quả (kiểm tra kết nối hoặc quyền Firestore).';
+                }
+            }
+        };
     </script>
 </body>
 </html>
