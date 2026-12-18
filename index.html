@@ -21,6 +21,12 @@
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(248, 113, 113, 0.35);
+            --success: #34d399;
+            --success-bg: rgba(16, 185, 129, 0.12);
+            --success-border: rgba(52, 211, 153, 0.35);
         }
 
         *, *::before, *::after {
@@ -64,11 +70,11 @@
             z-index: 0;
         }
 
-        .login-card {
+        .auth-card {
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             background-color: var(--bg-surface);
             border: 1px solid var(--border);
             border-radius: 20px;
@@ -79,7 +85,7 @@
             overflow: hidden;
         }
 
-        .login-card::before {
+        .auth-card::before {
             content: '';
             position: absolute;
             top: 0;
@@ -105,6 +111,7 @@
             justify-content: center;
             color: #ffffff;
             font-size: 0.9rem;
+            flex-shrink: 0;
         }
 
         .brand-name {
@@ -126,7 +133,58 @@
             line-height: 1.45;
         }
 
-        .form {
+        .tab-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            border-radius: 12px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .tab-btn.active {
+            background-color: rgba(37, 99, 235, 0.24);
+            color: #ffffff;
+        }
+
+        .alert {
+            display: none;
+            padding: 11px 13px;
+            border-radius: 11px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .alert.error {
+            display: block;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #fecaca;
+        }
+
+        .alert.success {
+            display: block;
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: #a7f3d0;
+        }
+
+        form {
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -139,82 +197,137 @@
         }
 
         .field label {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            color: #cbd5e1;
+            color: var(--text-muted);
         }
 
-        .field input {
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap i.left-icon {
+            position: absolute;
+            left: 13px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .input-wrap input {
             width: 100%;
-            padding: 12px 14px;
-            border-radius: 11px;
+            padding: 12px 14px 12px 38px;
+            border-radius: 12px;
             background-color: var(--bg-inner);
             border: 1px solid var(--border);
             color: var(--text-main);
             font-family: inherit;
             font-size: 0.9rem;
             outline: none;
-            transition: border-color 0.16s ease;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
-        .field input:focus {
+        .input-wrap input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .input-wrap input:focus {
             border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
         }
 
-        .btn-primary, .btn-ghost {
+        .btn-primary {
             width: 100%;
-            padding: 13px 16px;
+            padding: 12px 16px;
+            border: none;
             border-radius: 12px;
+            background-color: var(--primary);
+            color: #ffffff;
             font-family: inherit;
             font-size: 0.92rem;
             font-weight: 700;
-            text-decoration: none;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            transition: filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
-        }
-
-        .btn-primary {
-            background-color: var(--primary);
-            border: 1px solid rgba(96, 165, 250, 0.35);
-            color: #ffffff;
+            transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
         }
 
         .btn-primary:hover {
             background-color: var(--primary-dark);
         }
 
-        .btn-ghost {
-            background-color: transparent;
-            border: 1px solid var(--border);
-            color: var(--accent-soft);
-        }
-
-        .btn-ghost:hover {
-            background-color: rgba(37, 99, 235, 0.12);
-            border-color: var(--border-focus);
-        }
-
-        .btn-primary:active, .btn-ghost:active {
+        .btn-primary:active {
             transform: scale(0.985);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
         }
 
         .divider {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 0.74rem;
+            gap: 12px;
             color: var(--text-dim);
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
-        .divider::before, .divider::after {
+        .divider::before,
+        .divider::after {
             content: '';
             flex: 1;
             height: 1px;
-            background-color: rgba(59, 130, 246, 0.14);
+            background-color: var(--border);
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 12px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+        }
+
+        .btn-google:hover {
+            border-color: var(--border-focus);
+            background-color: rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-google:active {
+            transform: scale(0.985);
+        }
+
+        .btn-google:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-google svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .footer {
@@ -229,47 +342,255 @@
 </head>
 <body>
 
-    <main class="login-card">
+    <main class="auth-card">
         <div class="brand-row">
             <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
             <span class="brand-name">BEOs Studio</span>
         </div>
 
         <div class="head">
-            <h1>Đăng nhập</h1>
-            <p>Truy cập cổng ôn tập trắc nghiệm để làm đề và theo dõi kết quả.</p>
+            <h1 id="auth-title">Đăng nhập</h1>
+            <p id="auth-subtitle">Đăng nhập bằng tài khoản của bạn hoặc tiếp tục với Google để vào cổng ôn tập.</p>
         </div>
 
-        <form class="form" id="login-form">
+        <div class="tab-switch" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">Đăng nhập</button>
+            <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <div class="alert" id="alert-box" role="alert"></div>
+
+        <form id="auth-form" novalidate>
             <div class="field">
-                <label for="email">Email / Tài khoản</label>
-                <input type="text" id="email" placeholder="Nhập email của bạn" autocomplete="username">
+                <label for="username">Tên đăng nhập</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-user left-icon"></i>
+                    <input type="text" id="username" placeholder="Nhập tên đăng nhập" autocomplete="username" required>
+                </div>
             </div>
+
             <div class="field">
                 <label for="password">Mật khẩu</label>
-                <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+                <div class="input-wrap">
+                    <i class="fa-solid fa-lock left-icon"></i>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                </div>
             </div>
-            <button type="submit" class="btn-primary">
-                <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
+
+            <div class="field hidden" id="confirm-field">
+                <label for="confirm-password">Nhập lại mật khẩu</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-shield-halved left-icon"></i>
+                    <input type="password" id="confirm-password" placeholder="Xác nhận mật khẩu" autocomplete="new-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submit-btn">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span id="submit-text">Đăng nhập</span>
             </button>
         </form>
 
         <div class="divider">hoặc</div>
 
-        <a href="home/index.html" class="btn-ghost">
-            <i class="fa-solid fa-arrow-right"></i> Tiếp tục không cần tài khoản
-        </a>
+        <button type="button" class="btn-google" id="google-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Đăng nhập bằng Google</span>
+        </button>
     </main>
 
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
 
-    <script>
-        document.getElementById('login-form').addEventListener('submit', (e) => {
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            GoogleAuthProvider,
+            signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        // Đóng tab sẽ tự mất phiên đăng nhập
+        const persistenceReady = setPersistence(auth, browserSessionPersistence);
+
+        const EMAIL_DOMAIN = "@beosstudio.app";
+        const REDIRECT_URL = "home/index.html";
+
+        let mode = "login";
+        const tabLogin = document.getElementById("tab-login");
+        const tabRegister = document.getElementById("tab-register");
+        const authTitle = document.getElementById("auth-title");
+        const authSubtitle = document.getElementById("auth-subtitle");
+        const confirmField = document.getElementById("confirm-field");
+        const submitBtn = document.getElementById("submit-btn");
+        const submitText = document.getElementById("submit-text");
+        const googleBtn = document.getElementById("google-btn");
+        const alertBox = document.getElementById("alert-box");
+        const form = document.getElementById("auth-form");
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const confirmInput = document.getElementById("confirm-password");
+
+        function toAuthEmail(username) {
+            return `${username.trim().toLowerCase()}${EMAIL_DOMAIN}`;
+        }
+
+        function showAlert(message, type = "error") {
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+        }
+
+        function clearAlert() {
+            alertBox.textContent = "";
+            alertBox.className = "alert";
+        }
+
+        function setBusy(busy) {
+            submitBtn.disabled = busy;
+            googleBtn.disabled = busy;
+        }
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            clearAlert();
+            const isRegister = mode === "register";
+            tabLogin.classList.toggle("active", !isRegister);
+            tabLogin.setAttribute("aria-selected", String(!isRegister));
+            tabRegister.classList.toggle("active", isRegister);
+            tabRegister.setAttribute("aria-selected", String(isRegister));
+
+            authTitle.textContent = isRegister ? "Tạo tài khoản" : "Đăng nhập";
+            authSubtitle.textContent = isRegister
+                ? "Tạo tên đăng nhập mới hoặc dùng Google để bắt đầu ôn tập."
+                : "Đăng nhập bằng tài khoản của bạn hoặc tiếp tục với Google để vào cổng ôn tập.";
+            confirmField.classList.toggle("hidden", !isRegister);
+            submitText.textContent = isRegister ? "Đăng ký" : "Đăng nhập";
+            passwordInput.setAttribute("autocomplete", isRegister ? "new-password" : "current-password");
+        }
+
+        tabLogin.addEventListener("click", () => setMode("login"));
+        tabRegister.addEventListener("click", () => setMode("register"));
+
+        function mapAuthError(code) {
+            switch (code) {
+                case "auth/invalid-credential":
+                case "auth/wrong-password":
+                case "auth/user-not-found":
+                    return "Sai tên đăng nhập hoặc mật khẩu.";
+                case "auth/email-already-in-use":
+                    return "Tên đăng nhập này đã được sử dụng.";
+                case "auth/weak-password":
+                    return "Mật khẩu phải có ít nhất 6 ký tự.";
+                case "auth/invalid-email":
+                    return "Tên đăng nhập chỉ nên gồm chữ cái, số, dấu chấm hoặc gạch dưới.";
+                case "auth/popup-closed-by-user":
+                    return "Bạn đã đóng cửa sổ đăng nhập Google.";
+                case "auth/cancelled-popup-request":
+                    return "Yêu cầu đăng nhập Google đã bị hủy.";
+                case "auth/unauthorized-domain":
+                    return "Tên miền này chưa được phép trong Firebase (Authorized domains).";
+                case "auth/operation-not-allowed":
+                    return "Chưa bật phương thức đăng nhập này trên Firebase Console.";
+                default:
+                    return `Có lỗi xảy ra (${code}).`;
+            }
+        }
+
+        persistenceReady.then(() => {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    window.location.replace(REDIRECT_URL);
+                }
+            });
+        });
+
+        form.addEventListener("submit", async (e) => {
             e.preventDefault();
-            // Chưa kết nối Firebase Auth: tạm chuyển thẳng vào trang chọn môn
-            window.location.href = 'home/index.html';
+            clearAlert();
+
+            const rawUsername = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            if (!rawUsername) {
+                showAlert("Vui lòng nhập tên đăng nhập.");
+                return;
+            }
+            if (!/^[a-zA-Z0-9._-]+$/.test(rawUsername)) {
+                showAlert("Tên đăng nhập không được chứa dấu cách hoặc ký tự đặc biệt.");
+                return;
+            }
+            if (password.length < 6) {
+                showAlert("Mật khẩu phải có ít nhất 6 ký tự.");
+                return;
+            }
+
+            const email = toAuthEmail(rawUsername);
+            setBusy(true);
+
+            try {
+                await persistenceReady;
+                if (mode === "register") {
+                    if (password !== confirmInput.value) {
+                        showAlert("Mật khẩu nhập lại không khớp.");
+                        setBusy(false);
+                        return;
+                    }
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(cred.user, { displayName: rawUsername });
+                    showAlert("Đăng ký thành công! Đang chuyển hướng...", "success");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showAlert("Đăng nhập thành công! Đang chuyển hướng...", "success");
+                }
+                window.location.replace(REDIRECT_URL);
+            } catch (err) {
+                console.error(err);
+                showAlert(mapAuthError(err.code));
+                setBusy(false);
+            }
+        });
+
+        googleBtn.addEventListener("click", async () => {
+            clearAlert();
+            setBusy(true);
+            try {
+                await persistenceReady;
+                await signInWithPopup(auth, googleProvider);
+                showAlert("Đăng nhập Google thành công! Đang chuyển hướng...", "success");
+                window.location.replace(REDIRECT_URL);
+            } catch (err) {
+                console.error(err);
+                showAlert(mapAuthError(err.code));
+                setBusy(false);
+            }
         });
     </script>
 </body>
