@@ -148,12 +148,27 @@ function getStore(env, options) {
   });
 }
 
+function getAdminUidSet(env) {
+  const combined = [env.ADMIN_UID, env.ADMIN_UIDS]
+    .filter((v) => typeof v === 'string')
+    .map((v) => stripQuotes(v))
+    .filter(Boolean)
+    .join(',');
+
+  const set = new Set();
+  for (const part of combined.split(',')) {
+    const uid = stripQuotes(part);
+    if (uid) set.add(uid);
+  }
+  return set;
+}
+
 function assertAdmin(user, env) {
-  const adminUid = String(env.ADMIN_UID || '').trim();
-  if (!adminUid) {
+  const adminUids = getAdminUidSet(env);
+  if (adminUids.size === 0) {
     throw new AuthError('Chưa cấu hình biến ADMIN_UID trên máy chủ.', 'ADMIN_NOT_CONFIGURED', 503);
   }
-  if (user.uid !== adminUid) {
+  if (!adminUids.has(user.uid)) {
     throw new AuthError('Bạn không có quyền truy cập chức năng quản trị.', 'FORBIDDEN', 403);
   }
 }
@@ -260,7 +275,7 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
 
     // --- GET /api/giftcode/me --- (returns verified uid, Admin flag, initialized balance, and optional pending refund)
     if (pathname === '/api/giftcode/me' && method === 'GET') {
-      const adminUid = String(env.ADMIN_UID || '').trim();
+      const adminUids = getAdminUidSet(env);
       const ipHash = ip !== 'unknown' ? await hashGuardKey(ip) : null;
       const deviceId = getDeviceId(request);
       const deviceHash = deviceId ? await hashGuardKey(deviceId) : null;
@@ -289,7 +304,7 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       return jsonResponse(request, 200, {
         ok: true,
         uid: user.uid,
-        isAdmin: Boolean(adminUid && user.uid === adminUid),
+        isAdmin: adminUids.has(user.uid),
         coins,
         refundedCoins,
         starterBonusGranted: Boolean(init.starterBonusGranted),

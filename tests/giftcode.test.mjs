@@ -1162,3 +1162,42 @@ test('12. Exam ticket reuse, subject swap, manual/auto refund, start lock, and c
   assert.equal(meAgain.data.refundedCoins, 0);
   assert.equal(meAgain.data.coins, 20);
 });
+
+test('13. Comma-separated ADMIN_UID supports multiple admins with exact-match checks', async () => {
+  const store = new AtomicInMemoryStore();
+  const rateLimiter = new RateLimiter();
+  const admin2Uid = 'admin-uid-002';
+  const multiEnv = {
+    FIREBASE_PROJECT_ID: PROJECT_ID,
+    ADMIN_UID: ` ${ADMIN_UID}, "${admin2Uid}" , `,
+  };
+
+  async function callMulti(path, { method = 'GET', token = null } = {}) {
+    const req = new Request(`https://beos.example${path}`, {
+      method,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    const res = await handleGiftcodeRequest(req, multiEnv, { store, jwkProvider, rateLimiter });
+    return { status: res.status, data: await res.json() };
+  }
+
+  const admin1Token = await signTestIdToken({ uid: ADMIN_UID });
+  const admin2Token = await signTestIdToken({ uid: admin2Uid });
+  const fakeSubstringToken = await signTestIdToken({ uid: `${ADMIN_UID}-fake` });
+  const userToken = await signTestIdToken({ uid: USER_A_UID });
+
+  const me1 = await callMulti('/api/giftcode/me', { token: admin1Token });
+  const me2 = await callMulti('/api/giftcode/me', { token: admin2Token });
+  const meFake = await callMulti('/api/giftcode/me', { token: fakeSubstringToken });
+  const meUser = await callMulti('/api/giftcode/me', { token: userToken });
+
+  assert.equal(me1.data.isAdmin, true);
+  assert.equal(me2.data.isAdmin, true);
+  assert.equal(meFake.data.isAdmin, false);
+  assert.equal(meUser.data.isAdmin, false);
+
+  assert.equal((await callMulti('/api/giftcode/list', { token: admin1Token })).status, 200);
+  assert.equal((await callMulti('/api/giftcode/list', { token: admin2Token })).status, 200);
+  assert.equal((await callMulti('/api/giftcode/list', { token: fakeSubstringToken })).status, 403);
+  assert.equal((await callMulti('/api/giftcode/list', { token: userToken })).status, 403);
+});
