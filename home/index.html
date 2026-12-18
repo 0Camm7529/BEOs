@@ -540,25 +540,6 @@
         BEOs Studio • Hệ thống ôn tập
     </footer>
 
-    <script>
-        (function checkTin12Progress() {
-            try {
-                const raw = localStorage.getItem('beos_tin12_hk1_state_v1');
-                if (!raw) return;
-                const s = JSON.parse(raw);
-                if (!Array.isArray(s.ansMcq) || !Array.isArray(s.ansTf)) return;
-
-                const cta = document.getElementById('tin12-cta');
-
-                if (s.isSubmitted) {
-                    cta.textContent = 'Xem lại kết quả';
-                } else {
-                    cta.textContent = 'Tiếp tục làm bài';
-                }
-            } catch (e) {}
-        })();
-    </script>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
@@ -569,6 +550,11 @@
             onAuthStateChanged,
             signOut
         } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
@@ -583,12 +569,51 @@
         const app = initializeApp(firebaseConfig);
         getAnalytics(app);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
         const EMAIL_DOMAIN = "@beosstudio.app";
         const LOGIN_URL = "../index.html";
+        const LOCAL_KEY = "beos_tin12_hk1_state_v1";
+        const PROGRESS_DOC_ID = "tin12_hk1";
+
         const usernameEl = document.getElementById("nav-username");
         const logoutBtn = document.getElementById("logout-btn");
         const subjectCards = document.querySelectorAll(".subject-card");
+        const tin12Cta = document.getElementById("tin12-cta");
+
+        function applyCtaState(state) {
+            if (!state || !Array.isArray(state.ansMcq) || !Array.isArray(state.ansTf)) {
+                tin12Cta.textContent = "Vào ôn tập";
+                return;
+            }
+            tin12Cta.textContent = state.isSubmitted ? "Xem lại kết quả" : "Tiếp tục làm bài";
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function loadTin12Progress(uid) {
+            try {
+                const snap = await getDoc(doc(db, "users", uid, "progress", PROGRESS_DOC_ID));
+                if (snap.exists()) {
+                    const cloudState = snap.data();
+                    applyCtaState(cloudState);
+                    try {
+                        localStorage.setItem(LOCAL_KEY, JSON.stringify(cloudState));
+                    } catch (e) {}
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không đọc được tiến trình từ Firestore:", err);
+            }
+            applyCtaState(loadLocalState());
+        }
 
         setPersistence(auth, browserSessionPersistence).then(() => {
             onAuthStateChanged(auth, (user) => {
@@ -596,6 +621,7 @@
                     const name = user.displayName
                         || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
                     usernameEl.textContent = name;
+                    loadTin12Progress(user.uid);
                 } else {
                     window.location.replace(LOGIN_URL);
                 }
