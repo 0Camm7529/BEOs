@@ -402,12 +402,6 @@
             font-size: 0.8rem;
         }
 
-        .drawer-pinned-box {
-            flex-shrink: 0;
-            padding: 10px 12px 12px;
-            background-color: var(--bg-surface);
-        }
-
         /* Drawer Footer: Logout */
         .drawer-footer {
             padding: 14px 12px 18px;
@@ -938,22 +932,11 @@
         }
 
         @media (min-width: 640px) {
-            .topbar-inner { max-width: 960px; padding: 16px 24px; }
-            .brand { font-size: 1.02rem; gap: 10px; }
-            .brand-mark { width: 32px; height: 32px; font-size: 0.88rem; }
-            .coins-pill { padding: 8px 14px; font-size: 0.88rem; }
-            .vip-btn-top { padding: 8px 14px; font-size: 0.85rem; }
-            .menu-toggle-btn { width: 42px; height: 42px; font-size: 1.08rem; }
-            .container { max-width: 960px; padding: 48px 24px 44px; gap: 26px; }
+            .topbar-inner { padding: 14px 20px; }
+            .container { padding: 48px 20px 44px; gap: 26px; }
             .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
             .subject-card { padding: 22px; }
-            .drawer { width: 360px; }
-            .drawer-header { padding: 20px 20px 18px; }
-            .user-avatar { width: 46px; height: 46px; font-size: 1.08rem; }
-            .user-name { font-size: 0.98rem; }
-            .drawer-link { padding: 12px 14px; font-size: 0.92rem; }
-            .drawer-pinned-box { padding: 12px 14px 14px; }
-            .drawer-footer { padding: 14px 14px 20px; }
+            .drawer { width: 320px; }
         }
     </style>
 </head>
@@ -1033,11 +1016,8 @@
                 </div>
             </div>
 
-        </nav>
-
-        <!-- Ô dưới ghim cố định trên nút đăng xuất -->
-        <div class="drawer-pinned-box">
-            <div class="drawer-box">
+            <!-- Ô dưới: VIP, Kiếm coins, Nhập mã -->
+            <div class="drawer-box" style="margin-top: 8px;">
                 <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
                 <button type="button" class="drawer-link vip-link" id="vip-open-drawer" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
                     <span class="drawer-link-left">
@@ -1063,7 +1043,7 @@
                     <i class="fa-solid fa-chevron-right chevron"></i>
                 </a>
             </div>
-        </div>
+        </nav>
 
         <div class="drawer-footer">
             <button type="button" class="drawer-logout" id="logout-btn">
@@ -1098,7 +1078,7 @@
                         <div class="subject-title">Tin học 12 – HK1</div>
                         <div class="tag-row">
                             <span class="mini-tag" title="Ngân hàng đề"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
-                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 28 câu</span>
+                            <span class="mini-tag" title="Số câu mỗi đề"><i class="fa-solid fa-list-check"></i> 24 TN + 4 Đ/S</span>
                             <span class="mini-tag" title="Thời gian làm bài"><i class="fa-regular fa-clock"></i> 45 phút</span>
                         </div>
                     </div>
