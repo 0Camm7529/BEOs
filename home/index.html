@@ -24,14 +24,9 @@
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
+            --danger: #f87171;
             --danger-bg: rgba(239, 68, 68, 0.12);
-            --danger-border: rgba(248, 113, 113, 0.35);
-            --success: #34d399;
-            --success-bg: rgba(16, 185, 129, 0.12);
-            --success-border: rgba(52, 211, 153, 0.35);
-            --warning: #fbbf24;
-            --warning-bg: rgba(245, 158, 11, 0.12);
-            --warning-border: rgba(251, 191, 36, 0.35);
+            --danger-border: rgba(248, 113, 113, 0.32);
         }
 
         *, *::before, *::after {
@@ -59,6 +54,10 @@
             position: relative;
         }
 
+        body.menu-open {
+            overflow: hidden;
+        }
+
         /* Subtle grid overlay */
         body::before {
             content: '';
@@ -82,6 +81,8 @@
             width: 100%;
             background-color: rgba(6, 11, 22, 0.92);
             border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
         .topbar-inner {
@@ -98,10 +99,11 @@
             display: inline-flex;
             align-items: center;
             gap: 9px;
-            font-size: 0.92rem;
+            font-size: 0.94rem;
             font-weight: 800;
             letter-spacing: -0.01em;
             color: var(--text-main);
+            text-decoration: none;
         }
 
         .brand-mark {
@@ -116,65 +118,324 @@
             font-size: 0.78rem;
         }
 
-        .nav-actions {
+        /* Hamburger Button */
+        .menu-toggle-btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
         }
 
-        .account-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 12px;
-            border-radius: 99px;
-            background: rgba(29, 78, 216, 0.14);
-            border: 1px solid rgba(96, 165, 250, 0.28);
-            color: #dbeafe;
-            font-size: 0.78rem;
-            font-weight: 700;
-            white-space: nowrap;
-            max-width: 180px;
-            cursor: default;
-            user-select: none;
-        }
-
-        .account-btn i {
+        .menu-toggle-btn:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
             color: var(--accent-soft);
-            font-size: 0.74rem;
-            flex-shrink: 0;
         }
 
-        #nav-username {
+        .menu-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Drawer Overlay */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+            z-index: 100;
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Slide-over Menu Drawer */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(320px, 86vw);
+            height: 100dvh;
+            background-color: var(--bg-surface);
+            border-left: 1px solid var(--border);
+            box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 110;
+            overflow: hidden;
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        /* Drawer Header: Avatar + Username + Close */
+        .drawer-header {
+            padding: 18px 18px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: rgba(6, 12, 24, 0.55);
+        }
+
+        .drawer-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .user-meta {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .user-name {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffffff;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
-        .btn-logout {
+        .drawer-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .drawer-close:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+            color: #ffffff;
+        }
+
+        /* Drawer Navigation */
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .drawer-link {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-main);
+            text-decoration: none;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+
+        .drawer-link:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border);
+        }
+
+        .drawer-link.active {
+            background-color: rgba(37, 99, 235, 0.18);
+            border-color: rgba(96, 165, 250, 0.28);
+            color: #dbeafe;
+        }
+
+        .drawer-link-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .drawer-link-left i {
+            width: 18px;
+            text-align: center;
+            color: var(--accent-soft);
+            font-size: 0.9rem;
+        }
+
+        .chevron {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            transition: transform 0.2s ease;
+        }
+
+        .drawer-group.open .chevron {
+            transform: rotate(180deg);
+            color: var(--accent-soft);
+        }
+
+        /* Submenu for Subjects */
+        .drawer-submenu {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin: 4px 0 2px 18px;
+            padding-left: 12px;
+            border-left: 1px solid rgba(96, 165, 250, 0.22);
+        }
+
+        .drawer-group.open .drawer-submenu {
+            display: flex;
+        }
+
+        .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 11px;
             border-radius: 10px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .submenu-item:hover {
+            background-color: var(--bg-surface-hover);
+            color: #ffffff;
+        }
+
+        .submenu-item i {
+            color: var(--accent);
+            font-size: 0.8rem;
+            width: 16px;
+            text-align: center;
+        }
+
+        .submenu-placeholder {
+            padding: 8px 11px;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+
+        /* Spacer for future features */
+        .drawer-spacer {
+            flex: 1;
+            min-height: 24px;
+        }
+
+        .drawer-divider {
+            height: 1px;
+            background-color: var(--border);
+            margin: 8px 4px;
+        }
+
+        .drawer-placeholder {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px dashed rgba(96, 165, 250, 0.2);
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .drawer-placeholder i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        /* Drawer Footer: Logout */
+        .drawer-footer {
+            padding: 14px 12px 18px;
+            border-top: 1px solid var(--border);
+            background-color: rgba(6, 12, 24, 0.45);
+        }
+
+        .drawer-logout {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 14px;
+            border-radius: 12px;
             background-color: var(--danger-bg);
             border: 1px solid var(--danger-border);
             color: #fecaca;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
             cursor: pointer;
-            font-size: 0.85rem;
             transition: background-color 0.16s ease, transform 0.12s ease;
         }
 
-        .btn-logout:hover {
+        .drawer-logout:hover {
             background-color: rgba(239, 68, 68, 0.24);
         }
 
-        .btn-logout:active {
-            transform: scale(0.95);
+        .drawer-logout:active {
+            transform: scale(0.985);
         }
 
-        /* Container */
+        /* Main Container */
         .container {
             position: relative;
             z-index: 1;
@@ -186,14 +447,14 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 24px;
+            gap: 22px;
         }
 
         /* Hero */
         .hero {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .hero-kicker {
@@ -210,13 +471,6 @@
             line-height: 1.2;
             letter-spacing: -0.02em;
             color: #ffffff;
-        }
-
-        .hero p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.5;
-            max-width: 520px;
         }
 
         /* Section Label */
@@ -254,7 +508,7 @@
             gap: 14px;
         }
 
-        /* Active Subject Card */
+        /* Subject Card */
         .subject-card {
             position: relative;
             background-color: var(--bg-surface);
@@ -265,7 +519,7 @@
             color: inherit;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease;
             overflow: hidden;
         }
@@ -292,8 +546,8 @@
 
         .card-head {
             display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
+            align-items: center;
+            justify-content: flex-start;
             gap: 12px;
         }
 
@@ -311,31 +565,10 @@
             flex-shrink: 0;
         }
 
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 10px;
-            border-radius: 99px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            white-space: nowrap;
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(96, 165, 250, 0.22);
-            color: #bfdbfe;
-        }
-
-        .status-pill.updating {
-            display: inline-flex;
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(96, 165, 250, 0.28);
-            color: var(--accent-soft);
-        }
-
         .card-body {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 10px;
         }
 
         .subject-title {
@@ -345,17 +578,10 @@
             line-height: 1.3;
         }
 
-        .subject-desc {
-            font-size: 0.83rem;
-            color: var(--text-muted);
-            line-height: 1.45;
-        }
-
         .tag-row {
             display: flex;
             flex-wrap: wrap;
             gap: 7px;
-            margin-top: 4px;
         }
 
         .mini-tag {
@@ -376,38 +602,7 @@
             font-size: 0.68rem;
         }
 
-        /* Card Footer */
-        .card-foot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 13px;
-            border-top: 1px solid rgba(59, 130, 246, 0.1);
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: var(--accent-soft);
-        }
-
-        .arrow-chip {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            background: rgba(37, 99, 235, 0.18);
-            border: 1px solid rgba(96, 165, 250, 0.28);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.82rem;
-            transition: background-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
-        }
-
-        .subject-card:hover .arrow-chip {
-            background-color: var(--primary);
-            color: #ffffff;
-            transform: translateX(3px);
-        }
-
-        /* Placeholder Card for future subjects */
+        /* Placeholder Card */
         .placeholder-card {
             border: 1px dashed rgba(96, 165, 250, 0.22);
             border-radius: 18px;
@@ -417,10 +612,10 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            gap: 8px;
+            gap: 10px;
             color: var(--text-dim);
             background: rgba(11, 20, 38, 0.35);
-            min-height: 180px;
+            min-height: 150px;
         }
 
         .placeholder-icon {
@@ -440,11 +635,6 @@
             color: var(--text-muted);
         }
 
-        .placeholder-card span {
-            font-size: 0.76rem;
-            line-height: 1.4;
-        }
-
         /* Footer */
         .footer {
             position: relative;
@@ -457,9 +647,10 @@
 
         @media (min-width: 640px) {
             .topbar-inner { padding: 14px 20px; }
-            .container { padding: 48px 20px 44px; gap: 28px; }
+            .container { padding: 48px 20px 44px; gap: 26px; }
             .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
             .subject-card { padding: 22px; }
+            .drawer { width: 320px; }
         }
     </style>
 </head>
@@ -467,27 +658,81 @@
 
     <header class="topbar">
         <div class="topbar-inner">
-            <div class="brand">
+            <a href="index.html" class="brand">
                 <span class="brand-mark"><i class="fa-solid fa-bolt"></i></span>
                 <span>BEOs Studio</span>
-            </div>
-            <div class="nav-actions">
-                <div class="account-btn" id="account-btn">
-                    <i class="fa-solid fa-user"></i>
-                    <span id="nav-username">Đang tải...</span>
-                </div>
-                <button type="button" class="btn-logout" id="logout-btn" title="Đăng xuất" aria-label="Đăng xuất">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
-            </div>
+            </a>
+            <button type="button" class="menu-toggle-btn" id="menu-open-btn" aria-label="Mở menu" aria-controls="side-drawer" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
         </div>
     </header>
+
+    <!-- Backdrop & Slide-over Menu -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <aside class="drawer" id="side-drawer" aria-label="Menu điều hướng" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="drawer-user">
+                <div class="user-avatar" id="drawer-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-meta">
+                    <span class="user-name" id="nav-username">Đang tải...</span>
+                </div>
+            </div>
+            <button type="button" class="drawer-close" id="menu-close-btn" aria-label="Đóng menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav class="drawer-body">
+            <a href="index.html" class="drawer-link active">
+                <span class="drawer-link-left">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Trang chủ</span>
+                </span>
+            </a>
+
+            <div class="drawer-group open" id="subject-group">
+                <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+                    <span class="drawer-link-left">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Môn học</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="drawer-submenu">
+                    <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link">
+                        <i class="fa-solid fa-code"></i>
+                        <span>Tin học 12 – HK1</span>
+                    </a>
+                    <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
+                </div>
+            </div>
+
+            <div class="drawer-spacer"></div>
+
+            <div class="drawer-divider"></div>
+
+            <div class="drawer-placeholder" aria-disabled="true">
+                <i class="fa-solid fa-ellipsis"></i>
+                <span>Tính năng khác (sắp ra mắt)</span>
+            </div>
+        </nav>
+
+        <div class="drawer-footer">
+            <button type="button" class="drawer-logout" id="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+            </button>
+        </div>
+    </aside>
 
     <main class="container">
         <header class="hero">
             <span class="hero-kicker">Cổng ôn tập trắc nghiệm</span>
             <h1>Chọn Môn Ôn Tập</h1>
-            <p>Chọn môn học bên dưới để vào menu đề thi. Tiến trình làm bài được tự động lưu trên trình duyệt.</p>
         </header>
 
         <section>
@@ -498,39 +743,28 @@
 
             <div class="subject-grid">
                 <!-- Môn 1: Tin Học 12 HK1 -->
-                <a href="tinhoc/cuoi_ky_1.html" class="subject-card" id="card-tin12">
+                <a href="tinhoc/cuoi_ky_1.html" class="subject-card subject-link" id="card-tin12">
                     <div class="card-head">
                         <div class="icon-box">
                             <i class="fa-solid fa-code"></i>
                         </div>
-                        <!-- Khi cần hiện trạng thái, bỏ comment dòng dưới -->
-                        <!-- <span class="status-pill updating"><i class="fa-solid fa-arrows-rotate"></i> Đang Cập Nhật</span> -->
                     </div>
 
                     <div class="card-body">
                         <div class="subject-title">Tin học 12 – HK1</div>
-                        <div class="subject-desc">Đề cương ôn tập cuối học kỳ 1, trộn ngẫu nhiên câu hỏi và đáp án mỗi lượt làm.</div>
                         <div class="tag-row">
                             <span class="mini-tag"><i class="fa-solid fa-layer-group"></i> 150 câu</span>
                             <span class="mini-tag"><i class="fa-regular fa-clock"></i> 45 phút</span>
                         </div>
                     </div>
-
-                    <div class="card-foot">
-                        <span id="tin12-cta">Vào ôn tập</span>
-                        <span class="arrow-chip" aria-hidden="true">
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </span>
-                    </div>
                 </a>
 
-                <!-- Ô chờ thêm môn mới sau này (khi thêm môn thì thay bằng thẻ <a class="subject-card">) -->
+                <!-- Ô chờ thêm môn mới sau này -->
                 <div class="placeholder-card">
                     <div class="placeholder-icon">
                         <i class="fa-solid fa-plus"></i>
                     </div>
                     <strong>Môn học tiếp theo</strong>
-                    <span>Sẽ cập nhật thêm khi có đề cương mới.</span>
                 </div>
             </div>
         </section>
@@ -539,6 +773,41 @@
     <footer class="footer">
         BEOs Studio • Hệ thống ôn tập
     </footer>
+
+    <script>
+        // Menu drawer & submenu controls
+        (function setupMenu() {
+            const openBtn = document.getElementById('menu-open-btn');
+            const closeBtn = document.getElementById('menu-close-btn');
+            const drawer = document.getElementById('side-drawer');
+            const backdrop = document.getElementById('drawer-backdrop');
+            const subjectGroup = document.getElementById('subject-group');
+            const subjectToggle = document.getElementById('subject-toggle-btn');
+
+            function setMenuOpen(isOpen) {
+                drawer.classList.toggle('open', isOpen);
+                backdrop.classList.toggle('open', isOpen);
+                document.body.classList.toggle('menu-open', isOpen);
+                openBtn.setAttribute('aria-expanded', String(isOpen));
+                drawer.setAttribute('aria-hidden', String(!isOpen));
+            }
+
+            openBtn.addEventListener('click', () => setMenuOpen(true));
+            closeBtn.addEventListener('click', () => setMenuOpen(false));
+            backdrop.addEventListener('click', () => setMenuOpen(false));
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && drawer.classList.contains('open')) {
+                    setMenuOpen(false);
+                }
+            });
+
+            subjectToggle.addEventListener('click', () => {
+                const isOpen = subjectGroup.classList.toggle('open');
+                subjectToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+        })();
+    </script>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -577,42 +846,30 @@
         const PROGRESS_DOC_ID = "tin12_hk1";
 
         const usernameEl = document.getElementById("nav-username");
+        const avatarEl = document.getElementById("drawer-avatar");
         const logoutBtn = document.getElementById("logout-btn");
-        const subjectCards = document.querySelectorAll(".subject-card");
-        const tin12Cta = document.getElementById("tin12-cta");
+        const subjectLinks = document.querySelectorAll(".subject-link");
 
-        function applyCtaState(state) {
-            if (!state || !Array.isArray(state.ansMcq) || !Array.isArray(state.ansTf)) {
-                tin12Cta.textContent = "Vào ôn tập";
+        function renderAvatar(user, displayName) {
+            if (user.photoURL) {
+                avatarEl.innerHTML = `<img src="${user.photoURL}" alt="Avatar" referrerpolicy="no-referrer">`;
                 return;
             }
-            tin12Cta.textContent = state.isSubmitted ? "Xem lại kết quả" : "Tiếp tục làm bài";
+            const initial = (displayName || "U").trim().charAt(0).toUpperCase();
+            avatarEl.textContent = initial;
         }
 
-        function loadLocalState() {
-            try {
-                const raw = localStorage.getItem(LOCAL_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        async function loadTin12Progress(uid) {
+        async function syncTin12Progress(uid) {
             try {
                 const snap = await getDoc(doc(db, "users", uid, "progress", PROGRESS_DOC_ID));
                 if (snap.exists()) {
-                    const cloudState = snap.data();
-                    applyCtaState(cloudState);
                     try {
-                        localStorage.setItem(LOCAL_KEY, JSON.stringify(cloudState));
+                        localStorage.setItem(LOCAL_KEY, JSON.stringify(snap.data()));
                     } catch (e) {}
-                    return;
                 }
             } catch (err) {
                 console.warn("Không đọc được tiến trình từ Firestore:", err);
             }
-            applyCtaState(loadLocalState());
         }
 
         setPersistence(auth, browserSessionPersistence).then(() => {
@@ -621,16 +878,17 @@
                     const name = user.displayName
                         || (user.email ? user.email.replace(EMAIL_DOMAIN, "") : "Người dùng");
                     usernameEl.textContent = name;
-                    loadTin12Progress(user.uid);
+                    renderAvatar(user, name);
+                    syncTin12Progress(user.uid);
                 } else {
                     window.location.replace(LOGIN_URL);
                 }
             });
         });
 
-        // Bấm vào môn/làm bài mà chưa đăng nhập thì chuyển về trang login
-        subjectCards.forEach((card) => {
-            card.addEventListener("click", (e) => {
+        // Chặn bấm vào môn khi chưa đăng nhập
+        subjectLinks.forEach((link) => {
+            link.addEventListener("click", (e) => {
                 if (!auth.currentUser) {
                     e.preventDefault();
                     window.location.replace(LOGIN_URL);
