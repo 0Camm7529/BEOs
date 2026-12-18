@@ -172,6 +172,36 @@ class AtomicInMemoryStore {
       };
     });
   }
+
+  async spendCoinsForExamTransaction({ uid, cost = 5, nowMs = Date.now() }) {
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existingUser = this.users.get(uid);
+      const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
+      if (!existingUser || currentCoins < cost) {
+        throw new StoreError(
+          `Bạn cần ít nhất ${cost} coins để vào làm bài (hiện có ${currentCoins} coins).`,
+          'INSUFFICIENT_COINS',
+          400
+        );
+      }
+
+      const newCoins = currentCoins - cost;
+      const nowIso = new Date(nowMs).toISOString();
+      this.users.set(uid, {
+        ...existingUser,
+        coins: newCoins,
+        updatedAt: nowIso,
+      });
+
+      return {
+        fee: cost,
+        coins: newCoins,
+        previousCoins: currentCoins,
+        updatedAt: nowIso,
+      };
+    });
+  }
 }
 
 function createHarness() {
@@ -487,4 +517,69 @@ test('7. Rate limiting blocks excessive redeem attempts (429 RATE_LIMITED)', asy
   });
   assert.equal(blocked.status, 429);
   assert.equal(blocked.data.code, 'RATE_LIMITED');
+});
+
+test('8. /api/giftcode/me identifies Admin vs regular user accurately', async () => {
+  const { callApi } = createHarness();
+  const adminToken = await signTestIdToken({ uid: ADMIN_UID });
+  const userToken = await signTestIdToken({ uid: USER_A_UID });
+
+  const adminMe = await callApi('/api/giftcode/me', { token: adminToken });
+  assert.equal(adminMe.status, 200);
+  assert.equal(adminMe.data.isAdmin, true);
+
+  const userMe = await callApi('/api/giftcode/me', { token: userToken });
+  assert.equal(userMe.status, 200);
+  assert.equal(userMe.data.isAdmin, false);
+});
+
+test('9. /api/giftcode/enter-exam deducts 5 coins atomically and blocks insufficient/concurrent double-spend', async () => {
+  const { store, callApi } = createHarness();
+  // Set USER_A_UID balance to exactly 5 coins
+  store.users.set(USER_A_UID, { coins: 5, nickname: 'BeoPlayerA' });
+  const userAToken = await signTestIdToken({ uid: USER_A_UID });
+  const userBToken = await signTestIdToken({ uid: USER_B_UID });
+
+  // User B has 0 coins -> rejected
+  const insufficientRes = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userBToken,
+    body: { subject: 'tinhoc_hk1' },
+  });
+  assert.equal(insufficientRes.status, 400);
+  assert.equal(insufficientRes.data.code, 'INSUFFICIENT_COINS');
+
+  // Invalid subject -> 400
+  const invalidSubRes = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'invalid_subject' },
+  });
+  assert.equal(invalidSubRes.status, 400);
+  assert.equal(invalidSubRes.data.code, 'INVALID_SUBJECT');
+
+  // Two concurrent attempts when USER_A_UID has exactly 5 coins -> only 1 succeeds
+  const [r1, r2] = await Promise.all([
+    callApi('/api/giftcode/enter-exam', {
+      method: 'POST',
+      token: userAToken,
+      body: { subject: 'lichsu_hk1' },
+      ip: '10.0.2.1',
+    }),
+    callApi('/api/giftcode/enter-exam', {
+      method: 'POST',
+      token: userAToken,
+      body: { subject: 'tinhoc_hk1' },
+      ip: '10.0.2.2',
+    }),
+  ]);
+
+  const successes = [r1, r2].filter((r) => r.status === 200);
+  const failures = [r1, r2].filter((r) => r.data.code === 'INSUFFICIENT_COINS');
+  assert.equal(successes.length, 1);
+  assert.equal(failures.length, 1);
+  assert.equal(successes[0].data.fee, 5);
+  assert.equal(successes[0].data.coins, 0);
+  assert.equal(await store.getUserCoins(USER_A_UID), 0);
+  assert.equal(store.users.get(USER_A_UID).nickname, 'BeoPlayerA');
 });

@@ -509,6 +509,98 @@ export class FirestoreRestStore {
     throw new StoreError('Không thể hoàn tất giao dịch đổi mã.', 'CONCURRENT_CONFLICT', 409);
   }
 
+  /**
+   * Atomically deducts a fixed coin fee (e.g. 5 coins) from users/{uid} inside a readWrite transaction.
+   */
+  async spendCoinsForExamTransaction({ uid, cost = 5, nowMs = Date.now() }) {
+    const maxAttempts = 3;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Không thể bắt đầu giao dịch trừ coins.', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+      const userName = this.docName('users', uid);
+
+      try {
+        const batchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({
+            documents: [userName],
+            transaction,
+          }),
+        });
+
+        if (!batchRes.ok) {
+          throw new StoreError('Không thể đọc số dư coins.', 'FIRESTORE_ERROR', 502);
+        }
+
+        const batchItems = await batchRes.json();
+        const userDoc = batchItems.find((item) => item.found && item.found.name === userName)?.found;
+        const currentCoins = userDoc
+          ? Number.isFinite(Number(fromFirestoreFields(userDoc.fields).coins))
+            ? Number(fromFirestoreFields(userDoc.fields).coins)
+            : 0
+          : 0;
+
+        if (!userDoc || currentCoins < cost) {
+          await this.rollback(transaction);
+          throw new StoreError(
+            `Bạn cần ít nhất ${cost} coins để vào làm bài (hiện có ${currentCoins} coins).`,
+            'INSUFFICIENT_COINS',
+            400
+          );
+        }
+
+        const newCoins = currentCoins - cost;
+        const nowIso = new Date(nowMs).toISOString();
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({
+            transaction,
+            writes: [
+              {
+                update: {
+                  name: userName,
+                  fields: toFirestoreFields({ coins: newCoins, updatedAt: nowIso }),
+                },
+                updateMask: { fieldPaths: ['coins', 'updatedAt'] },
+                currentDocument: { updateTime: userDoc.updateTime },
+              },
+            ],
+          }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            fee: cost,
+            coins: newCoins,
+            previousCoins: currentCoins,
+            updatedAt: nowIso,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          if (attempt < maxAttempts) continue;
+          throw new StoreError('Giao dịch đang bận, vui lòng thử lại.', 'CONCURRENT_CONFLICT', 409);
+        }
+
+        throw new StoreError('Không thể cập nhật số dư coins.', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Lỗi hệ thống khi trừ coins làm bài.', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Không thể hoàn tất giao dịch trừ coins.', 'CONCURRENT_CONFLICT', 409);
+  }
+
   async rollback(transaction) {
     if (!transaction) return;
     await this.request(':rollback', {

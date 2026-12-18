@@ -553,8 +553,36 @@
         .card-head {
             display: flex;
             align-items: center;
-            justify-content: flex-start;
+            justify-content: space-between;
             gap: 12px;
+        }
+
+        .coin-fee-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            background-color: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            color: #fde68a;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .coin-fee-badge i {
+            color: #fbbf24;
+            font-size: 0.78rem;
+        }
+
+        .subject-card.is-loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .icon-box {
@@ -761,6 +789,16 @@
 
         .drawer-link.code-link .drawer-link-left i {
             color: #34d399;
+        }
+
+        .drawer-box.admin-box {
+            margin-top: 8px;
+            border-color: rgba(96, 165, 250, 0.28);
+            background-color: rgba(15, 28, 54, 0.65);
+        }
+
+        .drawer-link.admin-link .drawer-link-left i {
+            color: #60a5fa;
         }
 
         .badge-vip {
@@ -1020,17 +1058,29 @@
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
                     <div class="drawer-submenu">
-                        <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link">
+                        <a href="tinhoc/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="tinhoc_hk1">
                             <i class="fa-solid fa-code"></i>
                             <span>Tin học 12 – HK1</span>
                         </a>
-                        <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link">
+                        <a href="lichsu/cuoi_ky_1.html" class="submenu-item subject-link" data-subject="lichsu_hk1">
                             <i class="fa-solid fa-landmark"></i>
                             <span>Lịch sử 12 – HK1</span>
                         </a>
                         <span class="submenu-placeholder">Môn khác đang cập nhật...</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Ô Admin Panels: chỉ hiện khi máy chủ xác minh tài khoản là Admin -->
+            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
+                <div class="drawer-box-label">Admin Panels</div>
+                <a href="../giftcode/admin/index.html" class="drawer-link admin-link subject-link">
+                    <span class="drawer-link-left">
+                        <i class="fa-solid fa-ticket"></i>
+                        <span>Giftcode</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right chevron"></i>
+                </a>
             </div>
 
         </nav>
@@ -1087,11 +1137,15 @@
 
             <div class="subject-grid">
                 <!-- Môn 1: Tin Học 12 HK1 -->
-                <a href="tinhoc/cuoi_ky_1.html" class="subject-card subject-link" id="card-tin12">
+                <a href="tinhoc/cuoi_ky_1.html" class="subject-card subject-link" id="card-tin12" data-subject="tinhoc_hk1">
                     <div class="card-head">
                         <div class="icon-box">
                             <i class="fa-solid fa-code"></i>
                         </div>
+                        <span class="coin-fee-badge" title="Phí vào làm bài">
+                            <i class="fa-solid fa-coins"></i>
+                            <span>5 coins</span>
+                        </span>
                     </div>
 
                     <div class="card-body">
@@ -1105,11 +1159,15 @@
                 </a>
 
                 <!-- Môn 2: Lịch Sử 12 HK1 -->
-                <a href="lichsu/cuoi_ky_1.html" class="subject-card subject-link" id="card-su12">
+                <a href="lichsu/cuoi_ky_1.html" class="subject-card subject-link" id="card-su12" data-subject="lichsu_hk1">
                     <div class="card-head">
                         <div class="icon-box">
                             <i class="fa-solid fa-landmark"></i>
                         </div>
+                        <span class="coin-fee-badge" title="Phí vào làm bài">
+                            <i class="fa-solid fa-coins"></i>
+                            <span>5 coins</span>
+                        </span>
                     </div>
 
                     <div class="card-body">
@@ -1174,6 +1232,32 @@
                 </a>
                 <a href="../coins/index.html" class="vip-action-btn primary">
                     <i class="fa-solid fa-coins"></i> Kiếm coins
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insufficient Coins / Exam Fee Modal -->
+    <div class="modal-backdrop" id="exam-fee-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exam-fee-title" aria-hidden="true">
+        <div class="vip-modal" style="border-color: rgba(248, 113, 113, 0.38);">
+            <div class="vip-modal-head">
+                <div class="vip-modal-title-wrap">
+                    <div class="vip-modal-icon" style="background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.38); color: #f87171;">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <div class="vip-modal-title" id="exam-fee-title">Không thể vào làm bài</div>
+                        <div class="vip-modal-sub" id="exam-fee-message">Bạn cần ít nhất 5 coins để vào làm bài.</div>
+                    </div>
+                </div>
+                <button type="button" class="drawer-close" id="exam-fee-close-btn" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="vip-modal-actions">
+                <button type="button" class="vip-action-btn" id="exam-fee-dismiss-btn">Đóng</button>
+                <a href="../giftcode/index.html" class="vip-action-btn primary">
+                    <i class="fa-solid fa-ticket"></i> Nhập Giftcode
                 </a>
             </div>
         </div>
@@ -1328,6 +1412,47 @@
             }
         }
 
+        const adminDrawerBox = document.getElementById("admin-drawer-box");
+        const examFeeBackdrop = document.getElementById("exam-fee-modal-backdrop");
+        const examFeeMessage = document.getElementById("exam-fee-message");
+        const examFeeCloseBtn = document.getElementById("exam-fee-close-btn");
+        const examFeeDismissBtn = document.getElementById("exam-fee-dismiss-btn");
+        let isEnteringExam = false;
+
+        function openExamFeeModal(message) {
+            examFeeMessage.textContent = message;
+            examFeeBackdrop.classList.add("open");
+            examFeeBackdrop.setAttribute("aria-hidden", "false");
+        }
+
+        function closeExamFeeModal() {
+            examFeeBackdrop.classList.remove("open");
+            examFeeBackdrop.setAttribute("aria-hidden", "true");
+        }
+
+        examFeeCloseBtn.addEventListener("click", closeExamFeeModal);
+        examFeeDismissBtn.addEventListener("click", closeExamFeeModal);
+        examFeeBackdrop.addEventListener("click", (e) => {
+            if (e.target === examFeeBackdrop) closeExamFeeModal();
+        });
+
+        async function checkAdminAccess(user) {
+            try {
+                const token = await user.getIdToken();
+                const res = await fetch("/api/giftcode/me", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok && data.isAdmin === true) {
+                    adminDrawerBox.classList.remove("hidden");
+                    return;
+                }
+            } catch (err) {
+                console.warn("Không kiểm tra được quyền admin:", err);
+            }
+            adminDrawerBox.classList.add("hidden");
+        }
+
         setPersistence(auth, browserSessionPersistence).then(() => {
             onAuthStateChanged(auth, (user) => {
                 if (user) {
@@ -1337,18 +1462,57 @@
                     renderAvatar(user, name);
                     syncTin12Progress(user.uid);
                     loadUserCoins(user.uid);
+                    checkAdminAccess(user);
                 } else {
+                    adminDrawerBox.classList.add("hidden");
                     window.location.replace(LOGIN_URL);
                 }
             });
         });
 
-        // Chặn bấm vào môn khi chưa đăng nhập
+        // Chặn bấm vào link khi chưa đăng nhập & trừ 5 coins khi vào Lịch sử HK1 / Tin học HK1
         subjectLinks.forEach((link) => {
-            link.addEventListener("click", (e) => {
+            link.addEventListener("click", async (e) => {
                 if (!auth.currentUser) {
                     e.preventDefault();
                     window.location.replace(LOGIN_URL);
+                    return;
+                }
+
+                const subject = link.dataset.subject;
+                if (!subject) return;
+
+                e.preventDefault();
+                if (isEnteringExam) return;
+
+                isEnteringExam = true;
+                link.classList.add("is-loading");
+
+                try {
+                    const token = await auth.currentUser.getIdToken();
+                    const res = await fetch("/api/giftcode/enter-exam", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ subject })
+                    });
+                    const data = await res.json().catch(() => ({}));
+
+                    if (!res.ok || !data.ok) {
+                        openExamFeeModal(data.error || "Không thể trừ 5 coins để vào làm bài. Vui lòng thử lại.");
+                        return;
+                    }
+
+                    updateCoinsUI(data.coins);
+                    window.location.href = link.getAttribute("href");
+                } catch (err) {
+                    console.error("Enter exam error:", err);
+                    openExamFeeModal("Lỗi kết nối máy chủ khi kiểm tra coins. Vui lòng thử lại.");
+                } finally {
+                    isEnteringExam = false;
+                    link.classList.remove("is-loading");
                 }
             });
         });

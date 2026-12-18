@@ -206,6 +206,10 @@
             overflow: hidden;
         }
 
+        .history-card {
+            gap: 0;
+        }
+
         .menu-card::before,
         .history-card::before {
             content: '';
@@ -438,12 +442,50 @@
             transform: scale(0.985);
         }
 
-        /* History Section */
+        /* History Section (Collapsible) */
         .history-header {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            color: inherit;
+        }
+
+        .history-header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-chevron {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            transition: transform 0.25s ease, color 0.2s ease;
+        }
+
+        .history-header:hover .history-chevron {
+            color: var(--accent-soft);
+        }
+
+        .history-card.open .history-chevron {
+            transform: rotate(180deg);
+            color: var(--accent-soft);
+        }
+
+        .history-collapse {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .history-card.open .history-collapse {
+            display: block;
         }
 
         .history-title-wrap {
@@ -589,7 +631,8 @@
         @media (min-width: 640px) {
             .topbar-inner { padding: 13px 20px; }
             .container { padding: 40px 20px 36px; gap: 22px; }
-            .menu-card, .history-card { padding: 26px; gap: 20px; }
+            .menu-card { padding: 26px; gap: 20px; }
+            .history-card { padding: 26px; gap: 0; }
             .actions { flex-direction: row; }
             .actions .btn-primary { flex: 1.4; }
             .actions .btn-secondary { flex: 1; }
@@ -660,19 +703,24 @@
             </div>
         </section>
 
-        <section class="history-card" aria-labelledby="history-heading">
-            <div class="history-header">
+        <section class="history-card" id="history-card" aria-labelledby="history-heading">
+            <button type="button" class="history-header" id="history-toggle" aria-expanded="false" aria-controls="history-collapse">
                 <div class="history-title-wrap">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                     <h2 class="history-title" id="history-heading">Lịch sử bài đã làm</h2>
                 </div>
-                <span class="history-count" id="history-count">0 lượt</span>
-            </div>
+                <div class="history-header-right">
+                    <span class="history-count" id="history-count">0 lượt</span>
+                    <i class="fa-solid fa-chevron-down history-chevron" aria-hidden="true"></i>
+                </div>
+            </button>
 
-            <div class="history-list" id="history-list">
-                <div class="history-empty">
-                    <i class="fa-regular fa-folder-open"></i>
-                    <span>Đang tải lịch sử làm bài...</span>
+            <div class="history-collapse" id="history-collapse">
+                <div class="history-list" id="history-list">
+                    <div class="history-empty">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <span>Đang tải lịch sử làm bài...</span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -713,6 +761,13 @@
         const startBtn = document.getElementById('start-btn');
         const historyList = document.getElementById('history-list');
         const historyCount = document.getElementById('history-count');
+        const historyCard = document.getElementById('history-card');
+        const historyToggle = document.getElementById('history-toggle');
+
+        historyToggle.addEventListener('click', () => {
+            const isOpen = historyCard.classList.toggle('open');
+            historyToggle.setAttribute('aria-expanded', String(isOpen));
+        });
 
         function formatDurationText(sec) {
             const safe = Math.max(0, Math.round(Number(sec) || 0));

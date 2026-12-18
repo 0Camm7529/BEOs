@@ -227,6 +227,51 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       return jsonResponse(request, 200, { ok: true, coins });
     }
 
+    // --- GET /api/giftcode/me --- (returns verified uid and whether user is server-configured Admin)
+    if (pathname === '/api/giftcode/me' && method === 'GET') {
+      const adminUid = String(env.ADMIN_UID || '').trim();
+      return jsonResponse(request, 200, {
+        ok: true,
+        uid: user.uid,
+        isAdmin: Boolean(adminUid && user.uid === adminUid),
+      });
+    }
+
+    // --- POST /api/giftcode/enter-exam --- (atomically deducts 5 coins exam entry fee)
+    if (pathname === '/api/giftcode/enter-exam' && method === 'POST') {
+      const uidRate = rateLimiter.check(`exam:uid:${user.uid}`, 20, 60_000, nowMs);
+      if (!uidRate.allowed) {
+        return jsonResponse(
+          request,
+          429,
+          { ok: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.' },
+          { 'Retry-After': String(uidRate.retryAfterSec) }
+        );
+      }
+
+      const body = await readJsonBody(request);
+      const allowedSubjects = new Set(['tinhoc_hk1', 'lichsu_hk1']);
+      if (!body || typeof body.subject !== 'string' || !allowedSubjects.has(body.subject)) {
+        return jsonResponse(request, 400, {
+          ok: false,
+          code: 'INVALID_SUBJECT',
+          error: 'Môn ôn tập không hợp lệ.',
+        });
+      }
+
+      const result = await store.spendCoinsForExamTransaction({
+        uid: user.uid,
+        cost: 5,
+        nowMs,
+      });
+
+      return jsonResponse(request, 200, {
+        ok: true,
+        subject: body.subject,
+        ...result,
+      });
+    }
+
     // All endpoints below require server-verified Admin UID
     assertAdmin(user, env);
 
