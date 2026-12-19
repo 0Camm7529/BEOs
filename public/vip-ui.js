@@ -72,10 +72,18 @@
         style.textContent = `
             .user-role {
                 display: inline-flex;
+                flex-wrap: wrap;
                 align-items: center;
                 gap: 5px;
-                width: fit-content;
                 max-width: 100%;
+                margin: 2px 0 3px;
+            }
+            .user-role[hidden] { display: none !important; }
+            .user-role-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                width: fit-content;
                 padding: 2px 7px;
                 border-radius: 6px;
                 font-size: 0.64rem;
@@ -83,21 +91,20 @@
                 letter-spacing: 0.55px;
                 text-transform: uppercase;
                 line-height: 1.35;
-                margin: 1px 0 2px;
+                white-space: nowrap;
             }
-            .user-role[hidden] { display: none !important; }
-            .user-role i { font-size: 0.6rem; }
-            .user-role.role-student {
+            .user-role-chip i { font-size: 0.6rem; }
+            .user-role-chip.role-student {
                 background-color: rgba(59, 130, 246, 0.14);
                 border: 1px solid rgba(96, 165, 250, 0.28);
                 color: #93c5fd;
             }
-            .user-role.role-vip {
+            .user-role-chip.role-vip {
                 background-color: rgba(245, 158, 11, 0.18);
                 border: 1px solid rgba(251, 191, 36, 0.44);
                 color: #fde68a;
             }
-            .user-role.role-teacher {
+            .user-role-chip.role-teacher {
                 background-color: rgba(16, 185, 129, 0.16);
                 border: 1px solid rgba(52, 211, 153, 0.4);
                 color: #6ee7b7;
@@ -307,6 +314,18 @@
         document.head.appendChild(style);
     }
 
+    function createRoleChip(modifierClass, iconClass, text) {
+        const chip = document.createElement('span');
+        chip.className = `user-role-chip ${modifierClass}`;
+        const icon = document.createElement('i');
+        icon.className = iconClass;
+        const label = document.createElement('span');
+        label.textContent = text;
+        chip.appendChild(icon);
+        chip.appendChild(label);
+        return chip;
+    }
+
     function renderRoleBadge() {
         const roleEl = document.getElementById('drawer-role');
         if (!roleEl) return;
@@ -318,26 +337,22 @@
             return;
         }
 
-        const role = computeRole();
+        const isTeacher = state.isAdmin === true || state.accountRole === 'TEACHER';
+        const hasVip = state.isVip === true || state.accountRole === 'VIP';
+
         roleEl.hidden = false;
+        roleEl.className = 'user-role';
         roleEl.textContent = '';
 
-        const icon = document.createElement('i');
-        if (role === 'TEACHER') {
-            roleEl.className = 'user-role role-teacher';
-            icon.className = 'fa-solid fa-shield-halved';
-        } else if (role === 'VIP') {
-            roleEl.className = 'user-role role-vip';
-            icon.className = 'fa-solid fa-crown';
+        if (isTeacher) {
+            roleEl.appendChild(createRoleChip('role-teacher', 'fa-solid fa-shield-halved', 'TEACHER'));
         } else {
-            roleEl.className = 'user-role role-student';
-            icon.className = 'fa-solid fa-user-graduate';
+            roleEl.appendChild(createRoleChip('role-student', 'fa-solid fa-user-graduate', 'STUDENT'));
         }
 
-        const label = document.createElement('span');
-        label.textContent = role;
-        roleEl.appendChild(icon);
-        roleEl.appendChild(label);
+        if (hasVip) {
+            roleEl.appendChild(createRoleChip('role-vip', 'fa-solid fa-crown', 'VIP'));
+        }
     }
 
     function renderVipStatusBanner() {
