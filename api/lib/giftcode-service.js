@@ -1,5 +1,11 @@
 import { verifyFirebaseIdToken, AuthError } from './firebase-auth.js';
-import { FirestoreRestStore, StoreError } from './firestore.js';
+import {
+  FirestoreRestStore,
+  StoreError,
+  VIP_PLANS,
+  resolveVipState,
+  resolveAccountRole,
+} from './firestore.js';
 import { defaultRateLimiter } from './rate-limit.js';
 
 const CODE_REGEX = /^[A-Z0-9_-]{3,32}$/;
@@ -246,10 +252,16 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         userEmail: user.email,
         nowMs,
       });
+      const isAdmin = getAdminUidSet(env).has(user.uid);
+      const isVip = Boolean(result.isVip);
+      const accountRole = resolveAccountRole({ isAdmin, isVip });
 
       return jsonResponse(request, 200, {
         ok: true,
         ...result,
+        isAdmin,
+        isVip,
+        accountRole,
       });
     }
 
@@ -265,17 +277,21 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         deviceHash,
         nowMs,
       });
+      const vipState = resolveVipState(init.vipUntil, nowMs);
       return jsonResponse(request, 200, {
         ok: true,
         coins: init.coins,
+        vipUntil: vipState.vipUntil,
+        isVip: vipState.isVip,
         starterBonusGranted: Boolean(init.starterBonusGranted),
         starterBonusReason: init.starterBonusReason || null,
       });
     }
 
-    // --- GET /api/giftcode/me --- (returns verified uid, Admin flag, initialized balance, and optional pending refund)
+    // --- GET /api/giftcode/me --- (returns verified uid, Admin/VIP/role metadata, initialized balance, and optional pending refund)
     if (pathname === '/api/giftcode/me' && method === 'GET') {
       const adminUids = getAdminUidSet(env);
+      const isAdmin = adminUids.has(user.uid);
       const ipHash = ip !== 'unknown' ? await hashGuardKey(ip) : null;
       const deviceId = getDeviceId(request);
       const deviceHash = deviceId ? await hashGuardKey(deviceId) : null;
@@ -301,14 +317,58 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         }
       }
 
+      const vipState = resolveVipState(init.vipUntil, nowMs);
+      const accountRole = resolveAccountRole({ isAdmin, isVip: vipState.isVip });
+
       return jsonResponse(request, 200, {
         ok: true,
         uid: user.uid,
-        isAdmin: adminUids.has(user.uid),
+        isAdmin,
+        isVip: vipState.isVip,
+        vipUntil: vipState.vipUntil,
+        accountRole,
         coins,
         refundedCoins,
         starterBonusGranted: Boolean(init.starterBonusGranted),
         starterBonusReason: init.starterBonusReason || null,
+      });
+    }
+
+    // --- POST /api/giftcode/exchange-vip --- (atomically deducts coins for a server-defined VIP package)
+    if (pathname === '/api/giftcode/exchange-vip' && method === 'POST') {
+      const uidRate = rateLimiter.check(`vip:uid:${user.uid}`, 10, 60_000, nowMs);
+      if (!uidRate.allowed) {
+        return jsonResponse(
+          request,
+          429,
+          { ok: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.' },
+          { 'Retry-After': String(uidRate.retryAfterSec) }
+        );
+      }
+
+      const body = await readJsonBody(request);
+      if (!body || typeof body.planId !== 'string' || !Object.prototype.hasOwnProperty.call(VIP_PLANS, body.planId.trim())) {
+        return jsonResponse(request, 400, {
+          ok: false,
+          code: 'INVALID_VIP_PLAN',
+          error: 'Gói VIP không hợp lệ.',
+        });
+      }
+
+      const planId = body.planId.trim();
+      const result = await store.exchangeCoinsForVipTransaction({
+        uid: user.uid,
+        planId,
+        nowMs,
+      });
+      const isAdmin = getAdminUidSet(env).has(user.uid);
+      const accountRole = resolveAccountRole({ isAdmin, isVip: true });
+
+      return jsonResponse(request, 200, {
+        ok: true,
+        ...result,
+        isAdmin,
+        accountRole,
       });
     }
 
@@ -444,13 +504,43 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         return jsonResponse(request, 400, { ok: false, code: 'INVALID_TYPE', error: 'Loại Giftcode không hợp lệ.' });
       }
 
-      const reward = Number(body.reward);
-      if (!Number.isInteger(reward) || reward < 1 || reward > 1_000_000) {
+      const rewardType =
+        body.rewardType === undefined || body.rewardType === 'coins'
+          ? 'coins'
+          : body.rewardType === 'vip'
+            ? 'vip'
+            : null;
+      if (!rewardType) {
         return jsonResponse(request, 400, {
           ok: false,
-          code: 'INVALID_REWARD',
-          error: 'Số Coins thưởng phải là số nguyên từ 1 đến 1.000.000.',
+          code: 'INVALID_REWARD_TYPE',
+          error: 'Loại phần thưởng Giftcode không hợp lệ.',
         });
+      }
+
+      let reward = 0;
+      let vipDays = null;
+
+      if (rewardType === 'vip') {
+        const parsedDays = Number(body.vipDays);
+        if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > 365) {
+          return jsonResponse(request, 400, {
+            ok: false,
+            code: 'INVALID_VIP_DAYS',
+            error: 'Số ngày VIP phải là số nguyên từ 1 đến 365.',
+          });
+        }
+        vipDays = parsedDays;
+      } else {
+        const parsedReward = Number(body.reward);
+        if (!Number.isInteger(parsedReward) || parsedReward < 1 || parsedReward > 1_000_000) {
+          return jsonResponse(request, 400, {
+            ok: false,
+            code: 'INVALID_REWARD',
+            error: 'Số Coins thưởng phải là số nguyên từ 1 đến 1.000.000.',
+          });
+        }
+        reward = parsedReward;
       }
 
       let targetUid = null;
@@ -498,7 +588,9 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         codeHash: codeId,
         code: normalizedCode,
         type,
+        rewardType,
         reward,
+        vipDays,
         targetUid,
         maxUses,
         usedCount: 0,
@@ -539,7 +631,11 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
         activeCodes: enriched.filter((c) => c.status === 'active').length,
         totalRedemptions: redemptions.length,
         totalCoinsDistributed: redemptions.reduce(
-          (sum, r) => sum + (Number.isFinite(Number(r.reward)) ? Number(r.reward) : 0),
+          (sum, r) => sum + (r.rewardType === 'vip' ? 0 : (Number.isFinite(Number(r.reward)) ? Number(r.reward) : 0)),
+          0
+        ),
+        totalVipDaysDistributed: redemptions.reduce(
+          (sum, r) => sum + (r.rewardType === 'vip' && Number.isFinite(Number(r.vipDays)) ? Number(r.vipDays) : 0),
           0
         ),
       };
@@ -577,8 +673,21 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       }
 
       const patch = { updatedAt: new Date(nowMs).toISOString() };
+      const existingRewardType = existing.rewardType === 'vip' ? 'vip' : 'coins';
 
-      if (body.reward !== undefined) {
+      if (existingRewardType === 'vip') {
+        if (body.vipDays !== undefined) {
+          const parsedDays = Number(body.vipDays);
+          if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > 365) {
+            return jsonResponse(request, 400, {
+              ok: false,
+              code: 'INVALID_VIP_DAYS',
+              error: 'Số ngày VIP phải là số nguyên từ 1 đến 365.',
+            });
+          }
+          patch.vipDays = parsedDays;
+        }
+      } else if (body.reward !== undefined) {
         const reward = Number(body.reward);
         if (!Number.isInteger(reward) || reward < 1 || reward > 1_000_000) {
           return jsonResponse(request, 400, {

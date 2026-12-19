@@ -669,6 +669,7 @@
                 <div class="drawer-avatar" id="drawer-avatar"><i class="fa-solid fa-user"></i></div>
                 <div class="user-meta">
                     <span class="drawer-user-name" id="nav-username">Khách</span>
+                    <span class="user-role" id="drawer-role" hidden></span>
                     <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
                 </div>
             </div>
@@ -706,6 +707,22 @@
                             </button>
                             <div class="submenu-semester-items">
                                 <span class="submenu-placeholder">Môn học HK2 đang cập nhật...</span>
+                            </div>
+                        </div>
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>THPT</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung THPT đang cập nhật...</span>
+                            </div>
+                        </div>
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>Ôn Tập</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung Ôn Tập đang cập nhật...</span>
                             </div>
                         </div>
                     </div>
@@ -845,8 +862,8 @@
                 <div class="vip-feature-item"><i class="fa-solid fa-ban"></i><div class="vip-feature-text"><strong>Không quảng cáo</strong><span>Loại bỏ hoàn toàn quảng cáo khi sử dụng.</span></div></div>
             </div>
             <div class="vip-modal-actions">
-                <a href="../coins/index.html" class="vip-action-btn"><i class="fa-solid fa-coins"></i> Kiếm coins</a>
-                <a href="../home/index.html" class="vip-action-btn primary"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <a href="../home/index.html" class="vip-action-btn"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <button type="button" class="vip-action-btn primary" data-vip-exchange-open><i class="fa-solid fa-repeat"></i> Đổi coins</button>
             </div>
         </div>
     </div>
@@ -874,6 +891,7 @@
         BEOs Study • Hệ thống ôn tập
     </footer>
 
+    <script src="/public/vip-ui.js"></script>
     <script>
         (function setupMenu() {
             const openBtn = document.getElementById('menu-open-btn');
@@ -1009,6 +1027,7 @@
             topbarCoins.textContent = formatted;
             currentCoinsEl.textContent = formatted;
             if (drawerCoinsEl) drawerCoinsEl.textContent = formatted;
+            if (window.BeosVipUI) window.BeosVipUI.setCoins(val);
         }
 
         function getDeviceId() {
@@ -1038,6 +1057,17 @@
                 if (res.ok && data.ok) {
                     if (typeof data.coins === "number") updateCoinsUI(data.coins);
                     adminDrawerBox.classList.toggle("hidden", data.isAdmin !== true);
+                    if (window.BeosVipUI) {
+                        window.BeosVipUI.applyAccountState({
+                            coins: typeof data.coins === "number" ? data.coins : 0,
+                            isAdmin: data.isAdmin === true,
+                            isVip: data.isVip === true,
+                            vipUntil: data.vipUntil || null,
+                            accountRole: data.accountRole || null,
+                            getToken: () => currentUser ? currentUser.getIdToken() : Promise.resolve(null),
+                            onBalanceUpdate: updateCoinsUI
+                        });
+                    }
                     return;
                 }
             } catch (err) {
@@ -1056,7 +1086,7 @@
             updateCoinsUI(0);
         }
 
-        function showResult(type, title, message, rewardCoins = null) {
+        function showResult(type, title, message, rewardText = null) {
             resultBox.className = `result-box ${type}`;
             resultIcon.className = type === "success"
                 ? "fa-solid fa-circle-check"
@@ -1064,13 +1094,24 @@
             resultTitle.textContent = title;
             resultMessage.textContent = message;
 
-            if (rewardCoins !== null && Number(rewardCoins) > 0) {
-                resultReward.textContent = `+${Number(rewardCoins).toLocaleString("vi-VN")} Coins`;
+            if (typeof rewardText === "string" && rewardText.trim()) {
+                resultReward.textContent = rewardText.trim();
+                resultReward.classList.remove("hidden");
+            } else if (typeof rewardText === "number" && rewardText > 0) {
+                resultReward.textContent = `+${rewardText.toLocaleString("vi-VN")} Coins`;
                 resultReward.classList.remove("hidden");
             } else {
                 resultReward.textContent = "";
                 resultReward.classList.add("hidden");
             }
+        }
+
+        function formatVipExpiry(isoStr) {
+            if (!isoStr) return "";
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return "";
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
         function clearResult() {
@@ -1126,6 +1167,7 @@
                     authRequired.classList.remove("hidden");
                     navUsernameEl.textContent = "Khách";
                     adminDrawerBox.classList.add("hidden");
+                    if (window.BeosVipUI) window.BeosVipUI.clearAccountState();
                     updateCoinsUI(0);
                 }
             });
@@ -1202,13 +1244,37 @@
                 }
 
                 updateCoinsUI(data.coins);
+                if (window.BeosVipUI) {
+                    window.BeosVipUI.applyAccountState({
+                        coins: typeof data.coins === "number" ? data.coins : undefined,
+                        isAdmin: typeof data.isAdmin === "boolean" ? data.isAdmin : undefined,
+                        isVip: typeof data.isVip === "boolean" ? data.isVip : undefined,
+                        vipUntil: data.vipUntil !== undefined ? data.vipUntil : undefined,
+                        accountRole: data.accountRole || undefined,
+                        getToken: () => currentUser ? currentUser.getIdToken() : Promise.resolve(null),
+                        onBalanceUpdate: updateCoinsUI
+                    });
+                }
                 codeInput.value = "";
-                showResult(
-                    "success",
-                    "Đổi Giftcode thành công!",
-                    `Số dư hiện tại của bạn là ${Number(data.coins).toLocaleString("vi-VN")} Coins.`,
-                    data.reward
-                );
+                if (data.rewardType === "vip") {
+                    const days = Number(data.vipDays || 0);
+                    const expiryStr = formatVipExpiry(data.vipUntil);
+                    showResult(
+                        "success",
+                        "Kích hoạt VIP thành công!",
+                        expiryStr
+                            ? `Tài khoản của bạn đã được cộng thêm ${days} ngày VIP (hết hạn: ${expiryStr}).`
+                            : `Tài khoản của bạn đã được cộng thêm ${days} ngày VIP.`,
+                        `+${days} ngày VIP`
+                    );
+                } else {
+                    showResult(
+                        "success",
+                        "Đổi Giftcode thành công!",
+                        `Số dư hiện tại của bạn là ${Number(data.coins).toLocaleString("vi-VN")} Coins.`,
+                        `+${Number(data.reward).toLocaleString("vi-VN")} Coins`
+                    );
+                }
             } catch (err) {
                 console.error("Redeem error:", err);
                 showResult(

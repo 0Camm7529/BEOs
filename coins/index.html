@@ -577,6 +577,7 @@
                 <div class="user-avatar" id="drawer-avatar"><i class="fa-solid fa-user"></i></div>
                 <div class="user-meta">
                     <span class="user-name" id="nav-username">Khách</span>
+                    <span class="user-role" id="drawer-role" hidden></span>
                     <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
                 </div>
             </div>
@@ -616,6 +617,22 @@
                             </button>
                             <div class="submenu-semester-items">
                                 <span class="submenu-placeholder">Môn học HK2 đang cập nhật...</span>
+                            </div>
+                        </div>
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>THPT</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung THPT đang cập nhật...</span>
+                            </div>
+                        </div>
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>Ôn Tập</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung Ôn Tập đang cập nhật...</span>
                             </div>
                         </div>
                     </div>
@@ -721,7 +738,7 @@
             </div>
             <div class="vip-modal-actions">
                 <a href="../giftcode/index.html" class="vip-action-btn"><i class="fa-solid fa-ticket"></i> Nhập mã VIP</a>
-                <a href="../home/index.html" class="vip-action-btn primary"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <button type="button" class="vip-action-btn primary" data-vip-exchange-open><i class="fa-solid fa-repeat"></i> Đổi coins</button>
             </div>
         </div>
     </div>
@@ -749,6 +766,7 @@
         BEOs Study • Hệ thống ôn tập
     </footer>
 
+    <script src="/public/vip-ui.js"></script>
     <script>
         (function setupMenu() {
             const openBtn = document.getElementById('menu-open-btn');
@@ -875,6 +893,7 @@
             coinsBalance.textContent = formatted;
             if (topbarCoins) topbarCoins.textContent = formatted;
             if (drawerCoins) drawerCoins.textContent = formatted;
+            if (window.BeosVipUI) window.BeosVipUI.setCoins(safe);
         }
 
         function openFeeModal(msg) {
@@ -901,6 +920,17 @@
                 if (res.ok && data.ok) {
                     if (typeof data.coins === "number") setCoinsDisplay(data.coins);
                     adminDrawerBox.classList.toggle("hidden", data.isAdmin !== true);
+                    if (window.BeosVipUI) {
+                        window.BeosVipUI.applyAccountState({
+                            coins: typeof data.coins === "number" ? data.coins : 0,
+                            isAdmin: data.isAdmin === true,
+                            isVip: data.isVip === true,
+                            vipUntil: data.vipUntil || null,
+                            accountRole: data.accountRole || null,
+                            getToken: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null),
+                            onBalanceUpdate: setCoinsDisplay
+                        });
+                    }
                     return;
                 }
             } catch (err) {
@@ -939,6 +969,7 @@
                 } else {
                     navUsername.textContent = "Khách";
                     adminDrawerBox.classList.add("hidden");
+                    if (window.BeosVipUI) window.BeosVipUI.clearAccountState();
                     balancePanel.classList.add("hidden");
                     loginNotice.classList.remove("hidden");
                     loginCta.classList.remove("hidden");

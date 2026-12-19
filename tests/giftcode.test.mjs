@@ -7,6 +7,9 @@ import {
   DEFAULT_STARTER_COINS,
   MAX_STARTER_GRANTS_PER_IP_24H,
   STARTER_IP_WINDOW_MS,
+  DAY_MS,
+  VIP_PLANS,
+  resolveVipState,
 } from '../api/lib/firestore.js';
 import { RateLimiter } from '../api/lib/rate-limit.js';
 
@@ -75,6 +78,7 @@ class AtomicInMemoryStore {
     this.redemptions = new Map();
     this.starterGuards = new Map();
     this.examTickets = new Map();
+    this.vipExchanges = new Map();
     this.txChain = Promise.resolve();
   }
 
@@ -104,6 +108,7 @@ class AtomicInMemoryStore {
       if (existing) {
         return {
           coins: Number.isFinite(Number(existing.coins)) ? Number(existing.coins) : 0,
+          vipUntil: typeof existing.vipUntil === 'string' ? existing.vipUntil : null,
           created: false,
           starterBonusGranted: false,
           starterBonusReason: null,
@@ -169,6 +174,7 @@ class AtomicInMemoryStore {
 
       return {
         coins: grantCoins,
+        vipUntil: null,
         created: true,
         starterBonusGranted,
         starterBonusReason,
@@ -234,8 +240,58 @@ class AtomicInMemoryStore {
 
       const existingUser = this.users.get(uid);
       const previousCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
-      const newCoins = previousCoins + giftcode.reward;
+      const existingVip = resolveVipState(existingUser?.vipUntil, nowMs);
       const nowIso = new Date(nowMs).toISOString();
+      const rewardType = giftcode.rewardType === 'vip' ? 'vip' : 'coins';
+
+      if (rewardType === 'vip') {
+        const vipDays = Math.floor(Number(giftcode.vipDays) || 0);
+        if (vipDays < 1 || vipDays > 365) {
+          throw new StoreError('Giftcode VIP không hợp lệ.', 'INVALID_VIP_DAYS', 400);
+        }
+        const baseMs = existingVip.isVip ? Date.parse(existingVip.vipUntil) : nowMs;
+        const newVipUntil = new Date(baseMs + vipDays * DAY_MS).toISOString();
+
+        giftcode.usedCount += 1;
+        giftcode.updatedAt = nowIso;
+
+        this.redemptions.set(redemptionId, {
+          id: redemptionId,
+          codeId,
+          code: giftcode.code || normalizedCode,
+          type: giftcode.type,
+          rewardType: 'vip',
+          vipDays,
+          reward: 0,
+          previousVipUntil: existingVip.vipUntil,
+          newVipUntil,
+          uid,
+          userEmail,
+          redeemedAt: nowIso,
+        });
+
+        this.users.set(uid, {
+          ...(existingUser || { coins: 0, starterCoins: 0, starterCoinsGranted: false }),
+          coins: previousCoins,
+          vipUntil: newVipUntil,
+          updatedAt: nowIso,
+        });
+
+        return {
+          rewardType: 'vip',
+          vipDays,
+          reward: 0,
+          coins: previousCoins,
+          previousCoins,
+          vipUntil: newVipUntil,
+          isVip: true,
+          code: giftcode.code || normalizedCode,
+          type: giftcode.type,
+          redeemedAt: nowIso,
+        };
+      }
+
+      const newCoins = previousCoins + giftcode.reward;
 
       giftcode.usedCount += 1;
       giftcode.updatedAt = nowIso;
@@ -245,6 +301,8 @@ class AtomicInMemoryStore {
         codeId,
         code: giftcode.code || normalizedCode,
         type: giftcode.type,
+        rewardType: 'coins',
+        vipDays: null,
         uid,
         userEmail,
         reward: giftcode.reward,
@@ -258,9 +316,13 @@ class AtomicInMemoryStore {
       });
 
       return {
+        rewardType: 'coins',
+        vipDays: null,
         reward: giftcode.reward,
         coins: newCoins,
         previousCoins,
+        vipUntil: existingVip.vipUntil,
+        isVip: existingVip.isVip,
         code: giftcode.code || normalizedCode,
         type: giftcode.type,
         redeemedAt: nowIso,
@@ -274,6 +336,20 @@ class AtomicInMemoryStore {
       const existingUser = this.users.get(uid);
       const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
       const nowIso = new Date(nowMs).toISOString();
+      const existingVip = resolveVipState(existingUser?.vipUntil, nowMs);
+
+      if (existingVip.isVip) {
+        return {
+          fee: 0,
+          coins: currentCoins,
+          previousCoins: currentCoins,
+          ticketId: null,
+          status: 'vip_free',
+          isVip: true,
+          reused: false,
+          updatedAt: nowIso,
+        };
+      }
 
       const existingTicketId =
         existingUser && typeof existingUser.pendingExamTicketId === 'string' && existingUser.pendingExamTicketId.trim()
@@ -348,6 +424,7 @@ class AtomicInMemoryStore {
       const existingUser = this.users.get(uid);
       const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
       const nowIso = new Date(nowMs).toISOString();
+      const existingVip = resolveVipState(existingUser?.vipUntil, nowMs);
 
       const resolvedTicketId =
         (typeof ticketId === 'string' && ticketId.trim()) ||
@@ -365,6 +442,7 @@ class AtomicInMemoryStore {
             ticket.status = 'started';
             ticket.startedAt = nowIso;
             ticket.updatedAt = nowIso;
+            if (existingVip.isVip) ticket.fee = 0;
             existingUser.pendingExamTicketId = null;
             existingUser.pendingExamSubject = null;
             existingUser.updatedAt = nowIso;
@@ -373,11 +451,24 @@ class AtomicInMemoryStore {
               subject,
               coins: currentCoins,
               fee: 0,
-              status: 'started',
+              status: existingVip.isVip ? 'vip_free' : 'started',
+              isVip: existingVip.isVip,
               startedAt: nowIso,
             };
           }
         }
+      }
+
+      if (existingVip.isVip) {
+        return {
+          ticketId: null,
+          subject,
+          coins: currentCoins,
+          fee: 0,
+          status: 'vip_free',
+          isVip: true,
+          startedAt: nowIso,
+        };
       }
 
       if (!existingUser || currentCoins < cost) {
@@ -482,6 +573,59 @@ class AtomicInMemoryStore {
         previousCoins: currentCoins,
         ticketId: resolvedTicketId,
         refundedAt: nowIso,
+      };
+    });
+  }
+
+  async exchangeCoinsForVipTransaction({ uid, planId, nowMs = Date.now() }) {
+    const plan = Object.prototype.hasOwnProperty.call(VIP_PLANS, planId) ? VIP_PLANS[planId] : null;
+    if (!plan) {
+      throw new StoreError('Gói VIP không hợp lệ.', 'INVALID_VIP_PLAN', 400);
+    }
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existingUser = this.users.get(uid);
+      const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
+      if (!existingUser || currentCoins < plan.cost) {
+        throw new StoreError(
+          `Bạn cần ${plan.cost.toLocaleString('vi-VN')} coins để đổi ${plan.label} (hiện có ${currentCoins.toLocaleString('vi-VN')} coins).`,
+          'INSUFFICIENT_COINS',
+          400
+        );
+      }
+
+      const existingVip = resolveVipState(existingUser.vipUntil, nowMs);
+      const baseMs = existingVip.isVip ? Date.parse(existingVip.vipUntil) : nowMs;
+      const newVipUntil = new Date(baseMs + plan.days * DAY_MS).toISOString();
+      const newCoins = currentCoins - plan.cost;
+      const nowIso = new Date(nowMs).toISOString();
+      const exchangeId = crypto.randomUUID().replace(/-/g, '');
+
+      this.users.set(uid, {
+        ...existingUser,
+        coins: newCoins,
+        vipUntil: newVipUntil,
+        updatedAt: nowIso,
+      });
+      this.vipExchanges.set(exchangeId, {
+        exchangeId,
+        uid,
+        planId: plan.id,
+        days: plan.days,
+        cost: plan.cost,
+        previousVipUntil: existingVip.vipUntil,
+        newVipUntil,
+        exchangedAt: nowIso,
+      });
+
+      return {
+        exchangeId,
+        plan: { id: plan.id, days: plan.days, cost: plan.cost, label: plan.label },
+        coins: newCoins,
+        previousCoins: currentCoins,
+        vipUntil: newVipUntil,
+        isVip: true,
+        exchangedAt: nowIso,
       };
     });
   }
@@ -1201,3 +1345,258 @@ test('13. Comma-separated ADMIN_UID supports multiple admins with exact-match ch
   assert.equal((await callMulti('/api/giftcode/list', { token: fakeSubstringToken })).status, 403);
   assert.equal((await callMulti('/api/giftcode/list', { token: userToken })).status, 403);
 });
+
+test('14. VIP coin exchange deducts exact rebalanced prices (250/500/900), stacks days, resolves STUDENT/VIP/TEACHER roles & blocks tampering', async () => {
+  const { store, callApi } = createHarness();
+  const baseMs = Date.now();
+  store.users.set(USER_A_UID, { coins: 1650, nickname: 'BeoVipTester' });
+  store.users.set(ADMIN_UID, { coins: 500, nickname: 'BeoTeacher' });
+  store.users.set(USER_B_UID, { coins: 249, nickname: 'BeoAlmost' });
+
+  const userAToken = await signTestIdToken({ uid: USER_A_UID });
+  const userBToken = await signTestIdToken({ uid: USER_B_UID });
+  const adminToken = await signTestIdToken({ uid: ADMIN_UID });
+
+  // Initial account roles
+  assert.equal((await callApi('/api/giftcode/me', { token: userAToken, nowMs: baseMs })).data.accountRole, 'STUDENT');
+  assert.equal((await callApi('/api/giftcode/me', { token: adminToken, nowMs: baseMs })).data.accountRole, 'TEACHER');
+
+  // Unauthenticated exchange rejected
+  const unauthRes = await callApi('/api/giftcode/exchange-vip', { method: 'POST', body: { planId: 'vip_3d' }, nowMs: baseMs });
+  assert.equal(unauthRes.status, 401);
+
+  // Invalid plan rejected
+  const invalidRes = await callApi('/api/giftcode/exchange-vip', { method: 'POST', token: userAToken, body: { planId: 'vip_999d' }, nowMs: baseMs });
+  assert.equal(invalidRes.status, 400);
+  assert.equal(invalidRes.data.code, 'INVALID_VIP_PLAN');
+
+  // Insufficient coins rejected (249 < 250)
+  const lowRes = await callApi('/api/giftcode/exchange-vip', { method: 'POST', token: userBToken, body: { planId: 'vip_3d' }, nowMs: baseMs });
+  assert.equal(lowRes.status, 400);
+  assert.equal(lowRes.data.code, 'INSUFFICIENT_COINS');
+  assert.equal(await store.getUserCoins(USER_B_UID), 249);
+
+  // Forged cost/days ignored -> server charges exact 250 coins and grants 3 days
+  const ex3 = await callApi('/api/giftcode/exchange-vip', {
+    method: 'POST',
+    token: userAToken,
+    body: { planId: 'vip_3d', cost: 1, days: 365 },
+    nowMs: baseMs,
+  });
+  assert.equal(ex3.status, 200);
+  assert.equal(ex3.data.coins, 1400);
+  assert.equal(ex3.data.isVip, true);
+  assert.equal(ex3.data.accountRole, 'VIP');
+  assert.equal(Date.parse(ex3.data.vipUntil), baseMs + 3 * DAY_MS);
+
+  // Stack 7 days (500 coins) -> total 10 days from baseMs
+  const ex7 = await callApi('/api/giftcode/exchange-vip', {
+    method: 'POST',
+    token: userAToken,
+    body: { planId: 'vip_7d' },
+    nowMs: baseMs + 1000,
+  });
+  assert.equal(ex7.status, 200);
+  assert.equal(ex7.data.coins, 900);
+  assert.equal(Date.parse(ex7.data.vipUntil), baseMs + 10 * DAY_MS);
+
+  // Concurrent double-spend of 900 coins (vip_15d): only 1 may succeed
+  const [c1, c2] = await Promise.all([
+    callApi('/api/giftcode/exchange-vip', { method: 'POST', token: userAToken, body: { planId: 'vip_15d' }, ip: '10.0.5.1', nowMs: baseMs + 2000 }),
+    callApi('/api/giftcode/exchange-vip', { method: 'POST', token: userAToken, body: { planId: 'vip_15d' }, ip: '10.0.5.2', nowMs: baseMs + 2000 }),
+  ]);
+  assert.equal([c1, c2].filter((r) => r.status === 200).length, 1);
+  assert.equal([c1, c2].filter((r) => r.data.code === 'INSUFFICIENT_COINS').length, 1);
+  assert.equal(await store.getUserCoins(USER_A_UID), 0);
+  const ok15 = [c1, c2].find((r) => r.status === 200);
+  assert.equal(Date.parse(ok15.data.vipUntil), baseMs + 25 * DAY_MS);
+  assert.equal(store.vipExchanges.size, 3);
+
+  // Verify /me returns VIP before expiry and STUDENT after expiry
+  const futureToken = await signTestIdToken({ uid: USER_A_UID, expOffsetSec: 30 * 24 * 3600 });
+  const meActive = await callApi('/api/giftcode/me', { token: futureToken, nowMs: baseMs + 24 * DAY_MS });
+  assert.equal(meActive.status, 200);
+  assert.equal(meActive.data.isVip, true);
+  assert.equal(meActive.data.accountRole, 'VIP');
+
+  const meExpired = await callApi('/api/giftcode/me', { token: futureToken, nowMs: baseMs + 26 * DAY_MS });
+  assert.equal(meExpired.status, 200);
+  assert.equal(meExpired.data.isVip, false);
+  assert.equal(meExpired.data.accountRole, 'STUDENT');
+
+  // Admin stays TEACHER even after exchanging VIP
+  const adminEx = await callApi('/api/giftcode/exchange-vip', {
+    method: 'POST',
+    token: adminToken,
+    body: { planId: 'vip_7d' },
+    nowMs: baseMs,
+  });
+  assert.equal(adminEx.status, 200);
+  assert.equal(adminEx.data.coins, 0);
+  assert.equal(adminEx.data.isVip, true);
+  assert.equal(adminEx.data.accountRole, 'TEACHER');
+});
+
+test('15. VIP giftcodes grant & stack VIP days, track stats, and exempt active VIP users from exam coin fees', async () => {
+  const { store, callApi } = createHarness();
+  const baseMs = Date.now();
+  store.users.set(USER_A_UID, { coins: 0, nickname: 'BeoZeroCoins' });
+  store.users.set(USER_B_UID, { coins: 15, nickname: 'BeoUserB' });
+
+  const adminToken = await signTestIdToken({ uid: ADMIN_UID });
+  const userAToken = await signTestIdToken({ uid: USER_A_UID, expOffsetSec: 20 * 24 * 3600 });
+  const userBToken = await signTestIdToken({ uid: USER_B_UID });
+
+  // Invalid VIP days rejected on create
+  const badVip = await callApi('/api/giftcode/create', {
+    method: 'POST',
+    token: adminToken,
+    body: { code: 'BADVIP', type: 'shared', rewardType: 'vip', vipDays: 400 },
+    nowMs: baseMs,
+  });
+  assert.equal(badVip.status, 400);
+  assert.equal(badVip.data.code, 'INVALID_VIP_DAYS');
+
+  // Create shared VIP giftcode (3 days) & personal VIP giftcode (7 days for User A)
+  const sharedVip = await callApi('/api/giftcode/create', {
+    method: 'POST',
+    token: adminToken,
+    body: { code: 'VIP3FREE', type: 'shared', rewardType: 'vip', vipDays: 3, maxUses: 5 },
+    nowMs: baseMs,
+  });
+  assert.equal(sharedVip.status, 201);
+  assert.equal(sharedVip.data.giftcode.rewardType, 'vip');
+  assert.equal(sharedVip.data.giftcode.vipDays, 3);
+  assert.equal(sharedVip.data.giftcode.reward, 0);
+
+  const personalVip = await callApi('/api/giftcode/create', {
+    method: 'POST',
+    token: adminToken,
+    body: { code: 'VIP7ONLYA', type: 'personal', targetUid: USER_A_UID, rewardType: 'vip', vipDays: 7 },
+    nowMs: baseMs,
+  });
+  assert.equal(personalVip.status, 201);
+
+  // User B cannot redeem User A's personal VIP giftcode
+  const wrongPersonal = await callApi('/api/giftcode/redeem', {
+    method: 'POST',
+    token: userBToken,
+    body: { code: 'VIP7ONLYA' },
+    nowMs: baseMs,
+  });
+  assert.equal(wrongPersonal.status, 403);
+  assert.equal(wrongPersonal.data.code, 'CODE_NOT_FOR_USER');
+
+  // User A (0 coins) redeems shared VIP 3d -> role becomes VIP, coins remain 0
+  const r1 = await callApi('/api/giftcode/redeem', {
+    method: 'POST',
+    token: userAToken,
+    body: { code: 'vip3free' },
+    nowMs: baseMs,
+  });
+  assert.equal(r1.status, 200);
+  assert.equal(r1.data.rewardType, 'vip');
+  assert.equal(r1.data.vipDays, 3);
+  assert.equal(r1.data.coins, 0);
+  assert.equal(r1.data.isVip, true);
+  assert.equal(r1.data.accountRole, 'VIP');
+  assert.equal(Date.parse(r1.data.vipUntil), baseMs + 3 * DAY_MS);
+
+  // User A redeems personal VIP 7d -> stacks to 10 days
+  const r2 = await callApi('/api/giftcode/redeem', {
+    method: 'POST',
+    token: userAToken,
+    body: { code: 'VIP7ONLYA' },
+    nowMs: baseMs + 1000,
+  });
+  assert.equal(r2.status, 200);
+  assert.equal(r2.data.vipDays, 7);
+  assert.equal(Date.parse(r2.data.vipUntil), baseMs + 10 * DAY_MS);
+
+  // Admin can update VIP days on a VIP giftcode
+  const updRes = await callApi('/api/giftcode/update', {
+    method: 'POST',
+    token: adminToken,
+    body: { codeId: sharedVip.data.giftcode.id, vipDays: 5 },
+    nowMs: baseMs + 1500,
+  });
+  assert.equal(updRes.status, 200);
+  assert.equal(updRes.data.giftcode.vipDays, 5);
+
+  // Check admin stats count totalVipDaysDistributed accurately (3 + 7 = 10) and coins distributed = 0
+  const listRes = await callApi('/api/giftcode/list', { token: adminToken, nowMs: baseMs + 2000 });
+  assert.equal(listRes.status, 200);
+  assert.equal(listRes.data.stats.totalVipDaysDistributed, 10);
+  assert.equal(listRes.data.stats.totalCoinsDistributed, 0);
+
+  // Active VIP user with 0 coins enters and starts exams completely FREE (no ticket, fee: 0)
+  const enterFree = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+    nowMs: baseMs + 5000,
+  });
+  assert.equal(enterFree.status, 200);
+  assert.equal(enterFree.data.fee, 0);
+  assert.equal(enterFree.data.coins, 0);
+  assert.equal(enterFree.data.ticketId, null);
+  assert.equal(enterFree.data.status, 'vip_free');
+  assert.equal(enterFree.data.isVip, true);
+
+  const startFree = await callApi('/api/giftcode/start-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'lichsu_hk1' },
+    nowMs: baseMs + 6000,
+  });
+  assert.equal(startFree.status, 200);
+  assert.equal(startFree.data.fee, 0);
+  assert.equal(startFree.data.coins, 0);
+  assert.equal(startFree.data.status, 'vip_free');
+
+  // After VIP expires, 0-coin user must pay again -> INSUFFICIENT_COINS
+  const enterExpired = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+    nowMs: baseMs + 11 * DAY_MS,
+  });
+  assert.equal(enterExpired.status, 400);
+  assert.equal(enterExpired.data.code, 'INSUFFICIENT_COINS');
+
+  // Stale pending ticket acquired before VIP cannot be refunded after starting as VIP
+  const preVipEnter = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userBToken,
+    body: { subject: 'tinhoc_hk1' },
+    nowMs: baseMs,
+  });
+  assert.equal(preVipEnter.data.coins, 10);
+  const bRedeemVip = await callApi('/api/giftcode/redeem', {
+    method: 'POST',
+    token: userBToken,
+    body: { code: 'VIP3FREE' },
+    nowMs: baseMs + 1000,
+  });
+  assert.equal(bRedeemVip.status, 200);
+  assert.equal(bRedeemVip.data.vipDays, 5); // reflects admin update
+  const bStart = await callApi('/api/giftcode/start-exam', {
+    method: 'POST',
+    token: userBToken,
+    body: { subject: 'tinhoc_hk1', ticketId: preVipEnter.data.ticketId },
+    nowMs: baseMs + 2000,
+  });
+  assert.equal(bStart.status, 200);
+  assert.equal(bStart.data.fee, 0);
+  const bRefund = await callApi('/api/giftcode/refund-exam', {
+    method: 'POST',
+    token: userBToken,
+    body: { ticketId: preVipEnter.data.ticketId },
+    nowMs: baseMs + 3000,
+  });
+  assert.equal(bRefund.status, 400);
+  assert.equal(bRefund.data.code, 'EXAM_ALREADY_STARTED');
+  assert.equal(await store.getUserCoins(USER_B_UID), 10);
+});
+
+

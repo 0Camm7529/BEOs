@@ -501,6 +501,9 @@
             .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .filter-bar { grid-template-columns: 2fr 1fr 1fr auto; }
         }
+        @media (min-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body>
@@ -591,6 +594,10 @@
                     <span class="stat-label">Coins đã phát</span>
                     <span class="stat-value gold" id="stat-total-coins">0</span>
                 </div>
+                <div class="stat-card">
+                    <span class="stat-label">Ngày VIP đã phát</span>
+                    <span class="stat-value gold" id="stat-total-vip-days">0</span>
+                </div>
             </section>
 
             <!-- Create Giftcode -->
@@ -620,8 +627,21 @@
                         </div>
 
                         <div class="field">
+                            <label for="c-reward-type">Loại phần thưởng</label>
+                            <select id="c-reward-type" class="select">
+                                <option value="coins">Coins</option>
+                                <option value="vip">VIP (số ngày)</option>
+                            </select>
+                        </div>
+
+                        <div class="field" id="c-reward-field">
                             <label for="c-reward">Phần thưởng (Coins)</label>
                             <input type="number" id="c-reward" class="input" min="1" max="1000000" value="100" required>
+                        </div>
+
+                        <div class="field hidden" id="c-vip-days-field">
+                            <label for="c-vip-days">Số ngày VIP (1–365)</label>
+                            <input type="number" id="c-vip-days" class="input" min="1" max="365" value="3">
                         </div>
 
                         <div class="field" id="c-max-uses-field">
@@ -727,7 +747,7 @@
                                 <th>Loại</th>
                                 <th>UID người nhận</th>
                                 <th>Email</th>
-                                <th>Coins nhận</th>
+                                <th>Phần thưởng</th>
                             </tr>
                         </thead>
                         <tbody id="history-tbody"></tbody>
@@ -748,9 +768,14 @@
             <form id="edit-form" style="display: flex; flex-direction: column; gap: 12px;">
                 <input type="hidden" id="e-code-id">
                 <input type="hidden" id="e-type">
-                <div class="field">
+                <input type="hidden" id="e-reward-type">
+                <div class="field" id="e-reward-field">
                     <label for="e-reward">Phần thưởng (Coins)</label>
                     <input type="number" id="e-reward" class="input" min="1" max="1000000" required>
+                </div>
+                <div class="field hidden" id="e-vip-days-field">
+                    <label for="e-vip-days">Số ngày VIP (1–365)</label>
+                    <input type="number" id="e-vip-days" class="input" min="1" max="365">
                 </div>
                 <div class="field" id="e-max-uses-field">
                     <label for="e-max-uses">Số lượt tối đa (trống = không giới hạn)</label>
@@ -818,7 +843,11 @@
         const createAlert = document.getElementById("create-alert");
         const cCode = document.getElementById("c-code");
         const cType = document.getElementById("c-type");
+        const cRewardType = document.getElementById("c-reward-type");
+        const cRewardField = document.getElementById("c-reward-field");
         const cReward = document.getElementById("c-reward");
+        const cVipDaysField = document.getElementById("c-vip-days-field");
+        const cVipDays = document.getElementById("c-vip-days");
         const cMaxUses = document.getElementById("c-max-uses");
         const cMaxUsesField = document.getElementById("c-max-uses-field");
         const cTargetUid = document.getElementById("c-target-uid");
@@ -842,7 +871,11 @@
         const eCodeLabel = document.getElementById("e-code-label");
         const eCodeId = document.getElementById("e-code-id");
         const eType = document.getElementById("e-type");
+        const eRewardType = document.getElementById("e-reward-type");
+        const eRewardField = document.getElementById("e-reward-field");
         const eReward = document.getElementById("e-reward");
+        const eVipDaysField = document.getElementById("e-vip-days-field");
+        const eVipDays = document.getElementById("e-vip-days");
         const eMaxUses = document.getElementById("e-max-uses");
         const eMaxUsesField = document.getElementById("e-max-uses-field");
         const eTargetUid = document.getElementById("e-target-uid");
@@ -936,9 +969,19 @@
 
                 // Reward
                 const tdReward = document.createElement("td");
-                tdReward.style.fontWeight = "800";
-                tdReward.style.color = "var(--gold-soft)";
-                tdReward.textContent = `+${Number(item.reward || 0).toLocaleString("vi-VN")}`;
+                if (item.rewardType === "vip") {
+                    const vipBadge = document.createElement("span");
+                    vipBadge.className = "badge personal";
+                    const crown = document.createElement("i");
+                    crown.className = "fa-solid fa-crown";
+                    vipBadge.appendChild(crown);
+                    vipBadge.appendChild(document.createTextNode(` +${Number(item.vipDays || 0)} ngày VIP`));
+                    tdReward.appendChild(vipBadge);
+                } else {
+                    tdReward.style.fontWeight = "800";
+                    tdReward.style.color = "var(--gold-soft)";
+                    tdReward.textContent = `+${Number(item.reward || 0).toLocaleString("vi-VN")} coins`;
+                }
 
                 // Usage
                 const tdUses = document.createElement("td");
@@ -1060,8 +1103,13 @@
 
                 const tdReward = document.createElement("td");
                 tdReward.style.fontWeight = "800";
-                tdReward.style.color = "var(--emerald)";
-                tdReward.textContent = `+${Number(row.reward || 0).toLocaleString("vi-VN")}`;
+                if (row.rewardType === "vip") {
+                    tdReward.style.color = "var(--gold-soft)";
+                    tdReward.textContent = `+${Number(row.vipDays || 0)} ngày VIP`;
+                } else {
+                    tdReward.style.color = "var(--emerald)";
+                    tdReward.textContent = `+${Number(row.reward || 0).toLocaleString("vi-VN")} coins`;
+                }
 
                 tr.append(tdTime, tdCode, tdType, tdUid, tdEmail, tdReward);
                 historyTbody.appendChild(tr);
@@ -1087,6 +1135,8 @@
                 Number(data.stats.totalRedemptions || 0).toLocaleString("vi-VN");
             document.getElementById("stat-total-coins").textContent =
                 Number(data.stats.totalCoinsDistributed || 0).toLocaleString("vi-VN");
+            document.getElementById("stat-total-vip-days").textContent =
+                Number(data.stats.totalVipDaysDistributed || 0).toLocaleString("vi-VN");
 
             renderCodesTable(data.giftcodes || []);
             return { res, data };
@@ -1126,10 +1176,17 @@
 
         function openEditModal(item) {
             clearAlert(editAlert);
+            const isVipCode = item.rewardType === "vip";
             eCodeId.value = item.id;
             eType.value = item.type;
+            eRewardType.value = isVipCode ? "vip" : "coins";
             eCodeLabel.textContent = item.code || item.id;
             eReward.value = item.reward || 1;
+            eVipDays.value = item.vipDays || 3;
+            eRewardField.classList.toggle("hidden", isVipCode);
+            eReward.required = !isVipCode;
+            eVipDaysField.classList.toggle("hidden", !isVipCode);
+            eVipDays.required = isVipCode;
             eMaxUses.value = item.maxUses ?? "";
             eTargetUid.value = item.targetUid || "";
             eExpires.value = toLocalInputValue(item.expiresAt);
@@ -1158,11 +1215,16 @@
             try {
                 const payload = {
                     codeId: eCodeId.value,
-                    reward: Number(eReward.value),
                     expiresAt: eExpires.value ? new Date(eExpires.value).toISOString() : null,
                     active: eActive.value === "true",
                     note: eNote.value.trim()
                 };
+
+                if (eRewardType.value === "vip") {
+                    payload.vipDays = Number(eVipDays.value);
+                } else {
+                    payload.reward = Number(eReward.value);
+                }
 
                 if (eType.value === "personal") {
                     payload.targetUid = eTargetUid.value.trim();
@@ -1195,6 +1257,14 @@
             cTargetUid.required = isPersonal;
         });
 
+        cRewardType.addEventListener("change", () => {
+            const isVip = cRewardType.value === "vip";
+            cRewardField.classList.toggle("hidden", isVip);
+            cReward.required = !isVip;
+            cVipDaysField.classList.toggle("hidden", !isVip);
+            cVipDays.required = isVip;
+        });
+
         document.getElementById("gen-code-btn").addEventListener("click", () => {
             const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
             let suffix = "";
@@ -1212,14 +1282,21 @@
             createBtn.disabled = true;
 
             try {
+                const rewardType = cRewardType.value === "vip" ? "vip" : "coins";
                 const payload = {
                     code: cCode.value.trim().toUpperCase(),
                     type: cType.value,
-                    reward: Number(cReward.value),
+                    rewardType,
                     expiresAt: cExpires.value ? new Date(cExpires.value).toISOString() : null,
                     active: cActive.value === "true",
                     note: cNote.value.trim()
                 };
+
+                if (rewardType === "vip") {
+                    payload.vipDays = Number(cVipDays.value);
+                } else {
+                    payload.reward = Number(cReward.value);
+                }
 
                 if (cType.value === "personal") {
                     payload.targetUid = cTargetUid.value.trim();

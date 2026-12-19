@@ -1223,6 +1223,7 @@
                 </div>
                 <div class="user-meta">
                     <span class="user-name" id="nav-username">Đang tải...</span>
+                    <span class="user-role" id="drawer-role" hidden></span>
                     <span class="user-coins"><i class="fa-solid fa-coins"></i> <span id="drawer-coins">0</span> coins</span>
                 </div>
             </div>
@@ -1275,6 +1276,26 @@
                             </button>
                             <div class="submenu-semester-items">
                                 <span class="submenu-placeholder">Môn học HK2 đang cập nhật...</span>
+                            </div>
+                        </div>
+
+                        <div class="submenu-semester" data-drawer-semester="thpt">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>THPT</span>
+                                <i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung THPT đang cập nhật...</span>
+                            </div>
+                        </div>
+
+                        <div class="submenu-semester" data-drawer-semester="ontap">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
+                                <span>Ôn Tập</span>
+                                <i class="fa-solid fa-chevron-down semester-chevron"></i>
+                            </button>
+                            <div class="submenu-semester-items">
+                                <span class="submenu-placeholder">Nội dung Ôn Tập đang cập nhật...</span>
                             </div>
                         </div>
                     </div>
@@ -1350,6 +1371,14 @@
                 <button type="button" class="semester-tab" role="tab" aria-selected="false" data-semester-tab="hk2">
                     <i class="fa-solid fa-book-bookmark"></i>
                     <span>Học Kì 2</span>
+                </button>
+                <button type="button" class="semester-tab" role="tab" aria-selected="false" data-semester-tab="thpt">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>THPT</span>
+                </button>
+                <button type="button" class="semester-tab" role="tab" aria-selected="false" data-semester-tab="ontap">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Ôn Tập</span>
                 </button>
             </div>
         </header>
@@ -1432,6 +1461,40 @@
                 </div>
             </div>
         </section>
+
+        <!-- Tab THPT -->
+        <section class="semester-panel" id="semester-thpt" role="tabpanel">
+            <div class="section-bar" style="margin-bottom: 14px;">
+                <span class="section-title">Danh sách môn THPT</span>
+                <span class="section-count">Đang cập nhật</span>
+            </div>
+
+            <div class="subject-grid">
+                <div class="placeholder-card" style="grid-column: 1 / -1; min-height: 190px;">
+                    <div class="placeholder-icon">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <strong>Nội dung THPT đang được cập nhật</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Ôn Tập -->
+        <section class="semester-panel" id="semester-ontap" role="tabpanel">
+            <div class="section-bar" style="margin-bottom: 14px;">
+                <span class="section-title">Danh sách nội dung Ôn Tập</span>
+                <span class="section-count">Đang cập nhật</span>
+            </div>
+
+            <div class="subject-grid">
+                <div class="placeholder-card" style="grid-column: 1 / -1; min-height: 190px;">
+                    <div class="placeholder-icon">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <strong>Nội dung Ôn Tập đang được cập nhật</strong>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- VIP Features Modal -->
@@ -1473,9 +1536,9 @@
                 <a href="../giftcode/index.html" class="vip-action-btn">
                     <i class="fa-solid fa-ticket"></i> Nhập mã VIP
                 </a>
-                <a href="../coins/index.html" class="vip-action-btn primary">
-                    <i class="fa-solid fa-coins"></i> Kiếm coins
-                </a>
+                <button type="button" class="vip-action-btn primary" data-vip-exchange-open>
+                    <i class="fa-solid fa-repeat"></i> Đổi coins
+                </button>
             </div>
         </div>
     </div>
@@ -1515,6 +1578,7 @@
         BEOs Study • Hệ thống ôn tập
     </footer>
 
+    <script src="/public/vip-ui.js"></script>
     <script>
         // Menu drawer & submenu controls
         (function setupMenu() {
@@ -1668,7 +1732,31 @@
             const formatted = val.toLocaleString("vi-VN");
             topbarCoinsEl.textContent = formatted;
             drawerCoinsEl.textContent = formatted;
+            if (window.BeosVipUI) window.BeosVipUI.setCoins(val);
         }
+
+        function updateExamFeeBadges(isVip) {
+            document.querySelectorAll(".subject-card .coin-fee-badge").forEach((badge) => {
+                badge.textContent = "";
+                const icon = document.createElement("i");
+                const label = document.createElement("span");
+                if (isVip) {
+                    icon.className = "fa-solid fa-crown";
+                    label.textContent = "Miễn phí VIP";
+                    badge.title = "Đặc quyền VIP: vào làm bài không trừ coins";
+                } else {
+                    icon.className = "fa-solid fa-coins";
+                    label.textContent = "5 coins";
+                    badge.title = "Phí vào làm bài";
+                }
+                badge.appendChild(icon);
+                badge.appendChild(label);
+            });
+        }
+
+        window.addEventListener("beos:vip-changed", (e) => {
+            updateExamFeeBadges(Boolean(e.detail && e.detail.isVip));
+        });
 
         async function loadUserCoins(uid) {
             try {
@@ -1771,6 +1859,17 @@
                     } else {
                         adminDrawerBox.classList.add("hidden");
                     }
+                    if (window.BeosVipUI) {
+                        window.BeosVipUI.applyAccountState({
+                            coins: typeof data.coins === "number" ? data.coins : 0,
+                            isAdmin: data.isAdmin === true,
+                            isVip: data.isVip === true,
+                            vipUntil: data.vipUntil || null,
+                            accountRole: data.accountRole || null,
+                            getToken: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null),
+                            onBalanceUpdate: updateCoinsUI
+                        });
+                    }
                     return;
                 }
             } catch (err) {
@@ -1791,6 +1890,7 @@
                     checkAdminAccess(user);
                 } else {
                     adminDrawerBox.classList.add("hidden");
+                    if (window.BeosVipUI) window.BeosVipUI.clearAccountState();
                     window.location.replace(LOGIN_URL);
                 }
             });

@@ -1,0 +1,721 @@
+(function () {
+    'use strict';
+
+    const VIP_PLANS = [
+        { id: 'vip_3d', days: 3, cost: 250, label: 'VIP 3 ngày', badge: 'Tiết kiệm' },
+        { id: 'vip_7d', days: 7, cost: 500, label: 'VIP 7 ngày', badge: 'Phổ biến' },
+        { id: 'vip_15d', days: 15, cost: 900, label: 'VIP 15 ngày', badge: 'Tốt nhất' }
+    ];
+
+    const state = {
+        coins: 0,
+        isAdmin: false,
+        isVip: false,
+        vipUntil: null,
+        accountRole: null,
+        getToken: null,
+        onBalanceUpdate: null,
+        selectedPlanId: null,
+        isExchanging: false,
+        view: 'info', // 'info' | 'exchange'
+        statusMessage: null, // { type: 'success' | 'error', text: string }
+    };
+
+    const dom = {
+        initialized: false,
+        modal: null,
+        backdrop: null,
+        infoSections: [],
+        exchangePanel: null,
+        statusBanner: null,
+        exchangeBalance: null,
+        exchangeExpiry: null,
+        planList: null,
+        confirmBox: null,
+        confirmText: null,
+        confirmBtn: null,
+        cancelBtn: null,
+        feedback: null,
+    };
+
+    function formatCoins(value) {
+        const safe = Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
+        return safe.toLocaleString('vi-VN');
+    }
+
+    function formatExpiry(isoStr) {
+        if (!isoStr) return '';
+        const ms = Date.parse(isoStr);
+        if (!Number.isFinite(ms)) return '';
+        const d = new Date(ms);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+    }
+
+    function computeRole() {
+        if (state.accountRole === 'TEACHER' || state.accountRole === 'VIP' || state.accountRole === 'STUDENT') {
+            return state.accountRole;
+        }
+        if (state.isAdmin) return 'TEACHER';
+        if (state.isVip) return 'VIP';
+        return 'STUDENT';
+    }
+
+    function injectStyles() {
+        if (document.getElementById('beos-vip-ui-style')) return;
+        const style = document.createElement('style');
+        style.id = 'beos-vip-ui-style';
+        style.textContent = `
+            .user-role {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                width: fit-content;
+                max-width: 100%;
+                padding: 2px 7px;
+                border-radius: 6px;
+                font-size: 0.64rem;
+                font-weight: 800;
+                letter-spacing: 0.55px;
+                text-transform: uppercase;
+                line-height: 1.35;
+                margin: 1px 0 2px;
+            }
+            .user-role[hidden] { display: none !important; }
+            .user-role i { font-size: 0.6rem; }
+            .user-role.role-student {
+                background-color: rgba(59, 130, 246, 0.14);
+                border: 1px solid rgba(96, 165, 250, 0.28);
+                color: #93c5fd;
+            }
+            .user-role.role-vip {
+                background-color: rgba(245, 158, 11, 0.18);
+                border: 1px solid rgba(251, 191, 36, 0.44);
+                color: #fde68a;
+            }
+            .user-role.role-teacher {
+                background-color: rgba(16, 185, 129, 0.16);
+                border: 1px solid rgba(52, 211, 153, 0.4);
+                color: #6ee7b7;
+            }
+
+            .vip-active-banner {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 10px 12px;
+                border-radius: 12px;
+                background-color: rgba(245, 158, 11, 0.12);
+                border: 1px solid rgba(251, 191, 36, 0.32);
+                color: #fde68a;
+                font-size: 0.78rem;
+                font-weight: 700;
+                line-height: 1.35;
+            }
+            .vip-active-banner[hidden] { display: none !important; }
+            .vip-active-banner i { color: #fbbf24; flex-shrink: 0; }
+
+            .vip-exchange-panel {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .vip-exchange-panel[hidden] { display: none !important; }
+
+            .vip-exchange-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+            .vip-back-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 11px;
+                border-radius: 9px;
+                border: 1px solid rgba(59, 130, 246, 0.22);
+                background-color: #060c18;
+                color: #cbd5e1;
+                font-family: inherit;
+                font-size: 0.78rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: border-color 0.15s ease, color 0.15s ease;
+            }
+            .vip-back-btn:hover {
+                border-color: rgba(96, 165, 250, 0.48);
+                color: #ffffff;
+            }
+            .vip-balance-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 11px;
+                border-radius: 9px;
+                background-color: rgba(245, 158, 11, 0.12);
+                border: 1px solid rgba(251, 191, 36, 0.3);
+                color: #fde68a;
+                font-size: 0.8rem;
+                font-weight: 800;
+            }
+            .vip-balance-chip i { color: #fbbf24; }
+
+            .vip-exchange-note {
+                font-size: 0.76rem;
+                color: #94a3b8;
+                line-height: 1.4;
+            }
+
+            .vip-plan-list {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+            }
+            .vip-plan-card {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 12px 13px;
+                border-radius: 13px;
+                background-color: #060c18;
+                border: 1px solid rgba(59, 130, 246, 0.18);
+                transition: border-color 0.15s ease, background-color 0.15s ease;
+            }
+            .vip-plan-card.selected {
+                border-color: rgba(251, 191, 36, 0.6);
+                background-color: rgba(245, 158, 11, 0.08);
+            }
+            .vip-plan-info {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                min-width: 0;
+            }
+            .vip-plan-title-row {
+                display: flex;
+                align-items: center;
+                gap: 7px;
+                flex-wrap: wrap;
+            }
+            .vip-plan-name {
+                font-size: 0.92rem;
+                font-weight: 800;
+                color: #f8fafc;
+            }
+            .vip-plan-cost {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: #fde68a;
+            }
+            .vip-plan-cost i { color: #fbbf24; font-size: 0.72rem; }
+            .vip-plan-btn {
+                padding: 8px 14px;
+                border-radius: 10px;
+                border: 1px solid rgba(251, 191, 36, 0.45);
+                background: linear-gradient(135deg, #f59e0b, #d97706);
+                color: #05080f;
+                font-family: inherit;
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: filter 0.15s ease, opacity 0.15s ease;
+                flex-shrink: 0;
+            }
+            .vip-plan-btn:hover:not(:disabled) { filter: brightness(1.08); }
+            .vip-plan-btn:disabled {
+                background: rgba(148, 163, 184, 0.14);
+                border-color: rgba(148, 163, 184, 0.24);
+                color: #94a3b8;
+                cursor: not-allowed;
+            }
+
+            .vip-confirm-box {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                padding: 12px 13px;
+                border-radius: 13px;
+                background-color: rgba(245, 158, 11, 0.1);
+                border: 1px solid rgba(251, 191, 36, 0.38);
+            }
+            .vip-confirm-box[hidden] { display: none !important; }
+            .vip-confirm-text {
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: #fef3c7;
+                line-height: 1.4;
+            }
+            .vip-confirm-actions {
+                display: flex;
+                gap: 8px;
+            }
+            .vip-confirm-actions button {
+                flex: 1;
+                padding: 9px 12px;
+                border-radius: 10px;
+                font-family: inherit;
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: filter 0.15s ease, opacity 0.15s ease;
+            }
+            .vip-confirm-cancel {
+                border: 1px solid rgba(148, 163, 184, 0.28);
+                background-color: #060c18;
+                color: #e2e8f0;
+            }
+            .vip-confirm-submit {
+                border: 1px solid rgba(251, 191, 36, 0.45);
+                background: linear-gradient(135deg, #f59e0b, #d97706);
+                color: #05080f;
+            }
+            .vip-confirm-actions button:disabled {
+                opacity: 0.65;
+                cursor: wait;
+            }
+
+            .vip-exchange-feedback {
+                padding: 10px 12px;
+                border-radius: 11px;
+                font-size: 0.8rem;
+                font-weight: 700;
+                line-height: 1.4;
+            }
+            .vip-exchange-feedback[hidden] { display: none !important; }
+            .vip-exchange-feedback.success {
+                background-color: rgba(16, 185, 129, 0.14);
+                border: 1px solid rgba(52, 211, 153, 0.4);
+                color: #a7f3d0;
+            }
+            .vip-exchange-feedback.error {
+                background-color: rgba(239, 68, 68, 0.14);
+                border: 1px solid rgba(248, 113, 113, 0.4);
+                color: #fecaca;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function renderRoleBadge() {
+        const roleEl = document.getElementById('drawer-role');
+        if (!roleEl) return;
+
+        if (!state.accountRole) {
+            roleEl.hidden = true;
+            roleEl.textContent = '';
+            roleEl.className = 'user-role';
+            return;
+        }
+
+        const role = computeRole();
+        roleEl.hidden = false;
+        roleEl.textContent = '';
+
+        const icon = document.createElement('i');
+        if (role === 'TEACHER') {
+            roleEl.className = 'user-role role-teacher';
+            icon.className = 'fa-solid fa-shield-halved';
+        } else if (role === 'VIP') {
+            roleEl.className = 'user-role role-vip';
+            icon.className = 'fa-solid fa-crown';
+        } else {
+            roleEl.className = 'user-role role-student';
+            icon.className = 'fa-solid fa-user-graduate';
+        }
+
+        const label = document.createElement('span');
+        label.textContent = role;
+        roleEl.appendChild(icon);
+        roleEl.appendChild(label);
+    }
+
+    function renderVipStatusBanner() {
+        if (!dom.statusBanner) return;
+        const expiryText = state.isVip ? formatExpiry(state.vipUntil) : '';
+        if (state.isVip && expiryText) {
+            dom.statusBanner.hidden = false;
+            dom.statusBanner.textContent = '';
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-crown';
+            const span = document.createElement('span');
+            span.textContent = `Tài khoản đang có VIP • Hết hạn: ${expiryText}`;
+            dom.statusBanner.appendChild(icon);
+            dom.statusBanner.appendChild(span);
+        } else {
+            dom.statusBanner.hidden = true;
+        }
+    }
+
+    function renderExchangeView() {
+        if (!dom.initialized) return;
+
+        const showingExchange = state.view === 'exchange';
+        dom.infoSections.forEach((el) => {
+            el.style.display = showingExchange ? 'none' : '';
+        });
+        dom.exchangePanel.hidden = !showingExchange;
+
+        renderVipStatusBanner();
+
+        if (dom.exchangeBalance) {
+            dom.exchangeBalance.textContent = `${formatCoins(state.coins)} coins`;
+        }
+
+        if (dom.exchangeExpiry) {
+            if (state.isVip && state.vipUntil) {
+                dom.exchangeExpiry.textContent = `VIP hiện tại đến ${formatExpiry(state.vipUntil)}. Đổi thêm sẽ được cộng dồn ngày.`;
+            } else {
+                dom.exchangeExpiry.textContent = 'Chọn gói VIP để quy đổi trực tiếp từ số dư coins của bạn.';
+            }
+        }
+
+        // Render plan list safely via DOM APIs
+        dom.planList.textContent = '';
+        for (const plan of VIP_PLANS) {
+            const affordable = state.coins >= plan.cost;
+            const isSelected = state.selectedPlanId === plan.id;
+
+            const card = document.createElement('div');
+            card.className = `vip-plan-card${isSelected ? ' selected' : ''}`;
+
+            const info = document.createElement('div');
+            info.className = 'vip-plan-info';
+
+            const name = document.createElement('div');
+            name.className = 'vip-plan-name';
+            name.textContent = plan.label;
+
+            const cost = document.createElement('div');
+            cost.className = 'vip-plan-cost';
+            const coinIcon = document.createElement('i');
+            coinIcon.className = 'fa-solid fa-coins';
+            const costText = document.createElement('span');
+            costText.textContent = `${formatCoins(plan.cost)} coins`;
+            cost.appendChild(coinIcon);
+            cost.appendChild(costText);
+
+            info.appendChild(name);
+            info.appendChild(cost);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'vip-plan-btn';
+            btn.disabled = state.isExchanging || !affordable;
+            btn.textContent = affordable ? 'Đổi ngay' : 'Thiếu coins';
+            btn.addEventListener('click', () => {
+                if (state.isExchanging || state.coins < plan.cost) return;
+                state.selectedPlanId = plan.id;
+                state.statusMessage = null;
+                renderExchangeView();
+            });
+
+            card.appendChild(info);
+            card.appendChild(btn);
+            dom.planList.appendChild(card);
+        }
+
+        // Render confirmation box
+        const selectedPlan = VIP_PLANS.find((p) => p.id === state.selectedPlanId) || null;
+        if (selectedPlan) {
+            dom.confirmBox.hidden = false;
+            dom.confirmText.textContent = `Xác nhận dùng ${formatCoins(selectedPlan.cost)} coins để đổi ${selectedPlan.label}?`;
+            dom.confirmBtn.disabled = state.isExchanging;
+            dom.cancelBtn.disabled = state.isExchanging;
+            dom.confirmBtn.textContent = state.isExchanging ? 'Đang xử lý...' : 'Xác nhận đổi';
+        } else {
+            dom.confirmBox.hidden = true;
+        }
+
+        // Render feedback message
+        if (state.statusMessage && state.statusMessage.text) {
+            dom.feedback.hidden = false;
+            dom.feedback.className = `vip-exchange-feedback ${state.statusMessage.type}`;
+            dom.feedback.textContent = state.statusMessage.text;
+        } else {
+            dom.feedback.hidden = true;
+            dom.feedback.textContent = '';
+        }
+    }
+
+    async function handleConfirmExchange() {
+        if (state.isExchanging) return;
+        const plan = VIP_PLANS.find((p) => p.id === state.selectedPlanId);
+        if (!plan) return;
+
+        if (typeof state.getToken !== 'function') {
+            state.statusMessage = { type: 'error', text: 'Vui lòng đăng nhập để đổi VIP.' };
+            renderExchangeView();
+            return;
+        }
+
+        state.isExchanging = true;
+        state.statusMessage = null;
+        renderExchangeView();
+
+        try {
+            const token = await state.getToken();
+            if (!token) {
+                state.statusMessage = { type: 'error', text: 'Vui lòng đăng nhập để đổi VIP.' };
+                return;
+            }
+
+            const res = await fetch('/api/giftcode/exchange-vip', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ planId: plan.id })
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok) {
+                state.statusMessage = {
+                    type: 'error',
+                    text: data.error || 'Không thể đổi VIP lúc này. Vui lòng thử lại.'
+                };
+                return;
+            }
+
+            state.coins = Number.isFinite(Number(data.coins)) ? Number(data.coins) : state.coins;
+            state.isVip = data.isVip === true;
+            state.vipUntil = data.vipUntil || null;
+            if (typeof data.isAdmin === 'boolean') state.isAdmin = data.isAdmin;
+            if (data.accountRole) state.accountRole = data.accountRole;
+            state.selectedPlanId = null;
+
+            const expiryStr = formatExpiry(state.vipUntil);
+            state.statusMessage = {
+                type: 'success',
+                text: `Đổi thành công ${plan.label}! VIP có hiệu lực đến ${expiryStr}.`
+            };
+
+            renderRoleBadge();
+            window.dispatchEvent(new CustomEvent('beos:vip-changed', {
+                detail: { isVip: state.isVip, vipUntil: state.vipUntil, accountRole: state.accountRole }
+            }));
+            if (typeof state.onBalanceUpdate === 'function') {
+                state.onBalanceUpdate(state.coins);
+            }
+        } catch {
+            state.statusMessage = {
+                type: 'error',
+                text: 'Lỗi kết nối máy chủ khi đổi VIP. Vui lòng thử lại.'
+            };
+        } finally {
+            state.isExchanging = false;
+            renderExchangeView();
+        }
+    }
+
+    function initVipModal() {
+        if (dom.initialized) return;
+        injectStyles();
+
+        const backdrop = document.getElementById('vip-modal-backdrop');
+        const modal = backdrop ? backdrop.querySelector('.vip-modal') : null;
+        if (!backdrop || !modal) return;
+
+        dom.backdrop = backdrop;
+        dom.modal = modal;
+
+        const featureList = modal.querySelector('.vip-feature-list');
+        const actions = modal.querySelector('.vip-modal-actions');
+
+        // Active VIP expiry banner inside info view
+        const statusBanner = document.createElement('div');
+        statusBanner.className = 'vip-active-banner';
+        statusBanner.hidden = true;
+        if (featureList) {
+            modal.insertBefore(statusBanner, featureList);
+        }
+        dom.statusBanner = statusBanner;
+
+        dom.infoSections = [featureList, actions].filter(Boolean);
+
+        // Build inline exchange panel
+        const panel = document.createElement('div');
+        panel.className = 'vip-exchange-panel';
+        panel.hidden = true;
+
+        const bar = document.createElement('div');
+        bar.className = 'vip-exchange-bar';
+
+        const backBtn = document.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'vip-back-btn';
+        const backIcon = document.createElement('i');
+        backIcon.className = 'fa-solid fa-arrow-left';
+        const backLabel = document.createElement('span');
+        backLabel.textContent = 'Quay lại';
+        backBtn.appendChild(backIcon);
+        backBtn.appendChild(backLabel);
+        backBtn.addEventListener('click', () => {
+            if (state.isExchanging) return;
+            state.view = 'info';
+            state.selectedPlanId = null;
+            state.statusMessage = null;
+            renderExchangeView();
+        });
+
+        const balChip = document.createElement('div');
+        balChip.className = 'vip-balance-chip';
+        const balIcon = document.createElement('i');
+        balIcon.className = 'fa-solid fa-coins';
+        const balSpan = document.createElement('span');
+        balSpan.textContent = `${formatCoins(state.coins)} coins`;
+        balChip.appendChild(balIcon);
+        balChip.appendChild(balSpan);
+        dom.exchangeBalance = balSpan;
+
+        bar.appendChild(backBtn);
+        bar.appendChild(balChip);
+
+        const expiryNote = document.createElement('div');
+        expiryNote.className = 'vip-exchange-note';
+        dom.exchangeExpiry = expiryNote;
+
+        const planList = document.createElement('div');
+        planList.className = 'vip-plan-list';
+        dom.planList = planList;
+
+        const confirmBox = document.createElement('div');
+        confirmBox.className = 'vip-confirm-box';
+        confirmBox.hidden = true;
+
+        const confirmText = document.createElement('div');
+        confirmText.className = 'vip-confirm-text';
+        dom.confirmText = confirmText;
+
+        const confirmActions = document.createElement('div');
+        confirmActions.className = 'vip-confirm-actions';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'vip-confirm-cancel';
+        cancelBtn.textContent = 'Hủy';
+        cancelBtn.addEventListener('click', () => {
+            if (state.isExchanging) return;
+            state.selectedPlanId = null;
+            renderExchangeView();
+        });
+        dom.cancelBtn = cancelBtn;
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'vip-confirm-submit';
+        confirmBtn.textContent = 'Xác nhận đổi';
+        confirmBtn.addEventListener('click', handleConfirmExchange);
+        dom.confirmBtn = confirmBtn;
+
+        confirmActions.appendChild(cancelBtn);
+        confirmActions.appendChild(confirmBtn);
+        confirmBox.appendChild(confirmText);
+        confirmBox.appendChild(confirmActions);
+        dom.confirmBox = confirmBox;
+
+        const feedback = document.createElement('div');
+        feedback.className = 'vip-exchange-feedback';
+        feedback.hidden = true;
+        feedback.setAttribute('role', 'status');
+        feedback.setAttribute('aria-live', 'polite');
+        dom.feedback = feedback;
+
+        panel.appendChild(bar);
+        panel.appendChild(expiryNote);
+        panel.appendChild(planList);
+        panel.appendChild(confirmBox);
+        panel.appendChild(feedback);
+
+        modal.appendChild(panel);
+        dom.exchangePanel = panel;
+        dom.initialized = true;
+
+        // Wire any "Đổi coins" trigger buttons inside the modal
+        modal.querySelectorAll('[data-vip-exchange-open]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.view = 'exchange';
+                state.selectedPlanId = null;
+                state.statusMessage = null;
+                renderExchangeView();
+            });
+        });
+
+        // Reset modal back to info view when closed
+        const observer = new MutationObserver(() => {
+            if (!backdrop.classList.contains('open') && state.view !== 'info' && !state.isExchanging) {
+                state.view = 'info';
+                state.selectedPlanId = null;
+                state.statusMessage = null;
+                renderExchangeView();
+            }
+        });
+        observer.observe(backdrop, { attributes: true, attributeFilter: ['class'] });
+
+        renderExchangeView();
+    }
+
+    window.BeosVipUI = {
+        applyAccountState(payload = {}) {
+            if (typeof payload.coins === 'number' && Number.isFinite(payload.coins)) {
+                state.coins = payload.coins;
+            }
+            if (typeof payload.isAdmin === 'boolean') state.isAdmin = payload.isAdmin;
+            if (typeof payload.isVip === 'boolean') state.isVip = payload.isVip;
+            if (payload.vipUntil !== undefined) state.vipUntil = payload.vipUntil || null;
+            if (payload.accountRole) {
+                state.accountRole = payload.accountRole;
+            } else {
+                state.accountRole = state.isAdmin ? 'TEACHER' : state.isVip ? 'VIP' : 'STUDENT';
+            }
+            if (typeof payload.getToken === 'function') state.getToken = payload.getToken;
+            if (typeof payload.onBalanceUpdate === 'function') state.onBalanceUpdate = payload.onBalanceUpdate;
+
+            initVipModal();
+            renderRoleBadge();
+            renderExchangeView();
+            window.dispatchEvent(new CustomEvent('beos:vip-changed', {
+                detail: { isVip: state.isVip, vipUntil: state.vipUntil, accountRole: state.accountRole }
+            }));
+        },
+        setCoins(val) {
+            if (Number.isFinite(Number(val))) {
+                state.coins = Number(val);
+                if (dom.initialized) renderExchangeView();
+            }
+        },
+        clearAccountState() {
+            state.coins = 0;
+            state.isAdmin = false;
+            state.isVip = false;
+            state.vipUntil = null;
+            state.accountRole = null;
+            state.getToken = null;
+            state.selectedPlanId = null;
+            state.view = 'info';
+            state.statusMessage = null;
+            renderRoleBadge();
+            if (dom.initialized) renderExchangeView();
+            window.dispatchEvent(new CustomEvent('beos:vip-changed', {
+                detail: { isVip: false, vipUntil: null, accountRole: null }
+            }));
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initVipModal);
+    } else {
+        initVipModal();
+    }
+})();
