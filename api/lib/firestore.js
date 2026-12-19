@@ -8,6 +8,7 @@ export const STARTER_IP_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const VIP_PLANS = Object.freeze({
+  vip_1d: Object.freeze({ id: 'vip_1d', days: 1, cost: 100, label: 'VIP 1 ngày' }),
   vip_3d: Object.freeze({ id: 'vip_3d', days: 3, cost: 250, label: 'VIP 3 ngày' }),
   vip_7d: Object.freeze({ id: 'vip_7d', days: 7, cost: 500, label: 'VIP 7 ngày' }),
   vip_15d: Object.freeze({ id: 'vip_15d', days: 15, cost: 900, label: 'VIP 15 ngày' }),
@@ -1542,6 +1543,113 @@ export class FirestoreRestStore {
     }
 
     throw new StoreError('Không thể hoàn tất đổi VIP.', 'CONCURRENT_CONFLICT', 409);
+  }
+
+  /**
+   * Atomically clears users/{uid}.vipUntil without refunding coins.
+   * Logs the cancellation in vip_exchanges for audit history.
+   */
+  async cancelVipTransaction({ uid, nowMs = Date.now() }) {
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const beginRes = await this.request(':beginTransaction', {
+        method: 'POST',
+        body: JSON.stringify({ options: { readWrite: {} } }),
+      });
+      if (!beginRes.ok) {
+        throw new StoreError('Không thể bắt đầu giao dịch xóa VIP.', 'FIRESTORE_ERROR', 502);
+      }
+      const { transaction } = await beginRes.json();
+      const userName = this.docName('users', uid);
+
+      try {
+        const userBatchRes = await this.request(':batchGet', {
+          method: 'POST',
+          body: JSON.stringify({ documents: [userName], transaction }),
+        });
+        if (!userBatchRes.ok) {
+          throw new StoreError('Không thể đọc thông tin tài khoản.', 'FIRESTORE_ERROR', 502);
+        }
+
+        const userItems = await userBatchRes.json();
+        const userDoc = userItems.find((item) => item.found && item.found.name === userName)?.found;
+        const userData = userDoc ? fromFirestoreFields(userDoc.fields) : {};
+        const currentCoins = Number.isFinite(Number(userData.coins)) ? Number(userData.coins) : 0;
+        const existingVip = resolveVipState(userData.vipUntil, nowMs);
+
+        if (!userDoc || !existingVip.isVip) {
+          await this.rollback(transaction);
+          throw new StoreError('Tài khoản hiện không có VIP đang hoạt động.', 'NO_ACTIVE_VIP', 400);
+        }
+
+        const nowIso = new Date(nowMs).toISOString();
+        const cancelId = crypto.randomUUID().replace(/-/g, '');
+        const cancelName = this.docName('vip_exchanges', cancelId);
+
+        const commitRes = await this.request(':commit', {
+          method: 'POST',
+          body: JSON.stringify({
+            transaction,
+            writes: [
+              {
+                update: {
+                  name: userName,
+                  fields: toFirestoreFields({
+                    vipUntil: null,
+                    updatedAt: nowIso,
+                  }),
+                },
+                updateMask: { fieldPaths: ['vipUntil', 'updatedAt'] },
+                currentDocument: { updateTime: userDoc.updateTime },
+              },
+              {
+                update: {
+                  name: cancelName,
+                  fields: toFirestoreFields({
+                    exchangeId: cancelId,
+                    uid,
+                    type: 'cancel',
+                    planId: null,
+                    days: 0,
+                    cost: 0,
+                    refundedCoins: 0,
+                    previousVipUntil: existingVip.vipUntil,
+                    newVipUntil: null,
+                    exchangedAt: nowIso,
+                  }),
+                },
+                currentDocument: { exists: false },
+              },
+            ],
+          }),
+        });
+
+        if (commitRes.ok) {
+          return {
+            cancelId,
+            coins: currentCoins,
+            previousVipUntil: existingVip.vipUntil,
+            vipUntil: null,
+            isVip: false,
+            refundedCoins: 0,
+            cancelledAt: nowIso,
+          };
+        }
+
+        if (commitRes.status === 409 || commitRes.status === 412) {
+          if (attempt < maxAttempts) continue;
+          throw new StoreError('Giao dịch đang bận, vui lòng thử lại.', 'CONCURRENT_CONFLICT', 409);
+        }
+
+        throw new StoreError('Không thể hoàn tất xóa VIP.', 'FIRESTORE_ERROR', 502);
+      } catch (err) {
+        if (err instanceof StoreError) throw err;
+        await this.rollback(transaction).catch(() => {});
+        throw new StoreError('Lỗi hệ thống khi xóa VIP.', 'FIRESTORE_ERROR', 502);
+      }
+    }
+
+    throw new StoreError('Không thể hoàn tất xóa VIP.', 'CONCURRENT_CONFLICT', 409);
   }
 
   async rollback(transaction) {

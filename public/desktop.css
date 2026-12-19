@@ -1,0 +1,368 @@
+/* BEOs Study — Desktop / PC layout enhancements (>= 1024px)
+   - Drawer stays on the RIGHT side with hide/show toggle on both mobile & PC.
+   - Mobile & tablet (< 1024px) remain unchanged. */
+
+.coins-pill,
+.user-coins,
+.balance-value,
+.coin-fee-badge,
+.section-count,
+.history-count,
+#topbar-coins,
+#drawer-coins,
+#coins-balance,
+#current-coins {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Desktop-only companion guide panels hidden on mobile */
+.desktop-side-panel {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    /* Right-side slide-over drawer stays hideable on PC */
+    aside.drawer {
+        width: 340px;
+    }
+
+    /* Full-width balanced topbar */
+    .topbar {
+        background-color: rgba(5, 8, 15, 0.9);
+        border-bottom-color: rgba(59, 130, 246, 0.14);
+    }
+
+    .topbar-inner {
+        max-width: 1180px;
+        padding: 14px 32px;
+    }
+
+    .topbar .brand {
+        font-size: 1.04rem;
+    }
+
+    .topbar-actions {
+        gap: 10px;
+    }
+
+    .coins-pill,
+    .vip-btn-top {
+        white-space: nowrap;
+        padding: 8px 15px;
+    }
+
+    /* Balanced desktop canvas */
+    .container {
+        max-width: 1180px;
+        padding: 36px 32px 52px;
+        gap: 26px;
+    }
+
+    .footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 18px 32px 28px;
+        text-align: left;
+    }
+
+    /* Cleaner metadata styling on PC */
+    .section-count {
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .coin-fee-badge {
+        background: rgba(245, 158, 11, 0.1);
+        border-color: rgba(251, 191, 36, 0.24);
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        border-radius: 8px;
+    }
+
+    .mini-tag {
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .tag-row {
+        gap: 6px 14px;
+    }
+
+    /* HOME PAGE: Horizontal hero header + multi-column subject grid */
+    body[data-page="home"] .hero {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+    }
+
+    body[data-page="home"] .hero-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    body[data-page="home"] .hero h1 {
+        font-size: 2rem;
+    }
+
+    body[data-page="home"] .semester-tabs {
+        margin-top: 0;
+        padding: 4px;
+        border-radius: 11px;
+        flex-shrink: 0;
+    }
+
+    body[data-page="home"] .semester-tab {
+        white-space: nowrap;
+        padding: 8px 14px;
+        font-size: 0.84rem;
+    }
+
+    body[data-page="home"] .section-bar {
+        border-bottom: none;
+        padding-bottom: 4px;
+    }
+
+    body[data-page="home"] .subject-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    body[data-page="home"] .subject-card {
+        padding: 24px;
+        min-height: 176px;
+        justify-content: space-between;
+    }
+
+    body[data-page="home"] .subject-card::before {
+        display: none;
+    }
+
+    body[data-page="home"] .placeholder-card {
+        min-height: 176px;
+    }
+
+    /* SUBJECT ENTRY PAGES (Tin học, Lịch sử):
+       History on the LEFT, Exam card on the RIGHT with balanced proportions */
+    body[data-page="subject"] .container {
+        max-width: 1120px;
+        display: grid;
+        grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.1fr);
+        grid-template-areas:
+            "hero hero"
+            "history menu";
+        align-items: start;
+        gap: 22px 26px;
+    }
+
+    body[data-page="subject"] .hero {
+        grid-area: hero;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(59, 130, 246, 0.14);
+    }
+
+    body[data-page="subject"] .hero h1 {
+        font-size: 1.85rem;
+    }
+
+    body[data-page="subject"] .history-card {
+        grid-area: history;
+        width: 100%;
+        padding: 22px;
+    }
+
+    body[data-page="subject"] .history-collapse {
+        display: block !important;
+        max-height: 430px;
+        overflow-y: auto;
+        margin-top: 14px;
+        padding-right: 4px;
+    }
+
+    body[data-page="subject"] .history-chevron {
+        display: none;
+    }
+
+    body[data-page="subject"] .history-header {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    body[data-page="subject"] .menu-card {
+        grid-area: menu;
+        width: 100%;
+        padding: 28px;
+        gap: 22px;
+    }
+
+    body[data-page="subject"] .menu-card .card-title {
+        font-size: 1.25rem;
+    }
+
+    body[data-page="subject"] .menu-card .icon-box {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
+    }
+
+    body[data-page="subject"] .menu-card .info-item {
+        padding: 18px 16px;
+    }
+
+    body[data-page="subject"] .menu-card .info-value {
+        font-size: 1.12rem;
+    }
+
+    body[data-page="subject"] .menu-card .actions {
+        flex-direction: row;
+        gap: 12px;
+    }
+
+    body[data-page="subject"] .menu-card .actions a {
+        flex: 1;
+        padding: 13px 16px;
+        font-size: 0.94rem;
+        white-space: nowrap;
+    }
+
+    /* COINS & GIFTCODE PAGES: Balanced 2-column desktop layout */
+    body[data-page="coins"] .container,
+    body[data-page="giftcode"] .container {
+        max-width: 1080px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        align-items: start;
+        justify-content: stretch;
+        gap: 24px;
+    }
+
+    body[data-page="coins"] .status-card,
+    body[data-page="giftcode"] .gift-card {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 32px;
+    }
+
+    body[data-page="coins"] .status-card {
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    body[data-page="coins"] .status-card .balance-panel {
+        width: 100%;
+        align-items: flex-start;
+    }
+
+    body[data-page="coins"] .status-card .actions-row {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    body[data-page="giftcode"] .card-top {
+        text-align: left;
+        align-items: flex-start;
+    }
+
+    .desktop-side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        background-color: var(--bg-surface);
+        border: 1px solid rgba(59, 130, 246, 0.14);
+        border-radius: 18px;
+        padding: 26px 24px;
+    }
+
+    .desktop-side-title {
+        font-size: 1rem;
+        font-weight: 800;
+        color: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .desktop-side-title i {
+        color: var(--accent, #60a5fa);
+        font-size: 0.95rem;
+    }
+
+    .desktop-guide-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .desktop-guide-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        font-size: 0.86rem;
+        color: var(--text-muted, #94a3b8);
+        line-height: 1.45;
+    }
+
+    .desktop-guide-row:first-child {
+        padding-top: 4px;
+    }
+
+    .desktop-guide-row:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+
+    .desktop-guide-row strong {
+        color: #f1f5f9;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .desktop-guide-row .gold {
+        color: #fde68a;
+    }
+
+    .desktop-guide-row .emerald {
+        color: #6ee7b7;
+    }
+
+    .desktop-side-note {
+        font-size: 0.82rem;
+        color: var(--text-muted, #94a3b8);
+        line-height: 1.55;
+        padding-top: 12px;
+        border-top: 1px solid rgba(59, 130, 246, 0.1);
+    }
+}
+
+@media (min-width: 1280px) {
+    body[data-page="home"] .subject-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subject-card,
+    .drawer,
+    .drawer-backdrop,
+    .semester-tab,
+    .toast-banner {
+        transition: none !important;
+    }
+}

@@ -2,6 +2,7 @@
     'use strict';
 
     const VIP_PLANS = [
+        { id: 'vip_1d', days: 1, cost: 100, label: 'VIP 1 ngày', badge: 'Dùng thử' },
         { id: 'vip_3d', days: 3, cost: 250, label: 'VIP 3 ngày', badge: 'Tiết kiệm' },
         { id: 'vip_7d', days: 7, cost: 500, label: 'VIP 7 ngày', badge: 'Phổ biến' },
         { id: 'vip_15d', days: 15, cost: 900, label: 'VIP 15 ngày', badge: 'Tốt nhất' }
@@ -17,8 +18,11 @@
         onBalanceUpdate: null,
         selectedPlanId: null,
         isExchanging: false,
+        isCancelling: false,
+        confirmingCancel: false,
         view: 'info', // 'info' | 'exchange'
         statusMessage: null, // { type: 'success' | 'error', text: string }
+        infoMessage: null, // { type: 'success' | 'error', text: string }
     };
 
     const dom = {
@@ -28,6 +32,8 @@
         infoSections: [],
         exchangePanel: null,
         statusBanner: null,
+        infoFeedback: null,
+        cancelConfirmBox: null,
         exchangeBalance: null,
         exchangeExpiry: null,
         planList: null,
@@ -113,7 +119,9 @@
             .vip-active-banner {
                 display: flex;
                 align-items: center;
-                gap: 9px;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px 10px;
                 padding: 10px 12px;
                 border-radius: 12px;
                 background-color: rgba(245, 158, 11, 0.12);
@@ -124,7 +132,176 @@
                 line-height: 1.35;
             }
             .vip-active-banner[hidden] { display: none !important; }
-            .vip-active-banner i { color: #fbbf24; flex-shrink: 0; }
+            .vip-active-banner-info {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+                flex: 1;
+            }
+            .vip-active-banner-info i { color: #fbbf24; flex-shrink: 0; }
+
+            .vip-cancel-btn {
+                padding: 5px 10px;
+                border-radius: 8px;
+                border: 1px solid rgba(248, 113, 113, 0.42);
+                background-color: rgba(239, 68, 68, 0.14);
+                color: #fecaca;
+                font-family: inherit;
+                font-size: 0.72rem;
+                font-weight: 800;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background-color 0.15s ease, border-color 0.15s ease;
+                flex-shrink: 0;
+            }
+            .vip-cancel-btn:hover:not(:disabled) {
+                background-color: rgba(239, 68, 68, 0.28);
+                border-color: rgba(248, 113, 113, 0.65);
+            }
+            .vip-cancel-btn:disabled {
+                opacity: 0.6;
+                cursor: wait;
+            }
+
+            .vip-cancel-confirm {
+                display: flex;
+                flex-direction: column;
+                gap: 9px;
+                padding: 12px 13px;
+                border-radius: 12px;
+                background-color: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(248, 113, 113, 0.4);
+            }
+            .vip-cancel-confirm[hidden] { display: none !important; }
+            .vip-cancel-warning {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: #fecaca;
+                line-height: 1.42;
+            }
+            .vip-cancel-warning i {
+                color: #f87171;
+                margin-top: 2px;
+                flex-shrink: 0;
+            }
+            .vip-cancel-confirm-actions {
+                display: flex;
+                gap: 8px;
+            }
+            .vip-cancel-confirm-actions button {
+                flex: 1;
+                padding: 8px 11px;
+                border-radius: 9px;
+                font-family: inherit;
+                font-size: 0.78rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: filter 0.15s ease, background-color 0.15s ease;
+            }
+            .vip-cancel-keep {
+                border: 1px solid rgba(148, 163, 184, 0.28);
+                background-color: #060c18;
+                color: #e2e8f0;
+            }
+            .vip-cancel-danger {
+                border: 1px solid rgba(248, 113, 113, 0.55);
+                background-color: #dc2626;
+                color: #ffffff;
+            }
+            .vip-cancel-danger:hover:not(:disabled) {
+                filter: brightness(1.08);
+            }
+            .vip-cancel-confirm-actions button:disabled {
+                opacity: 0.65;
+                cursor: wait;
+            }
+
+            /* Collapsible Utility & Rewards drawer box */
+            .drawer-box.utility-box {
+                gap: 0;
+            }
+            .utility-box-toggle {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 4px 6px;
+                border: none;
+                border-radius: 8px;
+                background: transparent;
+                color: var(--text-dim, #64748b);
+                font-family: inherit;
+                font-size: 0.68rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                cursor: pointer;
+                transition: color 0.16s ease, background-color 0.16s ease;
+            }
+            .utility-box-toggle:hover {
+                color: #e2e8f0;
+                background-color: rgba(59, 130, 246, 0.08);
+            }
+            .utility-chevron {
+                font-size: 0.68rem;
+                transition: transform 0.2s ease;
+            }
+            .drawer-box.utility-box.open .utility-chevron {
+                transform: rotate(180deg);
+                color: var(--accent-soft, #93c5fd);
+            }
+            .utility-box-content {
+                display: none;
+                flex-direction: column;
+                gap: 6px;
+                margin-top: 6px;
+            }
+            .drawer-box.utility-box.open .utility-box-content {
+                display: flex;
+            }
+
+            /* Direct Admin Panel drawer link */
+            a.drawer-box.admin-box.admin-direct-link {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 11px 12px;
+                text-decoration: none;
+                color: #dbeafe;
+                font-size: 0.84rem;
+                font-weight: 800;
+                transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+            }
+            a.drawer-box.admin-box.admin-direct-link.hidden {
+                display: none !important;
+            }
+            a.drawer-box.admin-box.admin-direct-link:hover {
+                background-color: rgba(37, 99, 235, 0.22);
+                border-color: rgba(96, 165, 250, 0.5);
+                color: #ffffff;
+            }
+            a.drawer-box.admin-box.admin-direct-link .admin-direct-left {
+                display: inline-flex;
+                align-items: center;
+                gap: 9px;
+            }
+            a.drawer-box.admin-box.admin-direct-link .admin-direct-left i {
+                width: 18px;
+                text-align: center;
+                color: #60a5fa;
+                font-size: 0.92rem;
+            }
+            a.drawer-box.admin-box.admin-direct-link .chevron {
+                color: #93c5fd;
+                font-size: 0.72rem;
+            }
 
             .vip-exchange-panel {
                 display: flex;
@@ -361,14 +538,57 @@
         if (state.isVip && expiryText) {
             dom.statusBanner.hidden = false;
             dom.statusBanner.textContent = '';
+
+            const info = document.createElement('div');
+            info.className = 'vip-active-banner-info';
             const icon = document.createElement('i');
             icon.className = 'fa-solid fa-crown';
             const span = document.createElement('span');
-            span.textContent = `Tài khoản đang có VIP • Hết hạn: ${expiryText}`;
-            dom.statusBanner.appendChild(icon);
-            dom.statusBanner.appendChild(span);
+            span.textContent = `Đang có VIP • Hết hạn: ${expiryText}`;
+            info.appendChild(icon);
+            info.appendChild(span);
+
+            const cancelVipBtn = document.createElement('button');
+            cancelVipBtn.type = 'button';
+            cancelVipBtn.className = 'vip-cancel-btn';
+            cancelVipBtn.disabled = state.isCancelling || state.isExchanging;
+            cancelVipBtn.textContent = state.confirmingCancel ? 'Đang chọn...' : 'Xóa VIP';
+            cancelVipBtn.addEventListener('click', () => {
+                if (state.isCancelling || state.isExchanging) return;
+                state.confirmingCancel = !state.confirmingCancel;
+                state.infoMessage = null;
+                state.statusMessage = null;
+                renderExchangeView();
+            });
+
+            dom.statusBanner.appendChild(info);
+            dom.statusBanner.appendChild(cancelVipBtn);
         } else {
             dom.statusBanner.hidden = true;
+            dom.statusBanner.textContent = '';
+            state.confirmingCancel = false;
+        }
+
+        if (dom.cancelConfirmBox) {
+            dom.cancelConfirmBox.hidden = !(state.isVip && state.confirmingCancel);
+            const keepBtn = dom.cancelConfirmBox.querySelector('.vip-cancel-keep');
+            const dangerBtn = dom.cancelConfirmBox.querySelector('.vip-cancel-danger');
+            if (keepBtn) keepBtn.disabled = state.isCancelling;
+            if (dangerBtn) {
+                dangerBtn.disabled = state.isCancelling;
+                dangerBtn.textContent = state.isCancelling ? 'Đang xóa...' : 'Xác nhận xóa VIP';
+            }
+        }
+
+        if (dom.infoFeedback) {
+            if (state.view === 'info' && state.infoMessage && state.infoMessage.text) {
+                dom.infoFeedback.hidden = false;
+                dom.infoFeedback.className = `vip-exchange-feedback ${state.infoMessage.type}`;
+                dom.infoFeedback.textContent = state.infoMessage.text;
+            } else {
+                dom.infoFeedback.hidden = true;
+                dom.infoFeedback.textContent = '';
+            }
         }
     }
 
@@ -426,12 +646,14 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'vip-plan-btn';
-            btn.disabled = state.isExchanging || !affordable;
+            btn.disabled = state.isExchanging || state.isCancelling || !affordable;
             btn.textContent = affordable ? 'Đổi ngay' : 'Thiếu coins';
             btn.addEventListener('click', () => {
-                if (state.isExchanging || state.coins < plan.cost) return;
+                if (state.isExchanging || state.isCancelling || state.coins < plan.cost) return;
                 state.selectedPlanId = plan.id;
+                state.confirmingCancel = false;
                 state.statusMessage = null;
+                state.infoMessage = null;
                 renderExchangeView();
             });
 
@@ -534,9 +756,98 @@
         }
     }
 
+    async function handleConfirmCancelVip() {
+        if (state.isCancelling || state.isExchanging) return;
+        if (typeof state.getToken !== 'function') {
+            state.infoMessage = { type: 'error', text: 'Vui lòng đăng nhập để thực hiện thao tác.' };
+            state.statusMessage = state.infoMessage;
+            renderExchangeView();
+            return;
+        }
+
+        state.isCancelling = true;
+        state.infoMessage = null;
+        state.statusMessage = null;
+        renderExchangeView();
+
+        try {
+            const token = await state.getToken();
+            if (!token) {
+                const msg = { type: 'error', text: 'Vui lòng đăng nhập để thực hiện thao tác.' };
+                state.infoMessage = msg;
+                state.statusMessage = msg;
+                return;
+            }
+
+            const res = await fetch('/api/giftcode/cancel-vip', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({})
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok) {
+                const msg = {
+                    type: 'error',
+                    text: data.error || 'Không thể xóa VIP lúc này. Vui lòng thử lại.'
+                };
+                state.infoMessage = msg;
+                state.statusMessage = msg;
+                return;
+            }
+
+            state.isVip = false;
+            state.vipUntil = null;
+            if (typeof data.isAdmin === 'boolean') state.isAdmin = data.isAdmin;
+            state.accountRole = data.accountRole || (state.isAdmin ? 'TEACHER' : 'STUDENT');
+            state.confirmingCancel = false;
+            if (Number.isFinite(Number(data.coins))) state.coins = Number(data.coins);
+
+            const msg = {
+                type: 'success',
+                text: 'Đã xóa trạng thái VIP thành công. Không hoàn lại coins cho thời hạn đã mất.'
+            };
+            state.infoMessage = msg;
+            state.statusMessage = msg;
+
+            renderRoleBadge();
+            window.dispatchEvent(new CustomEvent('beos:vip-changed', {
+                detail: { isVip: false, vipUntil: null, accountRole: state.accountRole }
+            }));
+            if (typeof state.onBalanceUpdate === 'function') {
+                state.onBalanceUpdate(state.coins);
+            }
+        } catch {
+            const msg = {
+                type: 'error',
+                text: 'Lỗi kết nối máy chủ khi xóa VIP. Vui lòng thử lại.'
+            };
+            state.infoMessage = msg;
+            state.statusMessage = msg;
+        } finally {
+            state.isCancelling = false;
+            renderExchangeView();
+        }
+    }
+
+    function initUtilityDrawerToggle() {
+        const utilityBox = document.getElementById('utility-drawer-box');
+        const utilityToggle = document.getElementById('utility-drawer-toggle');
+        if (!utilityBox || !utilityToggle || utilityToggle.dataset.beosBound === '1') return;
+        utilityToggle.dataset.beosBound = '1';
+        utilityToggle.addEventListener('click', () => {
+            const isOpen = utilityBox.classList.toggle('open');
+            utilityToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+    }
+
     function initVipModal() {
-        if (dom.initialized) return;
         injectStyles();
+        initUtilityDrawerToggle();
+        if (dom.initialized) return;
 
         const backdrop = document.getElementById('vip-modal-backdrop');
         const modal = backdrop ? backdrop.querySelector('.vip-modal') : null;
@@ -548,7 +859,7 @@
         const featureList = modal.querySelector('.vip-feature-list');
         const actions = modal.querySelector('.vip-modal-actions');
 
-        // Active VIP expiry banner inside info view
+        // Active VIP expiry banner + cancel VIP action (visible in both info and exchange views)
         const statusBanner = document.createElement('div');
         statusBanner.className = 'vip-active-banner';
         statusBanner.hidden = true;
@@ -556,6 +867,57 @@
             modal.insertBefore(statusBanner, featureList);
         }
         dom.statusBanner = statusBanner;
+
+        // Inline warning confirmation box for Cancel VIP
+        const cancelConfirmBox = document.createElement('div');
+        cancelConfirmBox.className = 'vip-cancel-confirm';
+        cancelConfirmBox.hidden = true;
+
+        const warningRow = document.createElement('div');
+        warningRow.className = 'vip-cancel-warning';
+        const warnIcon = document.createElement('i');
+        warnIcon.className = 'fa-solid fa-triangle-exclamation';
+        const warnText = document.createElement('span');
+        warnText.textContent = 'Cảnh báo: Khi xóa VIP, toàn bộ thời hạn VIP còn lại sẽ bị mất và KHÔNG được hoàn lại coins. Bạn có chắc chắn muốn xóa VIP không?';
+        warningRow.appendChild(warnIcon);
+        warningRow.appendChild(warnText);
+
+        const cancelActions = document.createElement('div');
+        cancelActions.className = 'vip-cancel-confirm-actions';
+        const keepVipBtn = document.createElement('button');
+        keepVipBtn.type = 'button';
+        keepVipBtn.className = 'vip-cancel-keep';
+        keepVipBtn.textContent = 'Giữ VIP';
+        keepVipBtn.addEventListener('click', () => {
+            if (state.isCancelling) return;
+            state.confirmingCancel = false;
+            renderExchangeView();
+        });
+        const confirmCancelVipBtn = document.createElement('button');
+        confirmCancelVipBtn.type = 'button';
+        confirmCancelVipBtn.className = 'vip-cancel-danger';
+        confirmCancelVipBtn.textContent = 'Xác nhận xóa VIP';
+        confirmCancelVipBtn.addEventListener('click', handleConfirmCancelVip);
+        cancelActions.appendChild(keepVipBtn);
+        cancelActions.appendChild(confirmCancelVipBtn);
+
+        cancelConfirmBox.appendChild(warningRow);
+        cancelConfirmBox.appendChild(cancelActions);
+        if (featureList) {
+            modal.insertBefore(cancelConfirmBox, featureList);
+        }
+        dom.cancelConfirmBox = cancelConfirmBox;
+
+        // Status feedback for info view (e.g. after cancelling VIP)
+        const infoFeedback = document.createElement('div');
+        infoFeedback.className = 'vip-exchange-feedback';
+        infoFeedback.hidden = true;
+        infoFeedback.setAttribute('role', 'status');
+        infoFeedback.setAttribute('aria-live', 'polite');
+        if (featureList) {
+            modal.insertBefore(infoFeedback, featureList);
+        }
+        dom.infoFeedback = infoFeedback;
 
         dom.infoSections = [featureList, actions].filter(Boolean);
 
@@ -662,17 +1024,21 @@
             btn.addEventListener('click', () => {
                 state.view = 'exchange';
                 state.selectedPlanId = null;
+                state.confirmingCancel = false;
                 state.statusMessage = null;
+                state.infoMessage = null;
                 renderExchangeView();
             });
         });
 
         // Reset modal back to info view when closed
         const observer = new MutationObserver(() => {
-            if (!backdrop.classList.contains('open') && state.view !== 'info' && !state.isExchanging) {
+            if (!backdrop.classList.contains('open') && !state.isExchanging && !state.isCancelling) {
                 state.view = 'info';
                 state.selectedPlanId = null;
+                state.confirmingCancel = false;
                 state.statusMessage = null;
+                state.infoMessage = null;
                 renderExchangeView();
             }
         });
@@ -718,8 +1084,10 @@
             state.accountRole = null;
             state.getToken = null;
             state.selectedPlanId = null;
+            state.confirmingCancel = false;
             state.view = 'info';
             state.statusMessage = null;
+            state.infoMessage = null;
             renderRoleBadge();
             if (dom.initialized) renderExchangeView();
             window.dispatchEvent(new CustomEvent('beos:vip-changed', {

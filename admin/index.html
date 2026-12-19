@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - BEOs Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-black: #05080f;
+            --bg-surface: #0b1426;
+            --bg-surface-hover: #101e38;
+            --bg-inner: #060c18;
+            --border: rgba(59, 130, 246, 0.16);
+            --border-hover: rgba(96, 165, 250, 0.45);
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #60a5fa;
+            --accent-soft: #93c5fd;
+            --emerald: #34d399;
+            --emerald-bg: rgba(16, 185, 129, 0.14);
+            --emerald-border: rgba(52, 211, 153, 0.35);
+            --gold: #fbbf24;
+            --gold-soft: #fde68a;
+            --gold-bg: rgba(245, 158, 11, 0.14);
+            --gold-border: rgba(251, 191, 36, 0.35);
+            --danger: #f87171;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(248, 113, 113, 0.35);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-black);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background:
+                radial-gradient(ellipse 70% 45% at 50% -10%, rgba(37, 99, 235, 0.2) 0%, transparent 70%),
+                linear-gradient(180deg, #060b16 0%, #05080f 100%);
+            position: relative;
+        }
+
+        .hidden { display: none !important; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background-color: rgba(6, 11, 22, 0.92);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .topbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 13px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 0.84rem;
+        }
+
+        .topbar-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: background-color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 32px 24px 56px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: rgba(96, 165, 250, 0.35);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            border-color: rgba(147, 197, 253, 0.5);
+        }
+
+        .gate-card {
+            max-width: 480px;
+            margin: 40px auto;
+            width: 100%;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .gate-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .gate-icon.loading {
+            background-color: rgba(37, 99, 235, 0.16);
+            border-color: var(--border-hover);
+            color: var(--accent);
+        }
+
+        .uid-box {
+            padding: 8px 12px;
+            border-radius: 10px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border);
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--accent-soft);
+            word-break: break-all;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .page-kicker {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(1.45rem, 4vw, 1.95rem);
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .page-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (min-width: 720px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-value.emerald { color: var(--emerald); }
+        .stat-value.gold { color: var(--gold-soft); }
+
+        .section-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 720px) {
+            .module-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .module-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-decoration: none;
+            color: inherit;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+        }
+
+        a.module-card:hover {
+            background-color: var(--bg-surface-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .module-card.featured {
+            border-color: rgba(96, 165, 250, 0.36);
+            background: linear-gradient(155deg, rgba(37, 99, 235, 0.14) 0%, #0b1426 65%);
+        }
+
+        .module-card.upcoming {
+            opacity: 0.72;
+            border-style: dashed;
+        }
+
+        .module-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .module-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: rgba(37, 99, 235, 0.18);
+            border: 1px solid rgba(96, 165, 250, 0.32);
+            color: var(--accent-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .module-icon.emerald {
+            background-color: var(--emerald-bg);
+            border-color: var(--emerald-border);
+            color: var(--emerald);
+        }
+
+        .module-icon.gold {
+            background-color: var(--gold-bg);
+            border-color: var(--gold-border);
+            color: var(--gold);
+        }
+
+        .module-icon.muted {
+            background-color: rgba(148, 163, 184, 0.12);
+            border-color: rgba(148, 163, 184, 0.25);
+            color: var(--text-muted);
+        }
+
+        .module-state {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 9px;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+
+        .module-state.active {
+            background-color: var(--emerald-bg);
+            border: 1px solid var(--emerald-border);
+            color: var(--emerald);
+        }
+
+        .module-state.soon {
+            background-color: rgba(148, 163, 184, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: var(--text-muted);
+        }
+
+        .module-body h3 {
+            font-size: 1.06rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .module-body p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.48;
+        }
+
+        .module-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .module-meta strong {
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .module-cta {
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--accent-soft);
+        }
+
+        .alert-error {
+            padding: 11px 14px;
+            border-radius: 12px;
+            background-color: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: #fecaca;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+                <span>BEOs Admin Panel</span>
+            </a>
+            <div class="topbar-links">
+                <a href="../home/index.html" class="nav-link">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="gate-loading" class="gate-card">
+            <div class="gate-icon loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+            <h2>Đang xác minh quyền quản trị...</h2>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Hệ thống đang kiểm tra phiên đăng nhập và xác thực với máy chủ.</p>
+        </section>
+
+        <section id="gate-login" class="gate-card hidden">
+            <div class="gate-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2>Yêu cầu đăng nhập</h2>
+            <p style="font-size: 0.86rem; color: var(--text-muted);">Vui lòng đăng nhập bằng tài khoản quản trị (TEACHER) để truy cập Admin Panel.</p>
+            <a href="../index.html?next=/admin/" class="btn btn-primary">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Đăng nhập ngay</span>
+            </a>
+        </section>
+
+        <section id="gate-denied" class="gate-card hidden">
+            <div class="gate-icon"><i class="fa-solid fa-ban"></i></div>
+            <h2 id="denied-title">Không có quyền truy cập</h2>
+            <p id="denied-message" style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
+                Tài khoản hiện tại không phải quản trị viên được cấu hình trên máy chủ.
+            </p>
+            <div class="uid-box" id="current-uid-box"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                <a href="../index.html?next=/admin/" class="btn btn-primary">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đổi tài khoản</span>
+                </a>
+                <a href="../home/index.html" class="btn">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Quay về Trang chủ</span>
+                </a>
+            </div>
+        </section>
+
+        <div id="admin-app" class="hidden" style="display: flex; flex-direction: column; gap: 22px;">
+            <div class="page-header">
+                <div>
+                    <div class="page-kicker">Trung tâm quản trị • TEACHER</div>
+                    <h1>Tổng Hợp Admin Panel</h1>
+                    <p id="admin-welcome">Quản lý các công cụ và thống kê nhanh của hệ thống BEOs Study.</p>
+                </div>
+                <button type="button" id="refresh-btn" class="btn">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Làm mới số liệu</span>
+                </button>
+            </div>
+
+            <div id="stats-error" class="alert-error hidden" role="alert"></div>
+
+            <section class="stats-grid" aria-label="Thống kê nhanh Giftcode">
+                <div class="stat-card">
+                    <span class="stat-label">Tổng số Giftcode</span>
+                    <span class="stat-value" id="stat-total-codes">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Mã đang hoạt động</span>
+                    <span class="stat-value emerald" id="stat-active-codes">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Coins đã phát</span>
+                    <span class="stat-value gold" id="stat-total-coins">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Ngày VIP đã phát</span>
+                    <span class="stat-value gold" id="stat-total-vip-days">0</span>
+                </div>
+            </section>
+
+            <h2 class="section-title"><i class="fa-solid fa-table-cells-large"></i> Các mục quản trị</h2>
+
+            <section class="module-grid">
+                <a href="../giftcode/admin/index.html" class="module-card featured">
+                    <div class="module-top">
+                        <div class="module-icon emerald"><i class="fa-solid fa-ticket"></i></div>
+                        <span class="module-state active">Đang hoạt động</span>
+                    </div>
+                    <div class="module-body">
+                        <h3>Quản trị Giftcode</h3>
+                        <p>Tạo, chỉnh sửa, khóa/mở Giftcode Coins &amp; VIP dùng chung hoặc cá nhân, đồng thời theo dõi lịch sử đổi mã.</p>
+                    </div>
+                    <div class="module-meta">
+                        <span>Lượt đổi: <strong id="meta-redemptions">0</strong></span>
+                        <span>•</span>
+                        <span>Hoạt động: <strong id="meta-active">0</strong> / <strong id="meta-total">0</strong> mã</span>
+                    </div>
+                    <span class="module-cta">
+                        <span>Mở trang Quản trị Giftcode</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+
+                <div class="module-card upcoming">
+                    <div class="module-top">
+                        <div class="module-icon muted"><i class="fa-solid fa-users-gear"></i></div>
+                        <span class="module-state soon">Sắp ra mắt</span>
+                    </div>
+                    <div class="module-body">
+                        <h3>Quản lý Người dùng</h3>
+                        <p>Tra cứu tài khoản học sinh, xem lịch sử Coins, cấp hoặc thu hồi VIP thủ công.</p>
+                    </div>
+                </div>
+
+                <div class="module-card upcoming">
+                    <div class="module-top">
+                        <div class="module-icon muted"><i class="fa-solid fa-book-open-reader"></i></div>
+                        <span class="module-state soon">Sắp ra mắt</span>
+                    </div>
+                    <div class="module-body">
+                        <h3>Ngân hàng câu hỏi</h3>
+                        <p>Quản lý bộ đề trắc nghiệm theo HK1, HK2, THPT và chuyên đề Ôn Tập.</p>
+                    </div>
+                </div>
+
+                <div class="module-card upcoming">
+                    <div class="module-top">
+                        <div class="module-icon muted"><i class="fa-solid fa-rectangle-ad"></i></div>
+                        <span class="module-state soon">Sắp ra mắt</span>
+                    </div>
+                    <div class="module-body">
+                        <h3>Cấu hình Quảng cáo &amp; Thưởng</h3>
+                        <p>Điều chỉnh mức thưởng coins cho từng quảng cáo và giới hạn nhận thưởng mỗi ngày.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import {
+            getAuth,
+            setPersistence,
+            browserSessionPersistence,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDJL_n10kSDc1qa0BQK1bArF40Toundrcg",
+            authDomain: "beos-34c67.firebaseapp.com",
+            projectId: "beos-34c67",
+            storageBucket: "beos-34c67.firebasestorage.app",
+            messagingSenderId: "189164399322",
+            appId: "1:189164399322:web:ac83d4c779820e668293e3",
+            measurementId: "G-FH14Z9T85N"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const gateLoading = document.getElementById("gate-loading");
+        const gateLogin = document.getElementById("gate-login");
+        const gateDenied = document.getElementById("gate-denied");
+        const deniedTitle = document.getElementById("denied-title");
+        const deniedMessage = document.getElementById("denied-message");
+        const currentUidBox = document.getElementById("current-uid-box");
+        const adminApp = document.getElementById("admin-app");
+        const adminWelcome = document.getElementById("admin-welcome");
+        const refreshBtn = document.getElementById("refresh-btn");
+        const statsError = document.getElementById("stats-error");
+
+        const statTotalCodes = document.getElementById("stat-total-codes");
+        const statActiveCodes = document.getElementById("stat-active-codes");
+        const statTotalCoins = document.getElementById("stat-total-coins");
+        const statTotalVipDays = document.getElementById("stat-total-vip-days");
+        const metaRedemptions = document.getElementById("meta-redemptions");
+        const metaActive = document.getElementById("meta-active");
+        const metaTotal = document.getElementById("meta-total");
+
+        let currentUser = null;
+
+        function fmt(val) {
+            const safe = Number.isFinite(Number(val)) ? Math.max(0, Math.floor(Number(val))) : 0;
+            return safe.toLocaleString("vi-VN");
+        }
+
+        function showGate(target) {
+            gateLoading.classList.toggle("hidden", target !== "loading");
+            gateLogin.classList.toggle("hidden", target !== "login");
+            gateDenied.classList.toggle("hidden", target !== "denied");
+            adminApp.classList.toggle("hidden", target !== "app");
+        }
+
+        async function loadQuickStats() {
+            if (!currentUser) return;
+            statsError.classList.add("hidden");
+            statsError.textContent = "";
+            refreshBtn.disabled = true;
+
+            try {
+                const token = await currentUser.getIdToken();
+                const res = await fetch("/api/giftcode/list", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    statsError.textContent = data.error || "Không thể tải số liệu nhanh lúc này.";
+                    statsError.classList.remove("hidden");
+                    return;
+                }
+                const stats = data.stats || {};
+                statTotalCodes.textContent = fmt(stats.totalCodes);
+                statActiveCodes.textContent = fmt(stats.activeCodes);
+                statTotalCoins.textContent = fmt(stats.totalCoinsDistributed);
+                statTotalVipDays.textContent = fmt(stats.totalVipDaysDistributed);
+                metaRedemptions.textContent = fmt(stats.totalRedemptions);
+                metaActive.textContent = fmt(stats.activeCodes);
+                metaTotal.textContent = fmt(stats.totalCodes);
+            } catch {
+                statsError.textContent = "Lỗi kết nối máy chủ khi tải số liệu.";
+                statsError.classList.remove("hidden");
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        refreshBtn.addEventListener("click", loadQuickStats);
+
+        setPersistence(auth, browserSessionPersistence)
+            .catch(() => {})
+            .finally(() => {
+                onAuthStateChanged(auth, async (user) => {
+                    currentUser = user;
+                    if (!user) {
+                        showGate("login");
+                        return;
+                    }
+
+                    showGate("loading");
+                    try {
+                        const token = await user.getIdToken();
+                        const res = await fetch("/api/giftcode/me", {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        const data = await res.json().catch(() => ({}));
+
+                        if (!res.ok || !data.ok) {
+                            deniedTitle.textContent = "Không thể xác minh quyền";
+                            deniedMessage.textContent = data.error || "Máy chủ chưa phản hồi xác thực quản trị.";
+                            currentUidBox.textContent = `UID: ${user.uid}`;
+                            showGate("denied");
+                            return;
+                        }
+
+                        if (data.isAdmin !== true) {
+                            deniedTitle.textContent = "Không có quyền truy cập";
+                            deniedMessage.textContent = "Tài khoản hiện tại không phải quản trị viên được cấu hình trên máy chủ.";
+                            currentUidBox.textContent = `UID: ${user.uid}`;
+                            showGate("denied");
+                            return;
+                        }
+
+                        const rawName = user.email ? user.email.split("@")[0] : user.uid;
+                        adminWelcome.textContent = `Xin chào ${rawName} — tổng hợp các công cụ quản trị BEOs Study.`;
+                        showGate("app");
+                        await loadQuickStats();
+                    } catch {
+                        deniedTitle.textContent = "Lỗi kết nối máy chủ";
+                        deniedMessage.textContent = "Vui lòng kiểm tra kết nối mạng và thử tải lại trang.";
+                        currentUidBox.textContent = `UID: ${user.uid}`;
+                        showGate("denied");
+                    }
+                });
+            });
+    </script>
+</body>
+</html>

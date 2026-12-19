@@ -711,10 +711,47 @@
             .tf-actions { flex-shrink: 0; flex-direction: column; align-items: flex-end; gap: 4px; }
         }
 
-        /* PC layout: palette placed cleanly above submit button */
+        /* PC layout: sticky right sidebar with palette + submit button */
         @media (min-width: 1024px) {
+            .topbar-inner,
+            .main-container {
+                max-width: 1200px;
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .exam-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 310px;
+                gap: 22px;
+                align-items: start;
+            }
+
+            .exam-sidebar {
+                position: sticky;
+                top: 80px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                max-height: calc(100dvh - 96px);
+                overflow-y: auto;
+            }
+
             .palette-grid {
-                grid-template-columns: repeat(12, 1fr);
+                grid-template-columns: repeat(6, 1fr);
+            }
+
+            #palette-tf {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .exam-sidebar .action-bar {
+                margin-top: 0;
+            }
+
+            .exam-sidebar .action-bar .btn-primary,
+            .exam-sidebar .action-bar .btn-secondary {
+                flex: 1 1 100%;
             }
         }
     </style>
@@ -782,6 +819,9 @@
                 </div>
                 <div id="tf-container" style="display:flex; flex-direction:column; gap:12px;"></div>
 
+            </div>
+
+            <aside class="exam-sidebar" id="exam-sidebar">
                 <section class="palette-box" id="palette-box">
                     <div class="palette-title">
                         <i class="fa-solid fa-table-cells-large"></i> Bảng câu hỏi
@@ -806,9 +846,7 @@
                         <i class="fa-solid fa-rotate-right"></i> Làm bài mới
                     </button>
                 </div>
-            </div>
-
-
+            </aside>
         </div>
     </main>
 
@@ -936,10 +974,19 @@
             return a;
         }
 
+        let lastPaletteAtTop = false;
         function placePalette(atTop) {
+            if (typeof atTop === 'boolean') lastPaletteAtTop = atTop;
             const palette = document.getElementById('palette-box');
             if (!palette) return;
-            if (atTop) {
+            if (window.matchMedia('(min-width: 1024px)').matches) {
+                const sidebar = document.getElementById('exam-sidebar');
+                if (sidebar && palette.parentElement !== sidebar) {
+                    sidebar.prepend(palette);
+                }
+                return;
+            }
+            if (lastPaletteAtTop) {
                 const resultCard = document.getElementById('result-card');
                 if (resultCard) resultCard.after(palette);
             } else {
@@ -947,6 +994,7 @@
                 if (actionBar) actionBar.before(palette);
             }
         }
+        window.addEventListener('resize', () => placePalette());
 
         function generateExam() {
             currentMcq = shuffleArray(BANK_MCQ).slice(0, NUM_MCQ).map(item => {

@@ -629,6 +629,49 @@ class AtomicInMemoryStore {
       };
     });
   }
+
+  async cancelVipTransaction({ uid, nowMs = Date.now() }) {
+    await Promise.resolve();
+    return this.runExclusive(async () => {
+      const existingUser = this.users.get(uid);
+      const currentCoins = existingUser ? Number(existingUser.coins) || 0 : 0;
+      const existingVip = resolveVipState(existingUser?.vipUntil, nowMs);
+
+      if (!existingUser || !existingVip.isVip) {
+        throw new StoreError('Tài khoản hiện không có VIP đang hoạt động.', 'NO_ACTIVE_VIP', 400);
+      }
+
+      const nowIso = new Date(nowMs).toISOString();
+      const cancelId = crypto.randomUUID().replace(/-/g, '');
+
+      this.users.set(uid, {
+        ...existingUser,
+        coins: currentCoins,
+        vipUntil: null,
+        updatedAt: nowIso,
+      });
+
+      this.vipExchanges.set(cancelId, {
+        exchangeId: cancelId,
+        type: 'cancel',
+        uid,
+        previousVipUntil: existingVip.vipUntil,
+        newVipUntil: null,
+        refundedCoins: 0,
+        cancelledAt: nowIso,
+      });
+
+      return {
+        cancelId,
+        coins: currentCoins,
+        previousVipUntil: existingVip.vipUntil,
+        vipUntil: null,
+        isVip: false,
+        refundedCoins: 0,
+        cancelledAt: nowIso,
+      };
+    });
+  }
 }
 
 function createHarness() {
@@ -1599,4 +1642,95 @@ test('15. VIP giftcodes grant & stack VIP days, track stats, and exempt active V
   assert.equal(await store.getUserCoins(USER_B_UID), 10);
 });
 
+test('16. 1-day VIP plan (100 coins) & /api/giftcode/cancel-vip remove VIP atomically with NO coin refund', async () => {
+  const { store, callApi } = createHarness();
+  const baseMs = Date.now();
+  store.users.set(USER_A_UID, { coins: 120, nickname: 'BeoOneDay' });
+  store.users.set(ADMIN_UID, { coins: 100, nickname: 'BeoTeacher' });
 
+  const userAToken = await signTestIdToken({ uid: USER_A_UID });
+  const adminToken = await signTestIdToken({ uid: ADMIN_UID });
+
+  // Unauthenticated cancel rejected
+  const unauthCancel = await callApi('/api/giftcode/cancel-vip', { method: 'POST', nowMs: baseMs });
+  assert.equal(unauthCancel.status, 401);
+
+  // Cancel without active VIP rejected
+  const noVipRes = await callApi('/api/giftcode/cancel-vip', { method: 'POST', token: userAToken, nowMs: baseMs });
+  assert.equal(noVipRes.status, 400);
+  assert.equal(noVipRes.data.code, 'NO_ACTIVE_VIP');
+
+  // Exchange 1-day VIP (100 coins) -> 20 coins remaining, 1 day VIP
+  const ex1d = await callApi('/api/giftcode/exchange-vip', {
+    method: 'POST',
+    token: userAToken,
+    body: { planId: 'vip_1d' },
+    nowMs: baseMs,
+  });
+  assert.equal(ex1d.status, 200);
+  assert.equal(ex1d.data.plan.cost, 100);
+  assert.equal(ex1d.data.plan.days, 1);
+  assert.equal(ex1d.data.coins, 20);
+  assert.equal(ex1d.data.isVip, true);
+  assert.equal(ex1d.data.accountRole, 'VIP');
+  assert.equal(Date.parse(ex1d.data.vipUntil), baseMs + DAY_MS);
+
+  // Cancel VIP -> clears vipUntil, refundedCoins = 0, coins stay 20, role reverts to STUDENT
+  const cancelRes = await callApi('/api/giftcode/cancel-vip', {
+    method: 'POST',
+    token: userAToken,
+    body: { refundCoins: 9999 },
+    nowMs: baseMs + 5000,
+  });
+  assert.equal(cancelRes.status, 200);
+  assert.equal(cancelRes.data.ok, true);
+  assert.equal(cancelRes.data.isVip, false);
+  assert.equal(cancelRes.data.vipUntil, null);
+  assert.equal(cancelRes.data.refundedCoins, 0);
+  assert.equal(cancelRes.data.coins, 20);
+  assert.equal(cancelRes.data.accountRole, 'STUDENT');
+  assert.equal(await store.getUserCoins(USER_A_UID), 20);
+  assert.equal(store.users.get(USER_A_UID).vipUntil, null);
+
+  // Log entry recorded in vipExchanges with type='cancel' and refundedCoins=0
+  const cancelLogs = Array.from(store.vipExchanges.values()).filter((e) => e.type === 'cancel');
+  assert.equal(cancelLogs.length, 1);
+  assert.equal(cancelLogs[0].refundedCoins, 0);
+
+  // Second cancel rejected
+  const cancelAgain = await callApi('/api/giftcode/cancel-vip', {
+    method: 'POST',
+    token: userAToken,
+    nowMs: baseMs + 6000,
+  });
+  assert.equal(cancelAgain.status, 400);
+  assert.equal(cancelAgain.data.code, 'NO_ACTIVE_VIP');
+
+  // Subsequent exam entry charges 5 coins again (20 -> 15)
+  const enterAfterCancel = await callApi('/api/giftcode/enter-exam', {
+    method: 'POST',
+    token: userAToken,
+    body: { subject: 'tinhoc_hk1' },
+    nowMs: baseMs + 7000,
+  });
+  assert.equal(enterAfterCancel.status, 200);
+  assert.equal(enterAfterCancel.data.fee, 5);
+  assert.equal(enterAfterCancel.data.coins, 15);
+
+  // Admin stays TEACHER after exchanging and cancelling VIP
+  await callApi('/api/giftcode/exchange-vip', {
+    method: 'POST',
+    token: adminToken,
+    body: { planId: 'vip_1d' },
+    nowMs: baseMs,
+  });
+  const adminCancel = await callApi('/api/giftcode/cancel-vip', {
+    method: 'POST',
+    token: adminToken,
+    nowMs: baseMs + 1000,
+  });
+  assert.equal(adminCancel.status, 200);
+  assert.equal(adminCancel.data.isVip, false);
+  assert.equal(adminCancel.data.accountRole, 'TEACHER');
+  assert.equal(await store.getUserCoins(ADMIN_UID), 0);
+});

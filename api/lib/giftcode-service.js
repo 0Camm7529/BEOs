@@ -372,6 +372,33 @@ export async function handleGiftcodeRequest(request, env = {}, options = {}) {
       });
     }
 
+    // --- POST /api/giftcode/cancel-vip --- (atomically removes active VIP without refunding coins)
+    if (pathname === '/api/giftcode/cancel-vip' && method === 'POST') {
+      const uidRate = rateLimiter.check(`vip-cancel:uid:${user.uid}`, 10, 60_000, nowMs);
+      if (!uidRate.allowed) {
+        return jsonResponse(
+          request,
+          429,
+          { ok: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh, vui lòng thử lại sau.' },
+          { 'Retry-After': String(uidRate.retryAfterSec) }
+        );
+      }
+
+      const result = await store.cancelVipTransaction({
+        uid: user.uid,
+        nowMs,
+      });
+      const isAdmin = getAdminUidSet(env).has(user.uid);
+      const accountRole = resolveAccountRole({ isAdmin, isVip: false });
+
+      return jsonResponse(request, 200, {
+        ok: true,
+        ...result,
+        isAdmin,
+        accountRole,
+      });
+    }
+
     // --- POST /api/giftcode/enter-exam --- (atomically deducts 5 coins and creates a refundable pending ticket)
     if (pathname === '/api/giftcode/enter-exam' && method === 'POST') {
       const uidRate = rateLimiter.check(`exam:uid:${user.uid}`, 20, 60_000, nowMs);

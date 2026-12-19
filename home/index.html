@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/desktop.css">
     <style>
         :root {
             --bg-black: #05080f;
@@ -452,7 +453,7 @@
             padding: 36px 16px 40px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 22px;
         }
 
@@ -1188,7 +1189,7 @@
         }
     </style>
 </head>
-<body>
+<body data-page="home">
 
     <header class="topbar">
         <div class="topbar-inner">
@@ -1243,8 +1244,8 @@
                     </span>
                 </a>
 
-                <div class="drawer-group open" id="subject-group">
-                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+                <div class="drawer-group" id="subject-group">
+                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="false">
                         <span class="drawer-link-left">
                             <i class="fa-solid fa-book-open"></i>
                             <span>Môn học</span>
@@ -1252,8 +1253,8 @@
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
                     <div class="drawer-submenu">
-                        <div class="submenu-semester open" data-drawer-semester="hk1">
-                            <button type="button" class="submenu-semester-toggle" aria-expanded="true">
+                        <div class="submenu-semester" data-drawer-semester="hk1">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
                                 <span>Học Kì 1</span>
                                 <i class="fa-solid fa-chevron-down semester-chevron"></i>
                             </button>
@@ -1306,49 +1307,46 @@
 
         <!-- Ô tính năng -->
         <div class="drawer-pinned-box">
-            <div class="drawer-box">
-                <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
-                <button type="button" class="drawer-link vip-link" id="vip-open-drawer" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-crown"></i>
-                        <span>Tính năng VIP</span>
-                    </span>
-                    <span class="badge-vip">VIP</span>
+            <div class="drawer-box utility-box open" id="utility-drawer-box">
+                <button type="button" class="utility-box-toggle" id="utility-drawer-toggle" aria-expanded="true" aria-controls="utility-drawer-content">
+                    <span>Tiện ích &amp; Thưởng</span>
+                    <i class="fa-solid fa-chevron-down utility-chevron" aria-hidden="true"></i>
                 </button>
+                <div class="utility-box-content" id="utility-drawer-content">
+                    <button type="button" class="drawer-link vip-link" id="vip-open-drawer" aria-haspopup="dialog" aria-controls="vip-modal-backdrop">
+                        <span class="drawer-link-left">
+                            <i class="fa-solid fa-crown"></i>
+                            <span>Tính năng VIP</span>
+                        </span>
+                        <span class="badge-vip">VIP</span>
+                    </button>
 
-                <a href="../coins/index.html" class="drawer-link coins-link subject-link">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-coins"></i>
-                        <span>Kiếm coins</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
+                    <a href="../coins/index.html" class="drawer-link coins-link subject-link">
+                        <span class="drawer-link-left">
+                            <i class="fa-solid fa-coins"></i>
+                            <span>Kiếm coins</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right chevron"></i>
+                    </a>
 
-                <a href="../giftcode/index.html" class="drawer-link code-link subject-link">
-                    <span class="drawer-link-left">
-                        <i class="fa-solid fa-ticket"></i>
-                        <span>Nhập mã</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
-            </div>
-
-            <!-- Ô Admin Panels: nằm dưới Tiện ích & Thưởng (trên nút Đăng xuất), mặc định thu gọn -->
-            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
-                <button type="button" class="drawer-admin-toggle" id="admin-drawer-toggle" aria-expanded="false" aria-controls="admin-drawer-content">
-                    <span><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: #60a5fa;"></i>Admin Panels</span>
-                    <i class="fa-solid fa-chevron-down admin-chevron" aria-hidden="true"></i>
-                </button>
-                <div class="drawer-admin-content" id="admin-drawer-content">
-                    <a href="../giftcode/admin/index.html" class="drawer-link admin-link subject-link">
+                    <a href="../giftcode/index.html" class="drawer-link code-link subject-link">
                         <span class="drawer-link-left">
                             <i class="fa-solid fa-ticket"></i>
-                            <span>Giftcode</span>
+                            <span>Nhập mã</span>
                         </span>
                         <i class="fa-solid fa-chevron-right chevron"></i>
                     </a>
                 </div>
             </div>
+
+            <!-- Ô Admin Panels: chuyển thẳng sang trang tổng hợp Admin Panel -->
+            <a href="../admin/index.html" class="drawer-box admin-box admin-direct-link hidden subject-link" id="admin-drawer-box">
+                <span class="admin-direct-left">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>Admin Panels</span>
+                </span>
+                <i class="fa-solid fa-chevron-right chevron" aria-hidden="true"></i>
+            </a>
         </div>
 
         <div class="drawer-footer">
@@ -1361,8 +1359,10 @@
 
     <main class="container">
         <header class="hero">
-            <span class="hero-kicker">Cổng ôn tập trắc nghiệm</span>
-            <h1>Chọn Môn Ôn Tập</h1>
+            <div class="hero-title-group">
+                <span class="hero-kicker">Cổng ôn tập trắc nghiệm</span>
+                <h1>Chọn Môn Ôn Tập</h1>
+            </div>
             <div class="semester-tabs" role="tablist" aria-label="Chọn học kì">
                 <button type="button" class="semester-tab active" role="tab" aria-selected="true" data-semester-tab="hk1">
                     <i class="fa-solid fa-book"></i>

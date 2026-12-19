@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/public/desktop.css">
     <style>
         :root {
             --bg-black: #05080f;
@@ -547,7 +548,7 @@
         }
     </style>
 </head>
-<body>
+<body data-page="coins">
     <header class="topbar">
         <div class="topbar-inner">
             <a href="../home/index.html" class="brand">
@@ -592,14 +593,14 @@
                 <a href="../home/index.html" class="drawer-link">
                     <span class="drawer-link-left"><i class="fa-solid fa-house"></i><span>Trang chủ</span></span>
                 </a>
-                <div class="drawer-group open" id="subject-group">
-                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="true">
+                <div class="drawer-group" id="subject-group">
+                    <button type="button" class="drawer-link" id="subject-toggle-btn" aria-expanded="false">
                         <span class="drawer-link-left"><i class="fa-solid fa-book-open"></i><span>Môn học</span></span>
                         <i class="fa-solid fa-chevron-down chevron"></i>
                     </button>
                     <div class="drawer-submenu">
-                        <div class="submenu-semester open">
-                            <button type="button" class="submenu-semester-toggle" aria-expanded="true">
+                        <div class="submenu-semester">
+                            <button type="button" class="submenu-semester-toggle" aria-expanded="false">
                                 <span>Học Kì 1</span><i class="fa-solid fa-chevron-down semester-chevron"></i>
                             </button>
                             <div class="submenu-semester-items">
@@ -641,33 +642,33 @@
         </nav>
 
         <div class="drawer-pinned-box">
-            <div class="drawer-box">
-                <div class="drawer-box-label">Tiện ích &amp; Thưởng</div>
-                <button type="button" class="drawer-link vip-link" id="vip-open-drawer">
-                    <span class="drawer-link-left"><i class="fa-solid fa-crown"></i><span>Tính năng VIP</span></span>
-                    <span class="badge-vip">VIP</span>
+            <div class="drawer-box utility-box open" id="utility-drawer-box">
+                <button type="button" class="utility-box-toggle" id="utility-drawer-toggle" aria-expanded="true" aria-controls="utility-drawer-content">
+                    <span>Tiện ích &amp; Thưởng</span>
+                    <i class="fa-solid fa-chevron-down utility-chevron" aria-hidden="true"></i>
                 </button>
-                <a href="index.html" class="drawer-link coins-link active">
-                    <span class="drawer-link-left"><i class="fa-solid fa-coins"></i><span>Kiếm coins</span></span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
-                <a href="../giftcode/index.html" class="drawer-link code-link">
-                    <span class="drawer-link-left"><i class="fa-solid fa-ticket"></i><span>Nhập mã</span></span>
-                    <i class="fa-solid fa-chevron-right chevron"></i>
-                </a>
-            </div>
-            <div class="drawer-box admin-box hidden" id="admin-drawer-box">
-                <button type="button" class="drawer-admin-toggle" id="admin-drawer-toggle" aria-expanded="false" aria-controls="admin-drawer-content">
-                    <span><i class="fa-solid fa-shield-halved" style="margin-right: 6px; color: #60a5fa;"></i>Admin Panels</span>
-                    <i class="fa-solid fa-chevron-down admin-chevron"></i>
-                </button>
-                <div class="drawer-admin-content" id="admin-drawer-content">
-                    <a href="../giftcode/admin/index.html" class="drawer-link admin-link">
-                        <span class="drawer-link-left"><i class="fa-solid fa-ticket"></i><span>Giftcode</span></span>
+                <div class="utility-box-content" id="utility-drawer-content">
+                    <button type="button" class="drawer-link vip-link" id="vip-open-drawer">
+                        <span class="drawer-link-left"><i class="fa-solid fa-crown"></i><span>Tính năng VIP</span></span>
+                        <span class="badge-vip">VIP</span>
+                    </button>
+                    <a href="index.html" class="drawer-link coins-link active">
+                        <span class="drawer-link-left"><i class="fa-solid fa-coins"></i><span>Kiếm coins</span></span>
+                        <i class="fa-solid fa-chevron-right chevron"></i>
+                    </a>
+                    <a href="../giftcode/index.html" class="drawer-link code-link">
+                        <span class="drawer-link-left"><i class="fa-solid fa-ticket"></i><span>Nhập mã</span></span>
                         <i class="fa-solid fa-chevron-right chevron"></i>
                     </a>
                 </div>
             </div>
+            <a href="../admin/index.html" class="drawer-box admin-box admin-direct-link hidden" id="admin-drawer-box">
+                <span class="admin-direct-left">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>Admin Panels</span>
+                </span>
+                <i class="fa-solid fa-chevron-right chevron" aria-hidden="true"></i>
+            </a>
         </div>
 
         <div class="drawer-footer">
@@ -718,6 +719,39 @@
                 </a>
             </div>
         </section>
+
+        <aside class="desktop-side-panel" aria-label="Thông tin quy đổi Coins và VIP">
+            <h2 class="desktop-side-title"><i class="fa-solid fa-crown" style="color: #fbbf24;"></i> Bảng quy đổi VIP bằng Coins</h2>
+            <div class="desktop-guide-list">
+                <div class="desktop-guide-row">
+                    <span>VIP 1 ngày (Dùng thử)</span>
+                    <strong class="gold">100 coins</strong>
+                </div>
+                <div class="desktop-guide-row">
+                    <span>VIP 3 ngày (Tiết kiệm)</span>
+                    <strong class="gold">250 coins</strong>
+                </div>
+                <div class="desktop-guide-row">
+                    <span>VIP 7 ngày (Phổ biến)</span>
+                    <strong class="gold">500 coins</strong>
+                </div>
+                <div class="desktop-guide-row">
+                    <span>VIP 15 ngày (Tốt nhất)</span>
+                    <strong class="gold">900 coins</strong>
+                </div>
+                <div class="desktop-guide-row">
+                    <span>Phí vào mỗi đề (tài khoản thường)</span>
+                    <strong>5 coins</strong>
+                </div>
+                <div class="desktop-guide-row">
+                    <span>Phí vào đề khi đang có VIP</span>
+                    <strong class="emerald">Miễn phí</strong>
+                </div>
+            </div>
+            <p class="desktop-side-note">
+                Tài khoản mới được tặng 25 coins khởi đầu. Bạn có thể bấm nút <strong>VIP</strong> trên thanh công cụ để đổi gói hoặc hủy trạng thái VIP bất cứ lúc nào.
+            </p>
+        </aside>
     </main>
 
     <div class="modal-backdrop" id="vip-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
